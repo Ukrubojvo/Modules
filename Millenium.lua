@@ -1387,28 +1387,46 @@
                 local cfg = {items = {}, size = properties.size or 1}
 
                 local items = cfg.items; do     
-                    items[ "column" ] = library:create( "Frame" , {
+                    items[ "column" ] = library:create( "ScrollingFrame" , {
                         Parent = self[ "parent" ] or self.items["tab_parent"];
                         BackgroundTransparency = 1;
                         Name = "\0";
                         BorderColor3 = rgb(0, 0, 0);
                         Size = dim2(0, 0, cfg.size, 0);
+                        Active = true;
+                        ClipsDescendants = true;
+                        ScrollingDirection = Enum.ScrollingDirection.Y;
+                        AutomaticCanvasSize = Enum.AutomaticSize.None;
+                        CanvasSize = dim2(0, 0, 0, 0);
+                        ScrollBarThickness = 4;
+                        ScrollBarImageColor3 = rgb(46, 49, 62);
+                        VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar;
                         BorderSizePixel = 0;
                         BackgroundColor3 = rgb(207, 210, 220)
                     });
                     
                     library:create( "UIPadding" , {
                         PaddingBottom = dim(0, 10);
+                        PaddingTop = dim(0, 2);
+                        PaddingLeft = dim(0, 2);
+                        PaddingRight = dim(0, 4);
                         Parent = items[ "column" ]
                     });
                     
-                    library:create( "UIListLayout" , {
+                    local layout = library:create( "UIListLayout" , {
                         Parent = items[ "column" ];
                         HorizontalFlex = Enum.UIFlexAlignment.Fill;
                         Padding = dim(0, 10);
                         FillDirection = Enum.FillDirection.Vertical;
                         SortOrder = Enum.SortOrder.LayoutOrder
                     });
+                    -- Canvas height follows the laid-out sections; section scale
+                    -- is resolved against the viewport, never the growing canvas.
+                    local function update_canvas()
+                        items.column.CanvasSize = dim2(0, 0, 0, layout.AbsoluteContentSize.Y + 12)
+                    end
+                    library:connection(layout:GetPropertyChangedSignal("AbsoluteContentSize"), update_canvas)
+                    update_canvas()
                 end 
 
                 return setmetatable(cfg, library)
@@ -1464,6 +1482,15 @@
                     BackgroundTransparency = 0;
                     BackgroundColor3 = rgb(14, 15, 21)  -- NEW: --surface
                 });
+
+                local column = self.items[ "column" ]
+                if column:IsA("ScrollingFrame") then
+                    local function update_height()
+                        items.outline.Size = dim2(1, 0, 0, math.max(80, math.floor(column.AbsoluteWindowSize.Y * cfg.size - 3)))
+                    end
+                    library:connection(column:GetPropertyChangedSignal("AbsoluteWindowSize"), update_height)
+                    update_height()
+                end
 
                 library:create( "UICorner" , {
                     Parent = items[ "outline" ];
