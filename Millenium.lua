@@ -741,17 +741,34 @@
                 
                 library:create( "UIListLayout" , {
                     Parent = items[ "button_holder" ];
-                    Padding = dim(0, 5);
+                    Padding = dim(0, 4);
                     SortOrder = Enum.SortOrder.LayoutOrder
                 });
                 
                 library:create( "UIPadding" , {
                     PaddingTop = dim(0, 0);
-                    PaddingBottom = dim(0, 36);
+                    PaddingBottom = dim(0, 0);
                     Parent = items[ "button_holder" ];
                     PaddingRight = dim(0, 11);
                     PaddingLeft = dim(0, 10)
                 });
+
+                local function fit_navigation()
+                    local buttons, extra, count = {}, 0, 0
+                    for _, child in ipairs(items.button_holder:GetChildren()) do
+                        if child:IsA("GuiObject") and child.Visible then
+                            count += 1
+                            if child:IsA("TextButton") then insert(buttons, child)
+                            else extra += child.AbsoluteSize.Y end
+                        end
+                    end
+                    if #buttons == 0 then return end
+                    local height = math.clamp(math.floor((items.button_holder.AbsoluteSize.Y - extra - math.max(0, count - 1) * 4) / #buttons), 24, 36)
+                    for _, button in ipairs(buttons) do button.Size = dim2(1, 0, 0, height) end
+                end
+                library:connection(items.button_holder:GetPropertyChangedSignal("AbsoluteSize"), fit_navigation)
+                library:connection(items.button_holder.ChildAdded, function() task.defer(fit_navigation) end)
+                library:connection(items.button_holder.ChildRemoved, fit_navigation)
 
 				--[[
                 library:create("Frame", {
@@ -1218,7 +1235,16 @@
                             --
 
                             -- Tab 
-                                multi_items[ "tab" ] = library:create( "Frame" , {
+                                multi_items[ "tab" ] = library:create( "ScrollingFrame" , {
+                                    Active = true;
+                                    ClipsDescendants = true;
+                                    ScrollingDirection = Enum.ScrollingDirection.Y;
+                                    CanvasSize = dim2(0, 0, 0, 0);
+                                    AutomaticCanvasSize = Enum.AutomaticSize.Y;
+                                    ScrollBarThickness = 5;
+                                    ScrollBarImageColor3 = rgb(70, 75, 92);
+                                    VerticalScrollBarInset = Enum.ScrollBarInset.Always;
+                                    ElasticBehavior = Enum.ElasticBehavior.WhenScrollable;
                                     Parent = library.cache;
                                     BackgroundTransparency = 1;
                                     Name = "\0";
@@ -1235,7 +1261,7 @@
                                     Parent = multi_items[ "tab" ];
                                     Padding = dim(0, 7);
                                     SortOrder = Enum.SortOrder.LayoutOrder;
-                                    VerticalFlex = Enum.UIFlexAlignment.Fill
+                                    VerticalFlex = Enum.UIFlexAlignment.None
                                 });
                                 
                                 library:create( "UIPadding" , {
@@ -1383,82 +1409,55 @@
         end 
 
         -- Miscellaneous 
-            function library:column(properties) 
+            local page_rows = setmetatable({}, {__mode = "k"})
+            function library:column(properties)
                 local cfg = {items = {}, size = properties.size or 1}
-
-                local items = cfg.items; do     
-                    items[ "column" ] = library:create( "ScrollingFrame" , {
-                        Parent = self[ "parent" ] or self.items["tab_parent"];
-                        BackgroundTransparency = 1;
-                        Name = "\0";
-                        BorderColor3 = rgb(0, 0, 0);
-                        Size = dim2(0, 0, cfg.size, 0);
-                        Active = true;
-                        ClipsDescendants = true;
-                        ScrollingDirection = Enum.ScrollingDirection.Y;
-                        AutomaticCanvasSize = Enum.AutomaticSize.None;
-                        CanvasSize = dim2(0, 0, 0, 0);
-                        ScrollBarThickness = 4;
-                        ScrollBarImageColor3 = rgb(46, 49, 62);
-                        VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar;
-                        BorderSizePixel = 0;
-                        BackgroundColor3 = rgb(207, 210, 220)
-                    });
-                    
-                    library:create( "UIPadding" , {
-                        PaddingBottom = dim(0, 10);
-                        PaddingTop = dim(0, 2);
-                        PaddingLeft = dim(0, 2);
-                        PaddingRight = dim(0, 4);
-                        Parent = items[ "column" ]
-                    });
-                    
-                    local layout = library:create( "UIListLayout" , {
-                        Parent = items[ "column" ];
-                        HorizontalFlex = Enum.UIFlexAlignment.Fill;
-                        Padding = dim(0, 10);
-                        FillDirection = Enum.FillDirection.Vertical;
-                        SortOrder = Enum.SortOrder.LayoutOrder
-                    });
-                    -- Canvas height follows the laid-out sections; section scale
-                    -- is resolved against the viewport, never the growing canvas.
-                    local function update_canvas()
-                        items.column.CanvasSize = dim2(0, 0, 0, layout.AbsoluteContentSize.Y + 12)
-                    end
-                    library:connection(layout:GetPropertyChangedSignal("AbsoluteContentSize"), update_canvas)
-                    update_canvas()
-                end 
-
-                return setmetatable(cfg, library)
-            end 
-
-            function library:sub_tab(properties) 
-                local cfg = {items = {}, order = properties.order or 0; size = properties.size or 1}
-
-                local items = cfg.items; do 
-                    items[ "tab_parent" ] = library:create( "Frame" , {
-                        Parent = self.items[ "tab" ];
-                        BackgroundTransparency = 1;
-                        Name = "\0";
-                        Size = dim2(0,0,cfg.size,0);
-                        BorderColor3 = rgb(0, 0, 0);
-                        BorderSizePixel = 0;
-                        Visible = true;
-                        BackgroundColor3 = rgb(207, 210, 220)
-                    });
-                    
-                    library:create( "UIListLayout" , {
-                        FillDirection = Enum.FillDirection.Horizontal;
-                        HorizontalFlex = Enum.UIFlexAlignment.Fill;
-                        VerticalFlex = Enum.UIFlexAlignment.Fill;
-                        Parent = items[ "tab_parent" ];
-                        Padding = dim(0, 7);
-                        SortOrder = Enum.SortOrder.LayoutOrder;
-                    });
+                local parent = self.parent or self.items.tab_parent
+                local column = library:create("Frame", {
+                    Parent = parent, Name = "Column", BackgroundTransparency = 1,
+                    Size = dim2(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+                    BorderSizePixel = 0,
+                })
+                cfg.items.column = column
+                library:create("UIListLayout", {
+                    Parent = column, Padding = dim(0, 12),
+                    SortOrder = Enum.SortOrder.LayoutOrder,
+                })
+                local row = page_rows[parent]
+                if row then
+                    insert(row.columns, {frame = column, weight = cfg.size})
+                    row.layout()
                 end
-
                 return setmetatable(cfg, library)
-            end 
+            end
+
+            function library:sub_tab(properties)
+                local cfg = {items = {}, order = properties.order or 0, size = properties.size or 1}
+                local parent = library:create("Frame", {
+                    Parent = self.items.tab, Name = "PageRow", BackgroundTransparency = 1,
+                    Size = dim2(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+                    BorderSizePixel = 0,
+                })
+                cfg.items.tab_parent = parent
+                local layout = library:create("UIListLayout", {
+                    Parent = parent, FillDirection = Enum.FillDirection.Vertical,
+                    Padding = dim(0, 12), SortOrder = Enum.SortOrder.LayoutOrder,
+                })
+                local row = {columns = {}}
+                function row.layout()
+                    local count, weight = #row.columns, 0
+                    for _, col in ipairs(row.columns) do weight += col.weight end
+                    local side_by_side = count > 1 and (parent.AbsoluteSize.X - (count - 1) * 12) / count >= 240
+                    layout.FillDirection = side_by_side and Enum.FillDirection.Horizontal or Enum.FillDirection.Vertical
+                    for _, col in ipairs(row.columns) do
+                        local share = side_by_side and col.weight / math.max(weight, 0.001) or 1
+                        col.frame.Size = dim2(share, side_by_side and -(count - 1) * 12 * share or 0, 0, 0)
+                    end
+                end
+                page_rows[parent] = row
+                library:connection(parent:GetPropertyChangedSignal("AbsoluteSize"), row.layout)
+                return setmetatable(cfg, library)
+            end
         --
 
         function library:section(properties)
@@ -1477,20 +1476,11 @@
                     Name = "\0";
                     Parent = self.items[ "column" ];
                     BorderColor3 = rgb(0, 0, 0);
-                    Size = dim2(0, 0, cfg.size, -3);
+                    Size = dim2(1, 0, 0, 40);
                     BorderSizePixel = 0;
                     BackgroundTransparency = 0;
                     BackgroundColor3 = rgb(14, 15, 21)  -- NEW: --surface
                 });
-
-                local column = self.items[ "column" ]
-                if column:IsA("ScrollingFrame") then
-                    local function update_height()
-                        items.outline.Size = dim2(1, 0, 0, math.max(80, math.floor(column.AbsoluteWindowSize.Y * cfg.size - 3)))
-                    end
-                    library:connection(column:GetPropertyChangedSignal("AbsoluteWindowSize"), update_height)
-                    update_height()
-                end
 
                 library:create( "UICorner" , {
                     Parent = items[ "outline" ];
@@ -1519,20 +1509,15 @@
                     CornerRadius = dim(0, 7)
                 });
                 
-                items[ "scrolling" ] = library:create( "ScrollingFrame" , {
-                    ScrollBarImageColor3 = rgb(46, 49, 62);  -- NEW: --stroke
-                    Active = true;
-                    AutomaticCanvasSize = Enum.AutomaticSize.Y;
-                    ScrollBarThickness = 2;
+                items[ "scrolling" ] = library:create( "Frame" , {
                     Parent = items[ "inline" ];
                     Name = "\0";
-                    Size = dim2(1, 0, 1, -40);
+                    Size = dim2(1, 0, 0, 0);
                     BackgroundTransparency = 1;
                     Position = dim2(0, 0, 0, 35);
                     BackgroundColor3 = rgb(207, 210, 220);
                     BorderColor3 = rgb(0, 0, 0);
                     BorderSizePixel = 0;
-                    CanvasSize = dim2(0, 0, 0, 0)
                 });
                 
                 items[ "elements" ] = library:create( "Frame" , {
@@ -1721,6 +1706,18 @@
                     library:tween(items[ "fade" ], {BackgroundTransparency = bool and 1 or 0.8}, Enum.EasingStyle.Quad)
                 end 
             end 
+
+            -- Sections grow with their controls; only the containing page scrolls.
+            local function fit_section()
+                local height = items.elements.AbsoluteSize.Y
+                items.scrolling.Size = dim2(1, 0, 0, height + 20)
+                items.outline.Size = dim2(1, 0, 0, height + 60)
+            end
+            library:connection(items.elements:GetPropertyChangedSignal("AbsoluteSize"), fit_section)
+            items.section_title.AutomaticSize = Enum.AutomaticSize.None
+            items.section_title.Size = dim2(1, -54, 1, 0)
+            items.section_title.TextTruncate = Enum.TextTruncate.AtEnd
+            fit_section()
 
             return setmetatable(cfg, library)
         end  
@@ -4538,5 +4535,106 @@
         end
     --
 -- 
+
+
+-- Shared control geometry. Names never share the selected-value hit area.
+local function layout_control(control, kind)
+    local items = control.items
+    local name, info = items.name, items.info
+    local root = items.toggle or items.slider_object or items.textbox or items.keybind_element or items.label or items.dropdown_object
+    if not root or not name then return end
+    root.AutomaticSize = kind == "dropdown" and Enum.AutomaticSize.Y or Enum.AutomaticSize.None
+    name.AutomaticSize = Enum.AutomaticSize.Y
+    name.TextWrapped = true
+    name.TextTruncate = Enum.TextTruncate.None
+    name.Position = dim2(0, 0, 0, 4)
+    if info then
+        info.AutomaticSize = Enum.AutomaticSize.Y
+        info.TextWrapped = true
+        info.Size = dim2(1, -10, 0, 0)
+    end
+    local right = items.right_components
+    if right then right.BackgroundTransparency = 1 end
+    local list = right and right:FindFirstChildOfClass("UIListLayout")
+    local busy = false
+    local function refresh()
+        if busy or not root.Parent then return end
+        busy = true
+        local reserve = list and list.AbsoluteContentSize.X + 12 or 0
+        local bottom
+        if kind == "dropdown" then
+            name.Size = dim2(1, -10, 0, 0)
+            local y = math.max(20, name.AbsoluteSize.Y) + 8
+            items.dropdown.AnchorPoint = vec2(0, 0)
+            items.dropdown.Position = dim2(0, 0, 0, y)
+            items.dropdown.AutomaticSize = Enum.AutomaticSize.None
+            items.dropdown.Size = dim2(1, 0, 0, 32)
+            items.sub_text.AutomaticSize = Enum.AutomaticSize.None
+            items.sub_text.Size = dim2(1, -28, 1, 0)
+            bottom = y + 32
+            if info then info.Position = dim2(0, 5, 0, bottom + 4) bottom += info.AbsoluteSize.Y + 8 end
+            items.header.Size = dim2(1, 0, 0, bottom)
+            items.dropdown_holder.Position = dim2(0, 0, 0, bottom + 6)
+        elseif kind == "slider" then
+            reserve = math.max(48, items.value.TextBounds.X + 12)
+            name.Size = dim2(1, -reserve, 0, 0)
+            items.value.AutomaticSize = Enum.AutomaticSize.None
+            items.value.AnchorPoint = vec2(1, 0)
+            items.value.Position = dim2(1, 0, 0, 4)
+            items.value.Size = dim2(0, reserve, 0, 20)
+            local y = math.max(20, name.AbsoluteSize.Y) + 10
+            right.Position = dim2(0, 4, 0, y)
+            right.Size = dim2(1, -8, 0, 20)
+            bottom = y + 22
+        elseif kind == "textbox" then
+            name.Size = dim2(1, -10, 0, 0)
+            local y = math.max(20, name.AbsoluteSize.Y) + 8
+            right.Position = dim2(0, 0, 0, y)
+            right.Size = dim2(1, 0, 0, 34)
+            bottom = y + 38
+        else
+            name.Size = dim2(1, -math.max(10, reserve), 0, 0)
+            if right then
+                right.AnchorPoint = vec2(1, 0)
+                right.Position = dim2(1, 0, 0, 8)
+                right.Size = dim2(0, math.max(0, reserve - 8), 0, 24)
+            end
+            bottom = math.max(32, name.AbsoluteSize.Y + 10)
+        end
+        if kind ~= "dropdown" then
+            if info then info.Position = dim2(0, 5, 0, bottom) bottom += info.AbsoluteSize.Y + 6 end
+            root.Size = dim2(1, 0, 0, bottom)
+        end
+        busy = false
+    end
+    library:connection(root:GetPropertyChangedSignal("AbsoluteSize"), refresh)
+    library:connection(name:GetPropertyChangedSignal("AbsoluteSize"), refresh)
+    library:connection(name:GetPropertyChangedSignal("Text"), refresh)
+    if list and kind ~= "slider" and kind ~= "textbox" then library:connection(list:GetPropertyChangedSignal("AbsoluteContentSize"), refresh) end
+    if items.value then library:connection(items.value:GetPropertyChangedSignal("TextBounds"), refresh) end
+    if info then library:connection(info:GetPropertyChangedSignal("AbsoluteSize"), refresh) end
+    refresh()
+end
+for _, kind in ipairs({"toggle", "slider", "dropdown", "textbox", "keybind", "label"}) do
+    local original = library[kind]
+    library[kind] = function(self, options)
+        local control = original(self, options)
+        layout_control(control, kind)
+        return control
+    end
+end
+do
+    local original = library.button
+    library.button = function(self, options)
+        local control = original(self, options)
+        local button, name = control.items.button, control.items.name
+        button.Size = dim2(1, -8, 0, 34)
+        name.AutomaticSize = Enum.AutomaticSize.None
+        name.Size = dim2(1, -12, 1, -4)
+        name.Position = dim2(0, 6, 0, 2)
+        name.TextWrapped = true
+        return control
+    end
+end
 
 return library
