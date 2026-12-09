@@ -237,6 +237,17 @@ local section_scopes = setmetatable({}, {__mode = "k"})
 local control_order = setmetatable({}, {__mode = "k"})
 local control_stacks = setmetatable({}, {__mode = "k"})
 local menu_screens = setmetatable({}, {__mode = "k"})
+local section_keybinds = {}
+local section_key_capture
+local section_key_connection
+
+local function finish_section_key_capture()
+    local binding = section_key_capture
+    if binding then
+        section_key_capture = nil
+        binding.refresh()
+    end
+end
 
 local function find_section(object)
     while object do
@@ -525,6 +536,17 @@ end
         end
 
         config_holder.refresh_options(list)
+        config_holder.set(flags.config_name_text)
+
+        local rows = min(#list, config_holder.max_visible_items)
+        local items = config_holder.items
+        items.scroll_frame.Size = dim2(1, 0, 0, rows * 28)
+        items.dropdown_holder.Size = items.scroll_frame.Size
+        if rows == 0 then
+            config_holder.set_visible(false)
+            config_holder.open = false
+            items.sub_text.Text = "No saved configs"
+        end
     end
 
     function library:get_config()
@@ -655,6 +677,7 @@ end
         end 
 
         if not new_path then
+            finish_section_key_capture()
             for _, popup in pairs(library.open_popups) do
                 if popup and popup.set_visible then
                     popup.set_visible(false)
@@ -761,6 +784,27 @@ end
         end
     end
 
+    local function create_bell(parent, position, tint)
+        local icon = library:create("Frame", {
+            Parent = parent, Name = "Bell", Position = position, AnchorPoint = vec2(0.5, 0.5),
+            Size = dim_offset(16, 16), BackgroundTransparency = 1, ZIndex = parent.ZIndex + 1,
+        })
+        local pieces = {
+            {name = "Body", x = 3, y = 2, width = 10, height = 10, radius = 5},
+            {name = "Rim", x = 2, y = 10, width = 12, height = 2, radius = 1},
+            {name = "Clapper", x = 6, y = 13, width = 4, height = 2, radius = 1},
+        }
+        for _, piece in ipairs(pieces) do
+            local part = library:create("Frame", {
+                Parent = icon, Name = piece.name, Position = dim_offset(piece.x, piece.y),
+                Size = dim_offset(piece.width, piece.height), BackgroundColor3 = tint,
+                BorderSizePixel = 0, ZIndex = icon.ZIndex,
+            })
+            round_panel(part, piece.radius)
+        end
+        return icon
+    end
+
     local function refresh_search(window)
         local holder = window.selected_tab and window.selected_tab[4]
         local page = holder and holder:FindFirstChildOfClass("ScrollingFrame")
@@ -849,7 +893,7 @@ end
         })
         library.notifications_gui = library:create("ScreenGui", {
             Parent = library.items.Parent, Name = "\0", Enabled = true,
-            ZIndexBehavior = Enum.ZIndexBehavior.Global, IgnoreGuiInset = true, ResetOnSpawn = false,
+            ZIndexBehavior = Enum.ZIndexBehavior.Sibling, IgnoreGuiInset = true, ResetOnSpawn = false,
         })
 
         local items = cfg.items
@@ -1089,6 +1133,7 @@ end
         end
 
         function cfg.toggle_menu(bool)
+            if not bool then finish_section_key_capture() end
             library.items.Enabled = bool
             if _acrylic_dof then _acrylic_dof.Enabled = bool end
         end
@@ -1287,6 +1332,31 @@ end
     local column_rows = setmetatable({}, {__mode = "k"})
     local layouts_by_page = setmetatable({}, {__mode = "k"})
 
+    local function on_section_key_input(input, processed)
+        local key = input.KeyCode
+        if key == Enum.KeyCode.Unknown or uis:GetFocusedTextBox() then return end
+
+        local capture = section_key_capture
+        if capture then
+            if key == Enum.KeyCode.Backspace or key == Enum.KeyCode.Delete then
+                section_keybinds[capture] = nil
+            elseif key ~= Enum.KeyCode.Escape then
+                section_keybinds[capture] = key
+            end
+            finish_section_key_capture()
+            return
+        end
+
+        if processed then return end
+        for binding, assigned in pairs(section_keybinds) do
+            if not binding.root.Parent then
+                section_keybinds[binding] = nil
+            elseif key == assigned then
+                binding.toggle()
+            end
+        end
+    end
+
     local function contains_text(value, query)
         return string.find(string.lower(value), query, 1, true) ~= nil
     end
@@ -1438,6 +1508,7 @@ end
         local custom_icon = properties.icon or properties.Icon
         local card = {items = items, expanded = not not cfg.default}
         local scope = {enabled = not cfg.fading_toggle or not not cfg.default, toggles = {}}
+        local alerts_enabled = false
 
         items.outline = library:create("Frame", {
             Parent = row and row.lanes[1] or self.items.column, Name = "Section",
@@ -1504,6 +1575,42 @@ end
         accent_defaults[items.toggle] = palette.switch_on
         library:apply_theme(items.toggle, "accent", "BackgroundColor3")
 
+        items.section_keybind = library:create("TextButton", {
+            Parent = items.inline, Name = "SectionKeybind", FontFace = fonts.small,
+            Text = "None", TextSize = 11, TextColor3 = palette.muted, TextTruncate = Enum.TextTruncate.AtEnd,
+            AutoButtonColor = false, BorderSizePixel = 0, ZIndex = 3, BackgroundColor3 = palette.raised,
+        })
+        round_panel(items.section_keybind, 5, palette.border)
+        items.section_alert = library:create("TextButton", {
+            Parent = items.inline, Name = "SectionAlerts", Text = "",
+            AutoButtonColor = false, BackgroundTransparency = 1, BackgroundColor3 = palette.raised,
+            BorderSizePixel = 0, ZIndex = 3,
+        })
+        round_panel(items.section_alert, 5)
+        local bell = create_bell(items.section_alert, dim2(0.5, 0, 0.5, 0), palette.muted)
+        local function fit_toolbar()
+            local width = items.outline.AbsoluteSize.X
+            local tight = width > 0 and width < 170
+            local icon_size = tight and 12 or 16
+            local arrow_x = custom_icon and (tight and 26 or 36) or 15
+            local key_x = arrow_x + (tight and 19 or 23)
+            local button_height = uis.TouchEnabled and 28 or 22
+            local button_y = header + (toolbar_height - button_height) / 2
+            local gap = 4
+            local key_room = width - key_x - button_height - switch_height - 16 - 13 - gap * 2
+            local key_width = width > 0 and clamp(key_room, 22, 54) or 54
+
+            items.Icon.Position = dim_offset(tight and 9 or 13, header + (toolbar_height - icon_size) / 2)
+            items.Icon.Size = dim_offset(icon_size, icon_size)
+            chevron.Position = dim_offset(arrow_x, header + (toolbar_height - 10) / 2)
+            items.section_keybind.Position = dim_offset(key_x, button_y)
+            items.section_keybind.Size = dim_offset(key_width, button_height)
+            items.section_alert.Position = dim_offset(key_x + key_width + gap, button_y)
+            items.section_alert.Size = dim_offset(button_height, button_height)
+        end
+        library:connection(items.outline:GetPropertyChangedSignal("AbsoluteSize"), fit_toolbar)
+        fit_toolbar()
+
         items.scrolling = library:create("Frame", {
             Parent = items.inline, Name = "Details", Position = dim_offset(0, closed_height),
             Size = dim2(1, 0, 0, 0), BackgroundTransparency = 1,
@@ -1539,6 +1646,7 @@ end
         end
 
         local function toggle_section(enabled)
+            local previous = scope.enabled
             scope.enabled = not not enabled
             if cfg.fading_toggle then cfg.default = scope.enabled end
             render_switch()
@@ -1551,10 +1659,44 @@ end
                 local ok, err = pcall(notify)
                 if not ok then warn(err) end
             end
+            if alerts_enabled and previous ~= scope.enabled then
+                notifications:create_notification({name = cfg.name, info = scope.enabled and "Enabled" or "Disabled"})
+            end
         end
 
         if cfg.fading_toggle then cfg.toggle_section = toggle_section end
-        items.toggle.Activated:Connect(function() toggle_section(not scope.enabled) end)
+        local function flip_section()
+            toggle_section(not scope.enabled)
+        end
+        items.toggle.Activated:Connect(flip_section)
+
+        local binding = {root = items.outline, toggle = flip_section}
+        function binding.refresh()
+            local waiting = section_key_capture == binding
+            local key = section_keybinds[binding]
+            items.section_keybind.Text = waiting and "..." or (key and (keys[key] or key.Name) or "None")
+            items.section_keybind.TextColor3 = (waiting or key) and palette.text or palette.muted
+        end
+        local function start_key_capture()
+            if section_key_capture == binding then
+                finish_section_key_capture()
+                return
+            end
+            library:close_element()
+            section_key_capture = binding
+            section_key_connection = section_key_connection or library:connection(uis.InputBegan, on_section_key_input)
+            binding.refresh()
+        end
+        items.section_keybind.Activated:Connect(start_key_capture)
+        local function flip_alerts()
+            finish_section_key_capture()
+            alerts_enabled = not alerts_enabled
+            items.section_alert.BackgroundTransparency = alerts_enabled and 0 or 1
+            for _, piece in ipairs(bell:GetChildren()) do
+                piece.BackgroundColor3 = alerts_enabled and palette.accent or palette.muted
+            end
+        end
+        items.section_alert.Activated:Connect(flip_alerts)
         items.button.Activated:Connect(function()
             library:close_element()
             card.expanded = not items.scrolling.Visible
@@ -4048,14 +4190,26 @@ end
         
         local column = main:column({})
         local section = column:section({name = "Configs", size = 1, default = true, icon = "rbxassetid://139628202576511"})
-        
-        config_holder = section:list({
-            options = {}, 
-            callback = function(option) 
-                flags["config_name_text"] = option
-                library.config_flags["config_name_text"](option)
-            end, 
-            flag = "config_name_list"
+
+        local column2 = main:column({})
+        local section2 = column2:section({name = "Settings", size = 1, default = true, icon = "rbxassetid://75339943202126"})
+        local config_input = section2:textbox({
+            name = "Config Name:",
+            flag = "config_name_text",
+            placeholder = "Enter config name...",
+        })
+
+        config_holder = section:dropdown({
+            name = "Select Config",
+            items = {},
+            scrolling = true,
+            max_visible_items = 6,
+            flag = "config_name_list",
+            callback = function(option)
+                if option ~= "" and option ~= flags.config_name_text then
+                    config_input.set(option)
+                end
+            end,
         })
         
         section:button({
@@ -4070,15 +4224,6 @@ end
         })
 
         library:update_config_list()
-        
-        local column2 = main:column({})
-        local section2 = column2:section({name = "Settings", size = 1, default = true, icon = "rbxassetid://75339943202126"})
-        
-        section2:textbox({
-            name = "Config Name:", 
-            flag = "config_name_text",
-            placeholder = "Enter config name..."
-        })
         
         section2:button({name = "Save Config", confirm = true, callback = function() 
             local config_name = flags["config_name_text"]
@@ -4223,178 +4368,88 @@ end
 --
 
 -- Notification Library
-    function notifications:refresh_notifs() 
+    function notifications:refresh_notifs()
         local offset = 50
-    
-        for i, v in notifications.notifs do
-            local Position = vec2(1, offset)
-            library:tween(
-                v,
-                { Position = dim2(1, -20, 0, offset) },
-                Enum.EasingStyle.Quad,
-                0.4
-            )
-    
-            offset += (v.AbsoluteSize.Y + 10)
+        for _, notice in ipairs(notifications.notifs) do
+            library:tween(notice, {Position = dim2(1, -20, 0, offset)}, Enum.EasingStyle.Quad, 0.35)
+            offset += max(notice.AbsoluteSize.Y, notice.Size.Y.Offset) + 10
         end
-    
         return offset
     end
 
-    
     function notifications:fade(path, is_fading)
         local fading = is_fading and 1 or 0
-        
-        library:tween(path, {BackgroundTransparency = fading}, Enum.EasingStyle.Quad, 1)
+        if path:IsA("CanvasGroup") then
+            library:tween(path, {GroupTransparency = fading}, Enum.EasingStyle.Quad, 0.3)
+            return
+        end
 
-        for _, instance in path:GetDescendants() do 
-            if not instance:IsA("GuiObject") then 
-                if instance:IsA("UIStroke") then
-                    library:tween(instance, {Transparency = fading}, Enum.EasingStyle.Quad, 1)
-                end
-    
-                continue
-            end 
-    
-            if instance:IsA("TextLabel") then
+        library:tween(path, {BackgroundTransparency = fading}, Enum.EasingStyle.Quad, 1)
+        for _, instance in path:GetDescendants() do
+            if instance:IsA("UIStroke") then
+                library:tween(instance, {Transparency = fading}, Enum.EasingStyle.Quad, 1)
+            elseif instance:IsA("TextLabel") then
                 library:tween(instance, {TextTransparency = fading})
             elseif instance:IsA("Frame") then
-                library:tween(instance, {BackgroundTransparency = instance.Transparency and 0.6 and is_fading and 1 or 0.6}, Enum.EasingStyle.Quad, 1)
+                library:tween(instance, {BackgroundTransparency = is_fading and 1 or 0.6}, Enum.EasingStyle.Quad, 1)
             end
         end
-    end 
-    
+    end
+
     function notifications:create_notification(options)
-        local cfg = {
-            name = options.name or "This is a title!";
-            info = options.info or "This is extra info!";
-            lifetime = options.lifetime or 3;
-            items = {};
-            outline;
-        }
+        local name = tostring(options.name or "This is a title!")
+        local info = tostring(options.info or "This is extra info!")
+        local lifetime = options.lifetime or 3
+        local screen = library.notifications_gui
+        local width = screen.AbsoluteSize.X > 0 and min(230, max(1, screen.AbsoluteSize.X - 40)) or 230
+        local text_width = max(1, width - 54)
+        local bounds = measure_text(info, fonts.small, 11, text_width)
+            or text_service:GetTextSize(info, 11, Enum.Font.GothamMedium, vec2(text_width, 10000))
+        local info_height = max(14, math.ceil(bounds.Y))
+        local height = 56 + info_height - 14
 
-        local items = cfg.items; do 
-            items[ "notification" ] = library:create( "Frame" , {
-                Parent = library[ "notifications_gui" ];
-                Size = dim2(0, 210, 0, 53);
-                Name = "\0";
-                BorderColor3 = rgb(0, 0, 0);
-                BorderSizePixel = 0;
-                AnchorPoint = vec2(1, 0);
-                AutomaticSize = Enum.AutomaticSize.Y;
-                BackgroundColor3 = rgb(10, 11, 16);  -- NEW: --bg
-                BackgroundTransparency = 0;
-            });
-            
-            library:create( "UIStroke" , {
-                Color = rgb(46, 49, 62);  -- NEW: --stroke
-                Parent = items[ "notification" ];
-                Transparency = 1;
-                ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-            });
+        local notice = library:create("CanvasGroup", {
+            Parent = screen, Name = "Notification", AnchorPoint = vec2(1, 0),
+            Position = dim2(1, width + 20, 0, 50), Size = dim_offset(width, height),
+            BackgroundColor3 = palette.raised, BorderSizePixel = 0, GroupTransparency = 1,
+        })
+        round_panel(notice, 8, palette.border)
+        library:apply_acrylic(notice)
+        create_bell(notice, dim_offset(22, 26), palette.accent)
 
-            library:apply_acrylic(items["notification"])
-            
-            items[ "title" ] = library:create( "TextLabel" , {
-                FontFace = fonts.font;
-                TextColor3 = rgb(235, 237, 244);  -- NEW: --text
-                BorderColor3 = rgb(0, 0, 0);
-                Text = cfg.name;
-                Parent = items[ "notification" ];
-                Name = "\0";
-                BackgroundTransparency = 1;
-                Position = dim2(0, 7, 0, 6);
-                BorderSizePixel = 0;
-                AutomaticSize = Enum.AutomaticSize.XY;
-                TextSize = 13;
-                BackgroundColor3 = rgb(207, 210, 220)
-            });
-            
-            library:create( "UICorner" , {
-                Parent = items[ "notification" ];
-                CornerRadius = dim(0, 3)
-            });
-            
-            items[ "info" ] = library:create( "TextLabel" , {
-                FontFace = fonts.font;
-                TextColor3 = rgb(105, 105, 105);  -- NEW: text-sub
-                BorderColor3 = rgb(0, 0, 0);
-                Text = cfg.info;
-                Parent = items[ "notification" ];
-                Name = "\0";
-                Position = dim2(0, 9, 0, 22);
-                BorderSizePixel = 0;
-                BackgroundTransparency = 1;
-                TextXAlignment = Enum.TextXAlignment.Left;
-                TextWrapped = true;
-                AutomaticSize = Enum.AutomaticSize.XY;
-                TextSize = 13;
-                BackgroundColor3 = rgb(207, 210, 220)
-            });
-            
-            library:create( "UIPadding" , {
-                PaddingBottom = dim(0, 17);
-                PaddingRight = dim(0, 8);
-                Parent = items[ "info" ]
-            });
-            
-            items[ "bar" ] = library:create( "Frame" , {
-                AnchorPoint = vec2(0, 1);
-                Parent = items[ "notification" ];
-                Name = "\0";
-                Position = dim2(0, 8, 1, -6);
-                BorderColor3 = rgb(0, 0, 0);
-                Size = dim2(0, 0, 0, 5);
-                BackgroundTransparency = 1;
-                BorderSizePixel = 0;
-                BackgroundColor3 = themes.preset.accent
-            });
-            
-            library:create( "UICorner" , {
-                Parent = items[ "bar" ];
-                CornerRadius = dim(0, 999)
-            });
-            
-            library:create( "UIPadding" , {
-                PaddingRight = dim(0, 8);
-                Parent = items[ "notification" ]
-            });
-        end
-        
-        local index = #notifications.notifs + 1
-        notifications.notifs[index] = items[ "notification" ]
+        library:create("TextLabel", {
+            Parent = notice, Name = "Title", FontFace = fonts.font, Text = name, TextSize = 13,
+            TextColor3 = palette.heading_text, TextXAlignment = Enum.TextXAlignment.Left,
+            TextTruncate = Enum.TextTruncate.AtEnd, BackgroundTransparency = 1,
+            Position = dim_offset(42, 8), Size = dim2(1, -54, 0, 19),
+        })
+        library:create("TextLabel", {
+            Parent = notice, Name = "Status", FontFace = fonts.small, Text = info, TextSize = 11,
+            TextColor3 = palette.description, TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true,
+            BackgroundTransparency = 1, Position = dim_offset(42, 29), Size = dim2(1, -54, 0, info_height),
+        })
+        local progress = library:create("Frame", {
+            Parent = notice, Name = "Progress", BorderSizePixel = 0,
+            BackgroundColor3 = palette.muted, BackgroundTransparency = 0.2,
+            Position = dim2(0, 8, 1, -2), Size = dim_offset(0, 1),
+        })
 
-        notifications:fade(items[ "notification" ], false)
-        
-        local offset = notifications:refresh_notifs()
+        insert(notifications.notifs, notice)
+        notifications:refresh_notifs()
+        notifications:fade(notice, false)
+        library:tween(progress, {Size = dim2(1, -16, 0, 1)}, Enum.EasingStyle.Linear, lifetime)
 
-        items["notification"].Position = dim2(1, 300, 0, offset)
+        task.delay(lifetime, function()
+            if not notice.Parent then return end
 
-        library:tween(
-            items["notification"],
-            { Position = dim2(1, -20, 0, offset) },
-            Enum.EasingStyle.Quad,
-            0.6
-        )
-        library:tween(items[ "bar" ], {Size = dim2(1, -8, 0, 5)}, Enum.EasingStyle.Quad, cfg.lifetime)
-
-        task.spawn(function()
-            task.wait(cfg.lifetime)
-            notifications.notifs[index] = nil
-            notifications:fade(items[ "notification" ], true)
-            library:tween(
-                items["notification"],
-                { Position = dim2(1, 300, 0, items["notification"].Position.Y.Offset) },
-                Enum.EasingStyle.Quad,
-                1
-            )
-            task.wait(1)
-            items[ "notification" ]:Destroy() 
+            local index = find(notifications.notifs, notice)
+            if index then remove(notifications.notifs, index) end
+            notifications:refresh_notifs()
+            notifications:fade(notice, true)
+            library:tween(notice, {Position = dim2(1, width + 20, 0, notice.Position.Y.Offset)}, Enum.EasingStyle.Quad, 0.3)
+            task.delay(0.35, function() notice:Destroy() end)
         end)
     end
---
--- 
-
 
 -- Shared control geometry. Names never share the selected-value hit area.
 local function layout_control(control, kind)
