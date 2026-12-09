@@ -986,7 +986,7 @@ end
             items.game = library:create("TextLabel", {
                 Parent = items.info, FontFace = fonts.small, BackgroundTransparency = 1,
                 Text = game_info, TextColor3 = palette.muted, TextSize = 11, Size = dim2(1, 0, 1, 0),
-                TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
+                TextXAlignment = Enum.TextXAlignment.Right, TextTruncate = Enum.TextTruncate.AtEnd,
             })
         end
 
@@ -1454,8 +1454,8 @@ end
             BackgroundTransparency = 1, Size = dim2(1, 0, 0, closed_height),
         })
         items.section_title = library:create("TextLabel", {
-            Parent = items.button, Name = "Title", Text = cfg.name, FontFace = fonts.small,
-            BackgroundTransparency = 1, TextColor3 = palette.heading_text, TextSize = 17,
+            Parent = items.button, Name = "Title", Text = cfg.name, FontFace = fonts.font,
+            BackgroundTransparency = 1, TextColor3 = palette.heading_text, TextSize = 14,
             TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
             Position = dim_offset(13, 7), Size = dim2(1, -26, 0, 30),
         })
