@@ -47,7 +47,6 @@
     local lighting = game:GetService("Lighting")
     local run = game:GetService("RunService")
     local stats = game:GetService("Stats")
-    local coregui = cloneref(game:GetService("CoreGui"))
     local debris = game:GetService("Debris")
     local tween_service = game:GetService("TweenService")
     local sound_service = game:GetService("SoundService")
@@ -114,9 +113,40 @@
         auto_load = true,
     }
 
+    local palette = {
+        window = rgb(9, 11, 10),
+        window_border = rgb(12, 13, 13),
+        card = rgb(11, 13, 15),
+        surface = rgb(12, 14, 16),
+        raised = rgb(16, 18, 19),
+        border = rgb(18, 20, 22),
+        open_border = rgb(41, 44, 43),
+        line = rgb(20, 22, 24),
+        selected_tab = rgb(13, 16, 15),
+        text = rgb(150, 152, 153),
+        heading_text = rgb(172, 174, 175),
+        brand_text = rgb(182, 184, 184),
+        profile_text = rgb(191, 194, 195),
+        profile_handle = rgb(69, 71, 73),
+        nav_text = rgb(61, 63, 63),
+        selected_nav_text = rgb(151, 153, 152),
+        muted = rgb(111, 113, 115),
+        description = rgb(115, 118, 121),
+        search_placeholder = rgb(53, 55, 57),
+        search_icon = rgb(77, 79, 81),
+        switch_on = rgb(87, 89, 90),
+        switch_off = rgb(2, 4, 5),
+        knob_off = rgb(58, 60, 61),
+        checkbox_off = rgb(21, 24, 25),
+        slider_fill = rgb(105, 107, 112),
+        slider_thumb = rgb(222, 224, 225),
+        slider_value = rgb(76, 78, 80),
+        accent = rgb(210, 212, 214),
+    }
+
     local themes = {
         preset = {
-            accent = rgb(207, 210, 220),
+            accent = palette.accent,
         }, 
 
         utility = {
@@ -128,6 +158,12 @@
             },
         }
     }
+    local accent_defaults = setmetatable({}, {__mode = "k"})
+
+    local function accent_color(default)
+        local accent = themes.preset.accent
+        return accent == palette.accent and default or accent
+    end
 
     local keys = {
         [Enum.KeyCode.LeftShift] = "LS",
@@ -196,8 +232,36 @@
     local flags = library.flags 
     local config_flags = library.config_flags
     local notifications = library.notifications 
+    local toggle_preferences = {}
+    local section_scopes = setmetatable({}, {__mode = "k"})
+    local control_order = setmetatable({}, {__mode = "k"})
+    local control_stacks = setmetatable({}, {__mode = "k"})
+    local menu_screens = setmetatable({}, {__mode = "k"})
 
-    local fonts = {}; do
+    local function find_section(object)
+        while object do
+            local scope = section_scopes[object]
+            if scope then return scope end
+            object = object.Parent
+        end
+    end
+
+    local text_service = game:GetService("TextService")
+    local function measure_text(text, font, size, width)
+        local params = Instance.new("GetTextBoundsParams")
+        params.Text = text
+        params.Font = font
+        params.Size = size
+        params.Width = width
+        local ok, bounds = pcall(text_service.GetTextBoundsAsync, text_service, params)
+        params:Destroy()
+        if ok then return bounds end
+    end
+
+    local fonts = {
+        small = Font.fromEnum(Enum.Font.GothamMedium),
+        font = Font.fromEnum(Enum.Font.GothamBold),
+    }; do
         function Register_Font(Name, Weight, Style, Asset)
             if not isfile(Asset.Id) then
                 writefile(Asset.Id, Asset.Font)
@@ -224,22 +288,14 @@
             return getcustomasset(Name .. ".font");
         end
         
-        pcall(function()
-            local Medium = Register_Font("Medium", 200, "Normal", {
-                Id = "Medium.ttf",
-                Font = game:HttpGet("https://github.com/i77lhm/storage/raw/refs/heads/main/fonts/Inter_28pt-Medium.ttf"),
-            })
-
-            local SemiBold = Register_Font("SemiBold", 200, "Normal", {
-                Id = "SemiBold.ttf",
-                Font = game:HttpGet("https://github.com/i77lhm/storage/raw/refs/heads/main/fonts/Inter_28pt-SemiBold.ttf"),
-            })
-
-            fonts = {
-                small = Font.new(Medium, Enum.FontWeight.Regular, Enum.FontStyle.Normal);
-                font = Font.new(SemiBold, Enum.FontWeight.Regular, Enum.FontStyle.Normal);
-            }
-        end)
+        local inter_id = 12187365364
+        local medium = Font.fromId(inter_id, Enum.FontWeight.Medium)
+        local semibold = Font.fromId(inter_id, Enum.FontWeight.SemiBold)
+        local medium_bounds = measure_text("Inter", medium, 14, 200)
+        local semibold_bounds = medium_bounds and measure_text("Inter", semibold, 14, 200)
+        if medium_bounds and medium_bounds.X > 0 and semibold_bounds and semibold_bounds.X > 0 then
+            fonts.small, fonts.font = medium, semibold
+        end
     end
 
     local function print_table(tbl, indent)
@@ -270,6 +326,7 @@
         end
 
         function library:resizify(frame) 
+            local screen = menu_screens[frame]
             local Frame = Instance.new("TextButton")
             Frame.Position = dim2(1, -10, 1, -10)
             Frame.BorderColor3 = rgb(0, 0, 0)
@@ -279,6 +336,7 @@
             Frame.Parent = frame
             Frame.BackgroundTransparency = 1 
             Frame.Text = ""
+            Frame.FontFace = fonts.small
 
             local resizing = false 
             local start_size 
@@ -301,20 +359,27 @@
 
             library:connection(uis.InputChanged, function(input, game_event) 
                 if resizing and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-                    local viewport_x = camera.ViewportSize.X
-                    local viewport_y = camera.ViewportSize.Y
+                    local bounds = screen and screen.AbsoluteSize or camera.ViewportSize
+                    local viewport_x, viewport_y = bounds.X, bounds.Y
+                    if screen then
+                        local center = frame.AbsolutePosition - screen.AbsolutePosition + frame.AbsoluteSize * 0.5
+                        viewport_x = 2 * min(center.X, bounds.X - center.X)
+                        viewport_y = 2 * min(center.Y, bounds.Y - center.Y)
+                        viewport_x = max(frame.AbsoluteSize.X, viewport_x)
+                        viewport_y = max(frame.AbsoluteSize.Y, viewport_y)
+                    end
 
                     local current_size = dim2(
                         start_size.X.Scale,
                         math.clamp(
                             start_size.X.Offset + (input.Position.X - start.X),
-                            og_size.X.Offset,
+                            min(og_size.X.Offset, viewport_x),
                             viewport_x
                         ),
                         start_size.Y.Scale,
                         math.clamp(
                             start_size.Y.Offset + (input.Position.Y - start.Y),
-                            og_size.Y.Offset,
+                            min(og_size.Y.Offset, viewport_y),
                             viewport_y
                         )
                     )
@@ -350,6 +415,7 @@
         end
 
         function library:draggify(frame)
+            local screen = menu_screens[frame]
             local dragging = false
             local drag_start = nil
             local frame_start = nil
@@ -359,10 +425,9 @@
                 if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
                     dragging = true
                     drag_start = vec2(input.Position.X, input.Position.Y)
-                    frame_start = vec2(
-                        frame.AbsolutePosition.X + frame.AbsoluteSize.X * frame.AnchorPoint.X,
-                        frame.AbsolutePosition.Y + frame.AbsoluteSize.Y * frame.AnchorPoint.Y + gui_offset
-                    )
+                    local origin = screen and screen.AbsolutePosition or vec2(0, -gui_offset)
+                    frame_start = frame.AbsolutePosition - origin
+                        + vec2(frame.AbsoluteSize.X * frame.AnchorPoint.X, frame.AbsoluteSize.Y * frame.AnchorPoint.Y)
                     input_object = input
                 end
             end)
@@ -379,8 +444,7 @@
             library:connection(uis.InputChanged, function(input, game_event) 
                 if dragging then
                     if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-                        local viewport_x = camera.ViewportSize.X
-                        local viewport_y = camera.ViewportSize.Y
+                        local viewport = screen and screen.AbsoluteSize or camera.ViewportSize
                         
                         local delta = vec2(input.Position.X - drag_start.X, input.Position.Y - drag_start.Y)
                         
@@ -392,13 +456,13 @@
                             clamp(
                                 frame_start.X + delta.X,
                                 half_width,
-                                viewport_x - (frame.AbsoluteSize.X - half_width)
+                                max(half_width, viewport.X - (frame.AbsoluteSize.X - half_width))
                             ),
                             0,
                             clamp(
                                 frame_start.Y + delta.Y,
                                 half_height,
-                                viewport_y - (frame.AbsoluteSize.Y - half_height)
+                                max(half_height, viewport.Y - (frame.AbsoluteSize.Y - half_height))
                             )
                         )
 
@@ -465,17 +529,20 @@
 
         function library:get_config()
             local Config = {}
-            
-            for _, v in next, flags do
-                if type(v) == "table" and v.key then
-                    Config[_] = {active = v.active, mode = v.mode, key = tostring(v.key)}
-                elseif type(v) == "table" and v["Transparency"] and v["Color"] then
-                    -- skip (컬러 저장 안함) Config[_] = {Transparency = v["Transparency"], Color = v["Color"]:ToHex()}
+
+            for flag, value in next, flags do
+                local preference = toggle_preferences[flag]
+                if preference and not preference.scope.enabled and config_flags[flag] == preference.control.set then
+                    Config[flag] = preference.control.enabled
+                elseif type(value) == "table" and value.key then
+                    Config[flag] = {active = value.active, mode = value.mode, key = tostring(value.key)}
+                elseif type(value) == "table" and value.Transparency and value.Color then
+                    -- Color pickers are omitted from saved configs.
                 else
-                    Config[_] = v
+                    Config[flag] = value
                 end
-            end 
-            
+            end
+
             return http_service:JSONEncode(Config)
         end
 
@@ -556,17 +623,18 @@
         end
 
         function library:update_theme(theme, color)
-            for _, property in themes.utility[theme] do 
-
-                for m, object in property do 
-                    if object[_] == themes.preset[theme] then 
-                        object[_] = color 
-                    end 
-                end 
-            end 
-
-            themes.preset[theme] = color 
-        end 
+            local previous = themes.preset[theme]
+            for property, objects in themes.utility[theme] do
+                for _, object in objects do
+                    local default = theme == "accent" and accent_defaults[object]
+                    local old_color = default and previous == palette.accent and default or previous
+                    if object[property] == old_color then
+                        object[property] = default and color == palette.accent and default or color
+                    end
+                end
+            end
+            themes.preset[theme] = color
+        end
 
         function library:connection(signal, callback)
             local connection = signal:Connect(callback)
@@ -607,7 +675,18 @@
                 warn("Instance.new 실패:", instance)
                 return nil
             end
+
+            if not options.FontFace and not options.Font and
+                (ins:IsA("TextLabel") or ins:IsA("TextButton") or ins:IsA("TextBox")) then
+                ins.FontFace = fonts.small
+            end
             
+            local parent = options.Parent
+            if parent and control_order[parent] and ins:IsA("GuiObject") then
+                control_order[parent] += 1
+                ins.LayoutOrder = control_order[parent]
+            end
+
             for prop, value in options do
                 pcall(function() ins[prop] = value end)
             end
@@ -652,738 +731,534 @@
     --
     
     -- Library element functions
+        local sidebar_width = 174
+        local header_height = 58
+        local page_search = setmetatable({}, {__mode = "k"})
+        local window_layouts = setmetatable({}, {__mode = "k"})
+        local page_windows = setmetatable({}, {__mode = "k"})
+
+        local function parent_menu(gui)
+            local function try_parent(resolve)
+                local ok, parent = pcall(resolve)
+                if not ok or typeof(parent) ~= "Instance" then return false end
+                return pcall(function() gui.Parent = parent end)
+            end
+
+            if type(gethui) == "function" and try_parent(gethui) then return end
+            if try_parent(function()
+                local service = game:GetService("CoreGui")
+                return cloneref(service) or service
+            end) then return end
+            gui.Parent = lp:WaitForChild("PlayerGui")
+        end
+
+        local function round_panel(parent, radius, stroke)
+            library:create("UICorner", {Parent = parent, CornerRadius = dim(0, radius)})
+            if stroke then
+                library:create("UIStroke", {
+                    Parent = parent, Color = stroke, ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+                })
+            end
+        end
+
+        local function refresh_search(window)
+            local holder = window.selected_tab and window.selected_tab[4]
+            local page = holder and holder:FindFirstChildOfClass("ScrollingFrame")
+            if page and page_search[page] then
+                page_search[page](string.lower(window.items.search.Text):match("^%s*(.-)%s*$"))
+            end
+        end
+
+        local function place_popup(popup, anchor, width, height)
+            local screen = library.items
+            local origin = anchor.AbsolutePosition - screen.AbsolutePosition
+            local bounds = screen.AbsoluteSize
+            local below = origin.Y + anchor.AbsoluteSize.Y + 6
+            local y = below + height <= bounds.Y and below or origin.Y - height - 6
+            popup.Position = dim_offset(
+                clamp(origin.X, 0, max(0, bounds.X - width)),
+                clamp(y, 0, max(0, bounds.Y - height))
+            )
+        end
+
+        local function load_logo(viewport, screen)
+            local ok, objects = pcall(function() return game:GetObjects("rbxassetid://82139490777282") end)
+            if not ok or not objects or not objects[1] then return end
+            local model = objects[1]
+            if not viewport.Parent or not (model:IsA("BasePart") or model:IsA("Model")) then
+                model:Destroy()
+                return
+            end
+
+            local parts = model:IsA("BasePart") and {model} or model:GetDescendants()
+            for _, part in ipairs(parts) do
+                if part:IsA("BasePart") then
+                    part.Material = Enum.Material.Neon
+                    part.Color = rgb(207, 210, 220)
+                    part.CastShadow = false
+                    part.Anchored = true
+                end
+            end
+            for _, descendant in ipairs(model:GetDescendants()) do
+                if descendant:IsA("LuaSourceContainer") then descendant:Destroy() end
+            end
+
+            local world = library:create("WorldModel", {Parent = viewport})
+            model.Parent = world
+            local logo_camera = library:create("Camera", {Parent = viewport})
+            viewport.CurrentCamera = logo_camera
+            local center = model:IsA("BasePart") and model.Position or model:GetPivot().Position
+            local orbit_radius = 4.5
+            local phase = 0
+            local function update()
+                logo_camera.CFrame = CFrame.lookAt(center + vec3(math.cos(phase) * orbit_radius, 0, math.sin(phase) * orbit_radius), center)
+            end
+            update()
+            library:connection(run.RenderStepped, function(dt)
+                if screen.Enabled then
+                    phase += dt
+                    update()
+                end
+            end)
+        end
+
         function library:window(properties)
-            local cfg = { 
+            local cfg = {
                 suffix = properties.suffix or properties.Suffix or "tech";
                 name = properties.name or properties.Name or "nebula";
                 game_name = properties.gameInfo or properties.game_info or properties.GameInfo or "Milenium for Counter-Strike: Global Offensive";
-                size = properties.size or properties.Size or dim2(0, 700, 0, 565);
+                size = dim_offset(776, 558);
                 selected_tab;
                 items = {};
-
                 tween;
             }
-            
-            library[ "items" ] = library:create( "ScreenGui" , {
-                Parent = gethui and gethui() or coregui;
-                Name = "\0";
-                Enabled = true;
-                ZIndexBehavior = Enum.ZIndexBehavior.Global;
-                IgnoreGuiInset = true;
-            });
-            
-            library[ "other" ] = library:create( "ScreenGui" , {
-                Parent = coregui;
-                Name = "\0";
-                Enabled = false;
-                ZIndexBehavior = Enum.ZIndexBehavior.Sibling;
-                IgnoreGuiInset = true;
-            }); 
 
-            library[ "notifications_gui" ] = library:create( "ScreenGui" , {
-                Parent = coregui;
-                Name = "\0";
-                Enabled = true;
-                ZIndexBehavior = Enum.ZIndexBehavior.Global;
-                IgnoreGuiInset = true;
-            });
+            library.items = library:create("ScreenGui", {
+                Name = "\0", Enabled = true, ZIndexBehavior = Enum.ZIndexBehavior.Global,
+                ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets,
+                SafeAreaCompatibility = Enum.SafeAreaCompatibility.None, ResetOnSpawn = false,
+            })
+            parent_menu(library.items)
+            local screen = library.items
+            local state = {single_column = false, pages = {}, touch = uis.TouchEnabled}
+            window_layouts[cfg] = state
 
-            local items = cfg.items; do
-                items[ "main" ] = library:create( "Frame" , {
-                    Parent = library[ "items" ];
-                    Size = cfg.size;
-                    Name = "\0";
-                    Position = dim2(0.5, 0, 0.5, 0);
-                    AnchorPoint = vec2(0.5, 0.5);
-                    BorderColor3 = rgb(0, 0, 0);
-                    BorderSizePixel = 0;
-                    BackgroundColor3 = rgb(10, 11, 16);  -- NEW: --bg
-                    BackgroundTransparency = 0;
-                });
-                
-                library:create( "UICorner" , {
-                    Parent = items[ "main" ];
-                    CornerRadius = dim(0, 10)
-                });
-                library:apply_acrylic(items["main"])
-                
-                library:create( "UIStroke" , {
-                    Color = rgb(46, 49, 62);  -- NEW: --stroke
-                    Parent = items[ "main" ];
-                    ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-                });
-                
-                items[ "side_frame" ] = library:create( "Frame" , {
-                    Parent = items[ "main" ];
-                    BackgroundTransparency = 1;
-                    Name = "\0";
-                    BorderColor3 = rgb(0, 0, 0);
-                    Size = dim2(0, 196, 1, -25);
-                    BorderSizePixel = 0;
-                    BackgroundColor3 = rgb(10, 11, 16)  -- NEW: --bg
-                });
-                
-                items[ "button_holder" ] = library:create( "ScrollingFrame" , {
-                    Parent = items[ "side_frame" ];
-                    Name = "\0";
-                    BackgroundTransparency = 1;
-                    Position = dim2(0, 0, 0, 70);
-                    BorderColor3 = rgb(0, 0, 0);
-                    Size = dim2(1, 0, 1, -140);
-                    BorderSizePixel = 0;
-                    BackgroundColor3 = rgb(207, 210, 220);
-                    CanvasSize = dim2(0, 0, 0, 0);
-                    ScrollBarThickness = 0;
-                    VerticalScrollBarInset = Enum.ScrollBarInset.None;
-                    AutomaticCanvasSize = Enum.AutomaticSize.Y;
-                    ScrollingDirection = Enum.ScrollingDirection.Y;
-                }); cfg.button_holder = items[ "button_holder" ];
-                
-                library:create( "UIListLayout" , {
-                    Parent = items[ "button_holder" ];
-                    Padding = dim(0, 4);
-                    SortOrder = Enum.SortOrder.LayoutOrder
-                });
-                
-                library:create( "UIPadding" , {
-                    PaddingTop = dim(0, 0);
-                    PaddingBottom = dim(0, 0);
-                    Parent = items[ "button_holder" ];
-                    PaddingRight = dim(0, 11);
-                    PaddingLeft = dim(0, 10)
-                });
+            library.other = library:create("ScreenGui", {
+                Parent = library.items.Parent, Name = "\0", Enabled = false,
+                ZIndexBehavior = Enum.ZIndexBehavior.Sibling, IgnoreGuiInset = true, ResetOnSpawn = false,
+            })
+            library.notifications_gui = library:create("ScreenGui", {
+                Parent = library.items.Parent, Name = "\0", Enabled = true,
+                ZIndexBehavior = Enum.ZIndexBehavior.Global, IgnoreGuiInset = true, ResetOnSpawn = false,
+            })
 
-                local function fit_navigation()
-                    local buttons, extra, count = {}, 0, 0
-                    for _, child in ipairs(items.button_holder:GetChildren()) do
-                        if child:IsA("GuiObject") and child.Visible then
-                            count += 1
-                            if child:IsA("TextButton") then insert(buttons, child)
-                            else extra += child.AbsoluteSize.Y end
-                        end
-                    end
-                    if #buttons == 0 then return end
-                    local height = math.clamp(math.floor((items.button_holder.AbsoluteSize.Y - extra - math.max(0, count - 1) * 4) / #buttons), 24, 36)
-                    for _, button in ipairs(buttons) do button.Size = dim2(1, 0, 0, height) end
-                end
-                library:connection(items.button_holder:GetPropertyChangedSignal("AbsoluteSize"), fit_navigation)
-                library:connection(items.button_holder.ChildAdded, function() task.defer(fit_navigation) end)
-                library:connection(items.button_holder.ChildRemoved, fit_navigation)
+            local items = cfg.items
+            items.main = library:create("Frame", {
+                Parent = screen, Size = cfg.size, Name = "Millenium",
+                Position = dim2(0.5, 0, 0.5, 0), AnchorPoint = vec2(0.5, 0.5),
+                BorderSizePixel = 0, BackgroundColor3 = palette.window,
+            })
+            menu_screens[items.main] = screen
+            round_panel(items.main, 13, palette.window_border)
+            library:apply_acrylic(items.main)
 
-				--[[
-                library:create("Frame", {
-                    Parent = items["side_frame"];
-                    AnchorPoint = vec2(0, 0);
-                    Position = dim2(0, 0, 0, 10);
-                    Size = dim2(1, 0, 0, 65);
-                    BorderSizePixel = 0;
-                    BackgroundColor3 = rgb(10, 11, 16);
-                });
-				]]
+            items.side_frame = library:create("Frame", {
+                Parent = items.main, Name = "Sidebar", Size = dim2(0, sidebar_width, 1, 0),
+                BorderSizePixel = 0, BackgroundColor3 = palette.window,
+            })
+            round_panel(items.side_frame, 13)
+            local sidebar_fill = library:create("Frame", {
+                Parent = items.side_frame, Position = dim2(1, -13, 0, 0),
+                Size = dim2(0, 13, 1, 0), BackgroundColor3 = palette.window, BorderSizePixel = 0,
+            })
+            local sidebar_divider = library:create("Frame", {
+                Parent = items.side_frame, Position = dim2(1, -1, 0, 0),
+                Size = dim2(0, 1, 1, 0), BackgroundColor3 = palette.line, BorderSizePixel = 0,
+            })
 
-                items["title"] = library:create("ViewportFrame", {
-                    Parent = items["side_frame"];
-                    Name = "\0";
-                    Size = dim2(0.3, 0, 0, 70);
-                    Position = dim2(0.075, 0, 0, 0);
-                    BackgroundTransparency = 1;
-                    BorderSizePixel = 0;
-                    BackgroundColor3 = rgb(10, 11, 16);
-                    ImageColor3 = rgb(207, 210, 220);
-                    LightDirection = vec3(-1, -2, -1);
-                    Ambient = rgb(180, 180, 180);
-                });
+            items.title = library:create("ViewportFrame", {
+                Parent = items.side_frame, Name = "Logo",
+                BackgroundTransparency = 1, Ambient = rgb(180, 180, 180), LightDirection = vec3(-1, -2, -1),
+            })
+            items.title_label = library:create("TextLabel", {
+                Parent = items.side_frame, Name = "Title", FontFace = fonts.font,
+                Text = "AntiLua", TextColor3 = palette.brand_text,
+                TextSize = 19, TextXAlignment = Enum.TextXAlignment.Left,
+                TextTruncate = Enum.TextTruncate.AtEnd, BackgroundTransparency = 1,
+            })
+            local logo_size, logo_gap = 35, 6
+            -- Align the visible artwork and lettering using their inset from the frame edges.
+            local logo_left_space, title_right_space = 13, 2
+            local brand_label = items.title_label
+            local brand_text_size = measure_text(brand_label.Text, brand_label.FontFace, brand_label.TextSize, 200)
+                or text_service:GetTextSize(brand_label.Text, brand_label.TextSize, Enum.Font.GothamBold, vec2(200, 40))
+            local brand_text_width = math.ceil(brand_text_size.X)
+            local compact_profile_width = 113
 
-                library:create( "TextLabel" , {
-                    FontFace = fonts.font;
-                    BorderColor3 = rgb(0, 0, 0);
-                    Parent = items[ "side_frame" ];
-                    Name = "\0";
-                    Text = string.format('%s<font color = "rgb(255, 255, 255)">%s</font>', cfg.name, cfg.suffix);
-                    BackgroundTransparency = 1;
-                    Size = dim2(0.7, 0, 0, 70);
-                    Position = dim2(0.22, 0, 0, 0);
-                    TextColor3 = rgb(207, 210, 220);
-                    BorderSizePixel = 0;
-                    RichText = true;
-                    TextSize = 24;
-                    BackgroundColor3 = rgb(207, 210, 220)
-                }); library:apply_theme(items[ "title" ], "accent", "TextColor3");
+            items.button_holder = library:create("ScrollingFrame", {
+                Parent = items.side_frame, Name = "Tabs", BackgroundTransparency = 1,
+                Position = dim2(0, 0, 0, header_height + 5), Size = dim2(1, -1, 1, -145),
+                BorderSizePixel = 0, CanvasSize = dim2(), ScrollBarThickness = 2,
+                ScrollBarImageColor3 = palette.line, AutomaticCanvasSize = Enum.AutomaticSize.Y,
+                ScrollingDirection = Enum.ScrollingDirection.Y,
+            })
+            cfg.button_holder = items.button_holder
+            local nav_layout = library:create("UIListLayout", {
+                Parent = items.button_holder, Padding = dim(0, 6), SortOrder = Enum.SortOrder.LayoutOrder,
+            })
+            library:create("UIPadding", {
+                Parent = items.button_holder, PaddingLeft = dim(0, 10), PaddingRight = dim(0, 10),
+            })
 
-                items["profile"] = library:create("Frame", {
-                    Parent = items[ "side_frame" ];
-                    AnchorPoint = vec2(0, 1);
-                    Position = dim2(0, 0, 1, 0);
-                    Size = dim2(1, 0, 0, 70);
-                    BorderSizePixel = 0;
-					BackgroundTransparency = 1;
-                    BackgroundColor3 = rgb(10, 11, 16);  -- NEW: --bg
+            items.profile = library:create("Frame", {
+                Parent = items.side_frame, Name = "Profile", AnchorPoint = vec2(0, 1),
+                Position = dim2(0, 10, 1, -12), Size = dim2(1, -21, 0, 55),
+                BorderSizePixel = 0, BackgroundColor3 = palette.surface,
+            })
+            round_panel(items.profile, 9, palette.border)
+            items.ProfileImage = library:create("ImageLabel", {
+                Parent = items.profile, Name = "Avatar", Position = dim2(0, 9, 0, 10),
+                Size = dim2(0, 35, 0, 35), BorderSizePixel = 0, BackgroundColor3 = palette.line,
+                Image = ("rbxthumb://type=AvatarHeadShot&id=%d&w=150&h=150"):format(lp.UserId),
+            })
+            round_panel(items.ProfileImage, 8)
+            for index, value in ipairs({lp.DisplayName, "@" .. lp.Name}) do
+                library:create("TextLabel", {
+                    Name = index == 1 and "DisplayName" or "Username",
+                    Parent = items.profile, BackgroundTransparency = 1, FontFace = index == 1 and fonts.font or fonts.small,
+                    Text = value, TextSize = index == 1 and 13 or 11, TextColor3 = index == 1 and palette.profile_text or palette.profile_handle,
+                    Position = dim2(0, 53, 0, 7 + (index - 1) * 19), Size = dim2(1, -61, 0, 21),
+                    TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
                 })
+            end
 
-                items["ProfileImage"] = library:create("ImageLabel", {
-                    Parent = items["profile"];
-                    AnchorPoint = vec2(0, 0);
-                    Position = dim2(0, 10, 0, 10);
-                    Size = dim2(0, 50, 0, 50);
-                    BorderSizePixel = 0;
-                    BackgroundTransparency = 1;
-                    Image = lp.UserId and ("https://www.roblox.com/headshot-thumbnail/image?userId=%s&width=420&height=420&format=png"):format(lp.UserId) or "";
-                });
+            items.multi_holder = library:create("Frame", {
+                Parent = items.main, Name = "SubTabs", BackgroundTransparency = 1,
+                Position = dim2(0, sidebar_width + 13, 0, 0),
+                Size = dim2(0.57, -(sidebar_width + 26) * 0.57, 0, header_height),
+            })
+            cfg.multi_holder = items.multi_holder
 
-                library:create("UICorner", {
-                    Parent = items["ProfileImage"];
-                    CornerRadius = dim(0, 999);
-                });
+            local search_box = library:create("Frame", {
+                Parent = items.main, Name = "SearchBox", BackgroundColor3 = palette.surface,
+                BorderSizePixel = 0, AnchorPoint = vec2(1, 0), Position = dim2(1, -15, 0, 12),
+                Size = dim2(0.43, -(sidebar_width + 26) * 0.43, 0, 35),
+            })
+            round_panel(search_box, 9, palette.border)
+            local search_icon = library:create("Frame", {
+                Parent = search_box, Name = "SearchIcon", BackgroundTransparency = 1,
+                AnchorPoint = vec2(0, 0.5), Size = dim_offset(18, 18), Position = dim2(0, 12, 0.5, 0),
+            })
+            local lens = library:create("Frame", {
+                Parent = search_icon, Name = "Lens", BackgroundTransparency = 1,
+                Position = dim_offset(1, 1), Size = dim_offset(13, 13),
+            })
+            round_panel(lens, 7)
+            library:create("UIStroke", {
+                Parent = lens, ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+                Color = palette.search_icon, Thickness = 1.5,
+            })
+            local handle = library:create("Frame", {
+                Parent = search_icon, Name = "Handle", BackgroundColor3 = palette.search_icon, BorderSizePixel = 0,
+                AnchorPoint = vec2(0.5, 0.5), Position = dim_offset(14, 14), Size = dim_offset(7, 2), Rotation = 45,
+            })
+            round_panel(handle, 2)
+            items.search = library:create("TextBox", {
+                Parent = search_box, Name = "Search", FontFace = fonts.small,
+                BackgroundTransparency = 1, Text = "", PlaceholderText = "Search functions",
+                PlaceholderColor3 = palette.search_placeholder, TextColor3 = palette.text, ClearTextOnFocus = false,
+                TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left,
+                Position = dim2(0, 39, 0, 0), Size = dim2(1, -48, 1, 0),
+            })
 
-                library:create("TextLabel", {
-                    Parent = items["profile"];
-                    AnchorPoint = vec2(0, 0);
-                    Position = dim2(0, 70, 0, 15);
-                    Size = dim2(1, -70, 0, 20);
-                    BorderSizePixel = 0;
-                    BackgroundTransparency = 1;
-                    TextColor3 = rgb(207, 210, 220);  -- NEW: text-dim
-                    FontFace = fonts.small;
-                    TextSize = 13;
-                    TextXAlignment = Enum.TextXAlignment.Left;
-                    Text = lp.DisplayName or "Unknown";
-                });
+            items.global_fade = library:create("Frame", {
+                Parent = items.main, Visible = false, BackgroundTransparency = 1,
+                Position = dim2(0, sidebar_width, 0, header_height),
+                Size = dim2(1, -sidebar_width, 1, -header_height), ZIndex = 2,
+            })
 
-                library:create("TextLabel", {
-                    Parent = items["profile"];
-                    AnchorPoint = vec2(0, 0);
-                    Position = dim2(0, 70, 0, 30);
-                    Size = dim2(1, -70, 0, 20);
-                    BorderSizePixel = 0;
-                    BackgroundTransparency = 1;
-                    TextColor3 = rgb(111, 116, 132);  -- NEW: text-dim-2
-                    FontFace = fonts.small;
-                    TextSize = 13;
-                    TextXAlignment = Enum.TextXAlignment.Left;
-                    Text = "@" .. (lp.Name or "unknown");
-                });
+            local game_info = properties.gameInfo or properties.game_info or properties.GameInfo
+            if game_info and game_info ~= "" then
+                items.info = library:create("Frame", {
+                    Parent = items.main, BackgroundTransparency = 1, AnchorPoint = vec2(0, 1),
+                    Position = dim2(0, sidebar_width + 15, 1, -3), Size = dim2(1, -sidebar_width - 30, 0, 20),
+                })
+                items.game = library:create("TextLabel", {
+                    Parent = items.info, FontFace = fonts.small, BackgroundTransparency = 1,
+                    Text = game_info, TextColor3 = palette.muted, TextSize = 11, Size = dim2(1, 0, 1, 0),
+                    TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
+                })
+            end
 
-                do
-                    local LOGO_ASSET_ID = "rbxassetid://82139490777282"
+            items.content = library:create("Frame", {
+                Parent = items.main, Name = "Content", BackgroundTransparency = 1, BorderSizePixel = 0,
+            })
+            local function layout()
+                local size = items.main.AbsoluteSize
+                local compact = size.X < 515 or (state.touch and size.Y < 360)
+                local navigation_width = compact and 0 or (state.touch and size.X < 800 and 150 or sidebar_width)
+                local navigation_height = compact and 92 or 0
+                local top = navigation_height + (compact and 48 or header_height)
+                local footer = items.info and 25 or 8
 
-                    local world_model = Instance.new("WorldModel")
-                    world_model.Parent = items["title"]
+                items.side_frame.Size = compact and dim2(1, 0, 0, navigation_height) or dim2(0, navigation_width, 1, 0)
+                sidebar_fill.Position = compact and dim2(0, 0, 1, -13) or dim2(1, -13, 0, 0)
+                sidebar_fill.Size = compact and dim2(1, 0, 0, 13) or dim2(0, 13, 1, 0)
+                sidebar_divider.Position = compact and dim2(0, 0, 1, -1) or dim2(1, -1, 0, 0)
+                sidebar_divider.Size = compact and dim2(1, 0, 0, 1) or dim2(0, 1, 1, 0)
+                local brand_area = compact and size.X - compact_profile_width - 10 or navigation_width
+                local label_width = min(brand_text_width, max(0, brand_area - logo_size - logo_gap - 12))
+                local brand_left = max(0, (brand_area - logo_size - logo_gap - label_width - logo_left_space + title_right_space) / 2)
+                local brand_top = compact and 5 or 10
+                items.title.Position = dim_offset(brand_left, brand_top)
+                items.title.Size = dim_offset(logo_size, logo_size)
+                brand_label.Position = dim_offset(brand_left + logo_size + logo_gap, brand_top)
+                brand_label.Size = dim_offset(label_width, logo_size)
 
-                    local vp_camera = Instance.new("Camera")
-                    vp_camera.Parent = items["title"]
-                    items["title"].CurrentCamera = vp_camera
+                items.button_holder.Position = dim_offset(0, compact and 45 or header_height + 5)
+                items.button_holder.Size = compact and dim2(1, 0, 0, 44) or dim2(1, -1, 1, -145)
+                items.button_holder.ScrollingDirection = compact and Enum.ScrollingDirection.X or Enum.ScrollingDirection.Y
+                items.button_holder.AutomaticCanvasSize = compact and Enum.AutomaticSize.X or Enum.AutomaticSize.Y
+                nav_layout.FillDirection = compact and Enum.FillDirection.Horizontal or Enum.FillDirection.Vertical
 
-                    local logo_model = nil
-
-                    pcall(function()
-                        local objects = game:GetObjects(LOGO_ASSET_ID)
-                        local found = objects and objects[1]
-
-                        if found then
-                            found.Parent = world_model
-                            logo_model = found
-
-                            local parts = logo_model:IsA("BasePart") and {logo_model} or logo_model:GetDescendants()
-                            for _, part in ipairs(parts) do
-                                if part:IsA("BasePart") then
-                                    part.Material = Enum.Material.Neon
-                                    part.Color = rgb(207, 210, 220)
-                                    part.CastShadow = false
-                                    part.Anchored = true
-                                end
-                            end
-                        end
-                    end)
-
-                    if not logo_model then
-                        warn("[ViewportFrame] Model Load Failed - ID:", LOGO_ASSET_ID)
-                    else
-                        local center_pos
-                        if logo_model:IsA("Model") then
-                            center_pos = logo_model:GetPivot().Position
-                        else
-                            center_pos = logo_model.Position
-                        end
-
-                        --------------------
-                        local CAM_DIST = 6
-                        local CAM_HEIGHT = 0
-                        local ROT_SPEED = 1
-                        ---------------------
-                        local angle = 0
-
-                        library:connection(run.RenderStepped, function(dt)
-                            angle = angle + ROT_SPEED * dt
-                            vp_camera.CFrame = CFrame.lookAt(
-                                vec3(
-                                    center_pos.X + math.cos(angle) * CAM_DIST,
-                                    center_pos.Y + CAM_HEIGHT,
-                                    center_pos.Z + math.sin(angle) * CAM_DIST
-                                ),
-                                center_pos
-                            )
-                        end)
+                items.profile.AnchorPoint = compact and vec2(1, 0) or vec2(0, 1)
+                items.profile.Position = compact and dim2(1, -10, 0, 5) or dim2(0, 10, 1, -12)
+                items.profile.Size = compact and dim_offset(compact_profile_width, 36) or dim2(1, -21, 0, 55)
+                items.ProfileImage.Position = compact and dim_offset(5, 5) or dim_offset(9, 10)
+                items.ProfileImage.Size = compact and dim_offset(26, 26) or dim_offset(35, 35)
+                for _, label in ipairs(items.profile:GetChildren()) do
+                    if label:IsA("TextLabel") then
+                        local handle = label.Name == "Username"
+                        label.Position = dim_offset(compact and 36 or 53, compact and (handle and 17 or 2) or (handle and 26 or 7))
+                        label.Size = dim2(1, compact and -41 or -61, 0, compact and 17 or 21)
                     end
                 end
-                
-                items[ "multi_holder" ] = library:create( "Frame" , {
-                    Parent = items[ "main" ];
-                    Name = "\0";
-                    BackgroundTransparency = 1;
-                    Position = dim2(0, 196, 0, 0);
-                    BorderColor3 = rgb(0, 0, 0);
-                    Size = dim2(1, -196, 0, 56);
-                    BorderSizePixel = 0;
-                    BackgroundColor3 = rgb(207, 210, 220)
-                }); cfg.multi_holder = items[ "multi_holder" ];
 
-                library:create( "Frame" , {
-                    AnchorPoint = vec2(1, 0);
-                    Parent = items[ "side_frame" ];
-                    Position = dim2(1, 0, 0, 0);
-                    BorderColor3 = rgb(0, 0, 0);
-                    Size = dim2(0, 1, 1, 0);
-                    BorderSizePixel = 0;
-                    BackgroundTransparency = 0;
-                    BackgroundColor3 = rgb(20, 22, 30)  -- NEW: --lift
-                });
-                
-                items[ "global_fade" ] = library:create( "Frame" , {
-                    Parent = items[ "main" ];
-                    Name = "\0";
-                    BackgroundTransparency = 1;
-                    Position = dim2(0, 196, 0, 56);
-                    BorderColor3 = rgb(0, 0, 0);
-                    Size = dim2(1, -196, 1, -81);
-                    BorderSizePixel = 0;
-                    BackgroundColor3 = rgb(10, 11, 16);  -- NEW: --bg
-                    ZIndex = 2;
-                });                
-                
-                items[ "info" ] = library:create( "Frame" , {
-                    AnchorPoint = vec2(0, 1);
-                    Parent = items[ "main" ];
-                    Name = "\0";
-                    Position = dim2(0, 0, 1, 0);
-                    BorderColor3 = rgb(0, 0, 0);
-                    Size = dim2(1, 0, 0, 25);
-                    BorderSizePixel = 0;
-                    BackgroundTransparency = 1;
-                });
-                
-                library:create( "UICorner" , {
-                    Parent = items[ "info" ];
-                    CornerRadius = dim(0, 10)
-                });
-                
-                items[ "grey_fill" ] = library:create( "Frame" , {
-                    Name = "\0";
-                    Parent = items[ "info" ];
-                    BorderColor3 = rgb(0, 0, 0);
-                    Size = dim2(1, 0, 0, 1);
-                    BorderSizePixel = 0;
-                    BackgroundTransparency = 0;
-                    BackgroundColor3 = rgb(20, 22, 30)
-                });
-                
-                items[ "game" ] = library:create( "TextLabel" , {
-                    FontFace = fonts.font;
-                    Parent = items[ "info" ];
-                    TextColor3 = rgb(166, 170, 184);  -- NEW: text-dim
-                    BorderColor3 = rgb(0, 0, 0);
-                    Text = cfg.game_name;
-                    Name = "\0";
-                    Size = dim2(1, 0, 0, 0);
-                    AnchorPoint = vec2(0, 0.5);
-                    Position = dim2(0, 10, 0.5, -1);
-                    BackgroundTransparency = 1;
-                    TextXAlignment = Enum.TextXAlignment.Left;
-                    BorderSizePixel = 0;
-                    AutomaticSize = Enum.AutomaticSize.XY;
-                    TextSize = 13;
-                    BackgroundColor3 = rgb(207, 210, 220)
-                }); 
-                
-                items[ "other_info" ] = library:create( "TextLabel" , {
-                    Parent = items[ "info" ];
-                    RichText = true;
-                    Name = "\0";
-                    TextColor3 = themes.preset.accent;
-                    BorderColor3 = rgb(0, 0, 0);
-                    Text = '<font color="rgb(166, 170, 184)">Welcome, </font>' .. cfg.name .. cfg.suffix;
-                    Size = dim2(1, 0, 0, 0);
-                    Position = dim2(0, -10, 0.5, -1);
-                    AnchorPoint = vec2(0, 0.5);
-                    BorderSizePixel = 0;
-                    BackgroundTransparency = 1;
-                    TextXAlignment = Enum.TextXAlignment.Right;
-                    AutomaticSize = Enum.AutomaticSize.XY;
-                    FontFace = fonts.font;
-                    TextSize = 13;
-                    BackgroundColor3 = rgb(207, 210, 220)
-                }); library:apply_theme(items[ "other_info" ], "accent", "TextColor3");        
-            end 
-
-            do -- Other
-                library:draggify(items[ "main" ])
-                library:resizify(items[ "main" ])
-            end 
-
-            function cfg.toggle_menu(bool) 
-                library[ "items" ].Enabled = bool
-                if _acrylic_dof then _acrylic_dof.Enabled = bool end
-            end 
-                
-            return setmetatable(cfg, library)
-        end 
-
-        function library:tab(properties)
-            local cfg = {
-                name = properties.name or properties.Name or "visuals"; 
-                icon = properties.icon or properties.Icon or "http://www.roblox.com/asset/?id=6034767608";
-                
-                -- multi 
-                tabs = properties.tabs or properties.Tabs or {"Main", "Misc.", "Settings"};
-                pages = {}; -- data store for multi sections
-                current_multi; 
-                
-                items = {};
-            } 
-
-            local items = cfg.items; do 
-                items[ "tab_holder" ] = library:create( "Frame" , {
-                    Parent = library.cache;
-                    Name = "\0";
-                    Visible = false;
-                    BackgroundTransparency = 1;
-                    Position = dim2(0, 196, 0, 56);
-                    BorderColor3 = rgb(0, 0, 0);
-                    Size = dim2(1, -216, 1, -101);
-                    BorderSizePixel = 0;
-                    BackgroundColor3 = rgb(207, 210, 220)
-                });
-                
-                -- Tab buttons 
-                    items[ "button" ] = library:create( "TextButton" , {
-                        FontFace = fonts.font;
-                        TextColor3 = rgb(235, 237, 244);  -- NEW: --text
-                        BorderColor3 = rgb(0, 0, 0);
-                        Text = "";
-                        Parent = self.items[ "button_holder" ];
-                        AutoButtonColor = false;
-                        BackgroundTransparency = 1;
-                        Name = "\0";
-                        Size = dim2(1, 0, 0, 35);
-                        BorderSizePixel = 0;
-                        TextSize = 14;
-                        BackgroundColor3 = rgb(20, 22, 30)  -- NEW: --lift
-                    });
-                    
-                    items[ "icon" ] = library:create( "ImageLabel" , {
-                        ImageColor3 = rgb(166, 170, 184);  -- NEW: text-dim
-                        BorderColor3 = rgb(0, 0, 0);
-                        Parent = items[ "button" ];
-                        AnchorPoint = vec2(0, 0.5);
-                        Image = "http://www.roblox.com/asset/?id=6034767608";
-                        BackgroundTransparency = 1;
-                        Position = dim2(0, 10, 0.5, 0);
-                        Name = "\0";
-                        Size = dim2(0, 22, 0, 22);
-                        BorderSizePixel = 0;
-                        BackgroundColor3 = rgb(207, 210, 220)
-                    }); library:apply_theme(items[ "icon" ], "accent", "ImageColor3");
-                    
-                    items[ "name" ] = library:create( "TextLabel" , {
-                        FontFace = fonts.font;
-                        TextColor3 = rgb(166, 170, 184);  -- NEW: text-dim
-                        BorderColor3 = rgb(0, 0, 0);
-                        Text = cfg.name;
-                        Parent = items[ "button" ];
-                        Name = "\0";
-                        Size = dim2(0, 0, 1, 0);
-                        Position = dim2(0, 40, 0, 0);
-                        BackgroundTransparency = 1;
-                        TextXAlignment = Enum.TextXAlignment.Left;
-                        BorderSizePixel = 0;
-                        AutomaticSize = Enum.AutomaticSize.X;
-                        TextSize = 14;
-                        BackgroundColor3 = rgb(207, 210, 220)
-                    });
-                    
-                    library:create( "UIPadding" , {
-                        Parent = items[ "name" ];
-                        PaddingRight = dim(0, 5);
-                        PaddingLeft = dim(0, 5)
-                    });
-                    
-                    library:create( "UICorner" , {
-                        Parent = items[ "button" ];
-                        CornerRadius = dim(0, 7)
-                    });
-                    
-                    library:create( "UIStroke" , {
-                        Color = rgb(46, 49, 62);  -- NEW: --stroke
-                        Parent = items[ "button" ];
-                        Enabled = false;
-                        ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-                    });
-                -- 
-
-                -- Multi Sections
-                    items[ "multi_section_button_holder" ] = library:create( "ScrollingFrame" , {
-                        Parent = library.cache;
-                        BackgroundTransparency = 1;
-                        Name = "\0";
-                        Visible = false;
-                        BorderColor3 = rgb(0, 0, 0);
-                        Size = dim2(1, 0, 1, 0);
-                        BorderSizePixel = 0;
-                        BackgroundColor3 = rgb(207, 210, 220);
-                        CanvasSize = dim2(0, 0, 0, 0);
-                        ScrollBarThickness = 0;
-                        AutomaticCanvasSize = Enum.AutomaticSize.X;
-                        ScrollingDirection = Enum.ScrollingDirection.X;
-                        ClipsDescendants = true;
-                    });
-                    
-                    library:create( "UIListLayout" , {
-                        Parent = items[ "multi_section_button_holder" ];
-                        Padding = dim(0, 7);
-                        SortOrder = Enum.SortOrder.LayoutOrder;
-                        FillDirection = Enum.FillDirection.Horizontal
-                    });
-                    
-                    library:create( "UIPadding" , {
-                        PaddingTop = dim(0, 8);
-                        PaddingBottom = dim(0, 7);
-                        Parent = items[ "multi_section_button_holder" ];
-                        PaddingRight = dim(0, 7);
-                        PaddingLeft = dim(0, 7)
-                    });                        
-
-                    for _, section in cfg.tabs do
-                        local data = {items = {}} 
-
-                        local multi_items = data.items; do 
-                            -- Button
-                                multi_items[ "button" ] = library:create( "TextButton" , {
-                                    FontFace = fonts.font;
-                                    TextColor3 = rgb(235, 237, 244);
-                                    BorderColor3 = rgb(0, 0, 0);
-                                    AutoButtonColor = false;
-                                    Text = "";
-                                    Parent = items[ "multi_section_button_holder" ];
-                                    Name = "\0";
-                                    Size = dim2(0, 0, 0, 39);
-                                    BackgroundTransparency = 1;
-                                    ClipsDescendants = true;
-                                    BorderSizePixel = 0;
-                                    AutomaticSize = Enum.AutomaticSize.X;
-                                    TextSize = 14;
-                                    BackgroundColor3 = rgb(10, 11, 16)  -- NEW: --lift
-                                });
-                                
-                                multi_items[ "name" ] = library:create( "TextLabel" , {
-                                    FontFace = fonts.font;
-                                    TextColor3 = rgb(166, 170, 184);  -- NEW: text-dim
-                                    BorderColor3 = rgb(0, 0, 0);
-                                    Text = section;
-                                    Parent = multi_items[ "button" ];
-                                    Name = "\0";
-                                    Size = dim2(0, 0, 1, 0);
-                                    BackgroundTransparency = 1;
-                                    TextXAlignment = Enum.TextXAlignment.Left;
-                                    BorderSizePixel = 0;
-                                    AutomaticSize = Enum.AutomaticSize.XY;
-                                    TextSize = 14;
-                                    BackgroundColor3 = rgb(207, 210, 220)
-                                });
-                                
-                                library:create( "UIPadding" , {
-                                    Parent = multi_items[ "name" ];
-                                    PaddingRight = dim(0, 5);
-                                    PaddingLeft = dim(0, 5)
-                                });
-                                
-                                multi_items[ "accent" ] = library:create( "Frame" , {
-                                    BorderColor3 = rgb(0, 0, 0);
-                                    AnchorPoint = vec2(0, 1);
-                                    Parent = multi_items[ "button" ];
-                                    BackgroundTransparency = 1;
-                                    Position = dim2(0, 10, 1, 4);
-                                    Name = "\0";
-                                    Size = dim2(1, -20, 0, 6);
-                                    BorderSizePixel = 0;
-                                    BackgroundColor3 = themes.preset.accent
-                                }); library:apply_theme(multi_items[ "accent" ], "accent", "BackgroundColor3");
-                                
-                                library:create( "UICorner" , {
-                                    Parent = multi_items[ "accent" ];
-                                    CornerRadius = dim(0, 999)
-                                });
-                                
-                                library:create( "UIPadding" , {
-                                    Parent = multi_items[ "button" ];
-                                    PaddingRight = dim(0, 10);
-                                    PaddingLeft = dim(0, 10)
-                                });
-                                
-                                library:create( "UICorner" , {
-                                    Parent = multi_items[ "button" ];
-                                    CornerRadius = dim(0, 7)
-                                }); 
-                            --
-
-                            -- Tab 
-                                multi_items[ "tab" ] = library:create( "ScrollingFrame" , {
-                                    Active = true;
-                                    ClipsDescendants = true;
-                                    ScrollingDirection = Enum.ScrollingDirection.Y;
-                                    CanvasSize = dim2(0, 0, 0, 0);
-                                    AutomaticCanvasSize = Enum.AutomaticSize.Y;
-                                    ScrollBarThickness = 5;
-                                    ScrollBarImageColor3 = rgb(70, 75, 92);
-                                    VerticalScrollBarInset = Enum.ScrollBarInset.Always;
-                                    ElasticBehavior = Enum.ElasticBehavior.WhenScrollable;
-                                    Parent = library.cache;
-                                    BackgroundTransparency = 1;
-                                    Name = "\0";
-                                    BorderColor3 = rgb(0, 0, 0);
-                                    Size = dim2(1, -20, 1, -20);
-                                    BorderSizePixel = 0;
-                                    Visible = false;
-                                    BackgroundColor3 = rgb(207, 210, 220)
-                                });
-                                
-                                library:create( "UIListLayout" , {
-                                    FillDirection = Enum.FillDirection.Vertical;
-                                    HorizontalFlex = Enum.UIFlexAlignment.Fill;
-                                    Parent = multi_items[ "tab" ];
-                                    Padding = dim(0, 7);
-                                    SortOrder = Enum.SortOrder.LayoutOrder;
-                                    VerticalFlex = Enum.UIFlexAlignment.None
-                                });
-                                
-                                library:create( "UIPadding" , {
-                                    PaddingTop = dim(0, 7);
-                                    PaddingBottom = dim(0, 7);
-                                    Parent = multi_items[ "tab" ];
-                                    PaddingRight = dim(0, 7);
-                                    PaddingLeft = dim(0, 7)
-                                });
-                            --
-                        end
-
-                        data.text = multi_items[ "name" ]
-                        data.accent = multi_items[ "accent" ]
-                        data.button = multi_items[ "button" ]
-                        data.page = multi_items[ "tab" ]
-                        data.parent = setmetatable(data, library):sub_tab({}).items[ "tab_parent" ]
-                        
-                        function data.open_page()
-							local page = cfg.current_multi; 
-                            
-                            if page and page.text ~= data.text then 
-                                self.items[ "global_fade" ].BackgroundTransparency = 1
-                                library:tween(self.items[ "global_fade" ], {BackgroundTransparency = 1}, Enum.EasingStyle.Quad, 0.4)
-                                
-                                local old_size = page.page.Size
-                                page.page.Size = dim2(1, -20, 1, -20)
-                            end
-
-                            if page then
-                                library:tween(page.text, {TextColor3 = rgb(166, 170, 184)})
-                                library:tween(page.accent, {BackgroundTransparency = 1})
-                                library:tween(page.button, {BackgroundTransparency = 1})
-
-                                page.page.Visible = false
-                                page.page.Parent = library[ "cache" ] 
-                            end 
-                            
-                            library:tween(data.text, {TextColor3 = rgb(235, 237, 244)})
-                            library:tween(data.accent, {BackgroundTransparency = 0})
-                            library:tween(data.button, {BackgroundTransparency = 1})
-                            library:tween(data.page, {Size = dim2(1, 0, 1, 0)}, Enum.EasingStyle.Quad, 0.4)
-
-                            data.page.Visible = true
-                            data.page.Parent = items["tab_holder"]
-
-                            cfg.current_multi = data
-
-                            library:close_element()
-						end
-
-						multi_items[ "button" ].MouseButton1Down:Connect(function()
-							data.open_page() 
-						end)
-
-						cfg.pages[#cfg.pages + 1] = setmetatable(data, library)
-                    end 
-
-                    cfg.pages[1].open_page()
-                --
-            end 
-
-            function cfg.open_tab() 
-                local selected_tab = self.selected_tab
-                
-                if selected_tab then 
-                    if selected_tab[ 4 ] ~= items[ "tab_holder" ] then 
-                        self.items[ "global_fade" ].BackgroundTransparency = 1
-                        
-                        library:tween(self.items[ "global_fade" ], {BackgroundTransparency = 1}, Enum.EasingStyle.Quad, 0.4)
-                        selected_tab[ 4 ].Size = dim2(1, -216, 1, -101)
-                    end
-
-                    library:tween(selected_tab[ 1 ], {BackgroundTransparency = 1})
-                    library:tween(selected_tab[ 2 ], {ImageColor3 = rgb(166, 170, 184)})
-                    library:tween(selected_tab[ 3 ], {TextColor3 = rgb(166, 170, 184)})
-
-                    selected_tab[ 4 ].Visible = false
-                    selected_tab[ 4 ].Parent = library[ "cache" ]
-                    selected_tab[ 5 ].Visible = false
-                    selected_tab[ 5 ].Parent = library[ "cache" ]
+                local search_share = compact and 0.54 or 0.43
+                local split_width = navigation_width + 26
+                items.multi_holder.Position = dim_offset(navigation_width + 13, navigation_height)
+                items.multi_holder.Size = dim2(1 - search_share, -split_width * (1 - search_share), 0, compact and 48 or header_height)
+                search_box.Position = dim2(1, -15, 0, navigation_height + (compact and 6 or 12))
+                search_box.Size = dim2(search_share, -split_width * search_share, 0, 35)
+                items.content.Position = dim_offset(navigation_width + 9, top)
+                items.content.Size = dim2(1, -navigation_width - 17, 1, -top - footer)
+                if items.info then
+                    items.info.Position = dim2(0, navigation_width + 15, 1, -3)
+                    items.info.Size = dim2(1, -navigation_width - 30, 0, 20)
                 end
 
-                library:tween(items[ "button" ], {BackgroundTransparency = 0})
-                library:tween(items[ "icon" ], {ImageColor3 = themes.preset.accent})
-                library:tween(items[ "name" ], {TextColor3 = rgb(235, 237, 244)})
-                library:tween(items[ "tab_holder" ], {Size = dim2(1, -196, 1, -81)}, Enum.EasingStyle.Quad, 0.4)
-                
-                items[ "tab_holder" ].Visible = true 
-                items[ "tab_holder" ].Parent = self.items[ "main" ]
-                items[ "multi_section_button_holder" ].Visible = true 
-                items[ "multi_section_button_holder" ].Parent = self.items[ "multi_holder" ]
+                local single_column = compact and size.X < 580
+                if state.compact ~= compact or state.single_column ~= single_column then
+                    state.compact, state.single_column = compact, single_column
+                    items.button_holder.CanvasPosition = vec2()
+                    for _, refresh in ipairs(state.pages) do refresh() end
+                    for _, refresh in ipairs(state.tabs) do refresh() end
+                end
+            end
 
-                self.selected_tab = {
-                    items[ "button" ];
-                    items[ "icon" ];
-                    items[ "name" ];
-                    items[ "tab_holder" ];
-                    items[ "multi_section_button_holder" ];
-                }
-
+            local function fit_window()
+                local bounds = screen.AbsoluteSize
+                if bounds.X <= 1 or bounds.Y <= 1 then return end
+                local width = max(1, bounds.X - (bounds.X < 600 and 16 or 24))
+                local height = max(1, bounds.Y - (bounds.Y < 400 and 12 or 24))
+                local desired_width = bounds.X * cfg.size.X.Scale + cfg.size.X.Offset
+                local desired_height = bounds.Y * cfg.size.Y.Scale + cfg.size.Y.Offset
+                if state.touch then
+                    desired_width = max(desired_width, min(820, width))
+                    desired_height = max(desired_height, min(650, height))
+                end
+                items.main.Size = dim_offset(clamp(desired_width, 1, width), clamp(desired_height, 1, height))
+                items.main.Position = dim2(0.5, 0, 0.5, 0)
+                layout()
                 library:close_element()
             end
 
-            items[ "button" ].MouseButton1Down:Connect(function()
-                cfg.open_tab()
+            state.tabs = {}
+            library:connection(screen:GetPropertyChangedSignal("AbsoluteSize"), fit_window)
+            library:connection(items.main:GetPropertyChangedSignal("AbsoluteSize"), layout)
+            fit_window()
+            task.spawn(load_logo, items.title, screen)
+
+            library:connection(items.search:GetPropertyChangedSignal("Text"), function()
+                library:close_element()
+                refresh_search(cfg)
             end)
-            
-            if not self.selected_tab then 
-                cfg.open_tab(true) 
+            if not state.touch then
+                library:draggify(items.main)
+                library:resizify(items.main)
             end
 
+            function cfg.toggle_menu(bool)
+                library.items.Enabled = bool
+                if _acrylic_dof then _acrylic_dof.Enabled = bool end
+            end
+
+            return setmetatable(cfg, library)
+        end
+
+        function library:tab(properties)
+            local cfg = {
+                name = properties.name or properties.Name or "visuals",
+                icon = properties.icon or properties.Icon or "rbxassetid://6034767608",
+                tabs = properties.tabs or properties.Tabs or {"Main", "Misc.", "Settings"},
+                pages = {},
+                items = {},
+            }
+            local items = cfg.items
+            local state = window_layouts[self]
+            items.tab_holder = library:create("Frame", {
+                Name = "TabContent", BackgroundTransparency = 1, Visible = false, Size = dim2(1, 0, 1, 0),
+            })
+
+            items.button = library:create("TextButton", {
+                Parent = self.items.button_holder, Name = cfg.name, Text = "",
+                AutoButtonColor = false, BackgroundColor3 = palette.selected_tab, BackgroundTransparency = 1,
+                BorderSizePixel = 0, Size = dim2(1, 0, 0, 39),
+            })
+            round_panel(items.button, 7)
+            local selected = library:create("Frame", {
+                Parent = items.button, Name = "SelectionIndicator", Visible = false,
+                Size = dim_offset(3, 17), Position = dim2(0, 1, 0.5, -8),
+                BackgroundColor3 = themes.preset.accent, BorderSizePixel = 0,
+            })
+            round_panel(selected, 2)
+            library:apply_theme(selected, "accent", "BackgroundColor3")
+
+            items.icon = library:create("ImageLabel", {
+                Parent = items.button, ImageColor3 = palette.muted, Image = cfg.icon,
+                Position = dim2(0, 12, 0.5, -8), Size = dim_offset(16, 16), BackgroundTransparency = 1,
+            })
+            library:apply_theme(items.icon, "accent", "ImageColor3")
+
+            items.name = library:create("TextLabel", {
+                Parent = items.button, Text = cfg.name, FontFace = fonts.small, TextColor3 = palette.nav_text,
+                Position = dim2(0, 38, 0, 0), Size = dim2(1, -45, 1, 0), BackgroundTransparency = 1,
+                TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, TextSize = 14,
+            })
+            local text_size = measure_text(cfg.name, items.name.FontFace, items.name.TextSize, 200)
+                or text_service:GetTextSize(cfg.name, items.name.TextSize, Enum.Font.GothamMedium, vec2(200, 40))
+            local function layout_button()
+                items.button.Size = state.compact and dim_offset(clamp(text_size.X + 52, 84, 190), 42)
+                    or dim2(1, 0, 0, state.touch and 44 or 39)
+            end
+            insert(state.tabs, layout_button)
+            layout_button()
+
+            items.multi_section_button_holder = library:create("ScrollingFrame", {
+                Name = "SubTabButtons", Visible = false, BackgroundTransparency = 1, BorderSizePixel = 0,
+                Position = dim2(0, 0, 0.5, -18), Size = dim2(1, 0, 0, 38), CanvasSize = dim2(),
+                ScrollBarThickness = 0, AutomaticCanvasSize = Enum.AutomaticSize.X,
+                ScrollingDirection = Enum.ScrollingDirection.X,
+            })
+            library:create("UIListLayout", {
+                Parent = items.multi_section_button_holder, FillDirection = Enum.FillDirection.Horizontal,
+                SortOrder = Enum.SortOrder.LayoutOrder, Padding = dim(0, 5),
+            })
+
+            for _, name in cfg.tabs do
+                local data = setmetatable({items = {}}, library)
+                local multi_items = data.items
+                data.button = library:create("TextButton", {
+                    Parent = items.multi_section_button_holder, Name = name, Text = name, AutoButtonColor = false,
+                    FontFace = fonts.small, TextSize = 13, TextColor3 = palette.nav_text,
+                    BorderSizePixel = 0, BackgroundColor3 = palette.raised, BackgroundTransparency = 1,
+                    Size = dim2(0, 0, 0, 37), AutomaticSize = Enum.AutomaticSize.X,
+                })
+                round_panel(data.button, 7)
+                library:create("UIPadding", {
+                    Parent = data.button, PaddingLeft = dim(0, 12), PaddingRight = dim(0, 12),
+                })
+                data.accent = library:create("Frame", {
+                    Parent = data.button, Position = dim2(0.5, -7, 1, -3), Size = dim_offset(14, 2),
+                    BorderSizePixel = 0, BackgroundColor3 = themes.preset.accent, BackgroundTransparency = 1,
+                })
+                round_panel(data.accent, 1)
+                library:apply_theme(data.accent, "accent", "BackgroundColor3")
+                data.page = library:create("ScrollingFrame", {
+                    Name = "Page", Active = true, ClipsDescendants = true, Visible = false,
+                    Size = dim2(1, 0, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0,
+                    CanvasSize = dim2(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
+                    ScrollingDirection = Enum.ScrollingDirection.Y, ScrollBarThickness = 3,
+                    ScrollBarImageColor3 = palette.line, VerticalScrollBarInset = Enum.ScrollBarInset.Always,
+                    ElasticBehavior = Enum.ElasticBehavior.WhenScrollable,
+                })
+                library:create("UIListLayout", {
+                    Parent = data.page, Padding = dim(0, 11), SortOrder = Enum.SortOrder.LayoutOrder,
+                })
+                library:create("UIPadding", {
+                    Parent = data.page, PaddingTop = dim(0, 6), PaddingBottom = dim(0, 8),
+                    PaddingLeft = dim(0, 6), PaddingRight = dim(0, 6),
+                })
+
+                data.text = data.button
+                multi_items.button, multi_items.name, multi_items.accent, multi_items.tab = data.button, data.text, data.accent, data.page
+                page_windows[data.page] = state
+                data.parent = data:sub_tab({}).items.tab_parent
+
+                function data.open_page()
+                    local previous = cfg.current_multi
+                    if previous then
+                        previous.text.TextColor3 = palette.nav_text
+                        previous.button.BackgroundTransparency = 1
+                        previous.accent.BackgroundTransparency = 1
+                        previous.page.Visible = false
+                        previous.page.Parent = library.cache
+                    end
+                    data.text.TextColor3 = palette.selected_nav_text
+                    data.button.BackgroundTransparency = 0
+                    data.accent.BackgroundTransparency = 0
+                    data.page.Parent = items.tab_holder
+                    data.page.Visible = true
+                    cfg.current_multi = data
+                    library:close_element()
+                    if items.tab_holder.Visible then refresh_search(self) end
+                end
+                data.button.Activated:Connect(data.open_page)
+                insert(cfg.pages, data)
+            end
+
+            if cfg.pages[1] then cfg.pages[1].open_page() end
+
+            function cfg.open_tab()
+                local previous = self.selected_tab
+                if previous and previous[1] == items.button then return end
+                if previous then
+                    previous[1].BackgroundTransparency = 1
+                    previous.indicator.Visible = false
+                    previous[2].ImageColor3 = palette.muted
+                    previous[3].TextColor3 = palette.nav_text
+                    previous[4].Visible = false
+                    previous[4].Parent = library.cache
+                    previous[5].Visible = false
+                    previous[5].Parent = library.cache
+                end
+                items.button.BackgroundTransparency = 0
+                selected.Visible = true
+                items.icon.ImageColor3 = themes.preset.accent
+                items.name.TextColor3 = palette.selected_nav_text
+                items.tab_holder.Parent = self.items.content
+                items.tab_holder.Visible = true
+                items.multi_section_button_holder.Parent = self.items.multi_holder
+                items.multi_section_button_holder.Visible = true
+                self.selected_tab = {
+                    items.button, items.icon, items.name, items.tab_holder, items.multi_section_button_holder,
+                    indicator = selected,
+                }
+                library:close_element()
+                refresh_search(self)
+            end
+            items.button.Activated:Connect(cfg.open_tab)
+            if not self.selected_tab then cfg.open_tab() end
             return unpack(cfg.pages)
         end
 
         function library:seperator(properties)
             local cfg = {items = {}, name = properties.Name or properties.name or "General"}
             if cfg.name == 'Home' then return setmetatable(cfg, library) end
-            local items = cfg.items do 
+            local items = cfg.items do
                 items[ "name" ] = library:create( "TextLabel" , {
                     FontFace = fonts.font;
-                    TextColor3 = rgb(166, 170, 184);  -- NEW: text-dim
+                    TextColor3 = palette.muted;  -- NEW: text-dim
                     BorderColor3 = rgb(0, 0, 0);
                     Text = cfg.name;
                     Parent = self.items[ "button_holder" ];
@@ -1392,7 +1267,7 @@
                     Position = dim2(0, 40, 0, 0);
                     BackgroundTransparency = 1;
                     TextXAlignment = Enum.TextXAlignment.Left;
-                    BorderSizePixel = 0; 
+                    BorderSizePixel = 0;
                     AutomaticSize = Enum.AutomaticSize.XY;
                     TextSize = 14;
                     BackgroundColor3 = rgb(207, 210, 220)
@@ -1402,328 +1277,320 @@
                     Parent = items[ "name" ];
                     PaddingRight = dim(0, 5);
                     PaddingLeft = dim(0, 5)
-                });                
-            end;    
+                });
+            end;
 
             return setmetatable(cfg, library)
-        end 
+        end
 
-        -- Miscellaneous 
-            local page_rows = setmetatable({}, {__mode = "k"})
-            function library:column(properties)
-                local cfg = {items = {}, size = properties.size or 1}
-                local parent = self.parent or self.items.tab_parent
-                local column = library:create("Frame", {
-                    Parent = parent, Name = "Column", BackgroundTransparency = 1,
-                    Size = dim2(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
-                    BorderSizePixel = 0,
-                })
-                cfg.items.column = column
-                library:create("UIListLayout", {
-                    Parent = column, Padding = dim(0, 12),
-                    SortOrder = Enum.SortOrder.LayoutOrder,
-                })
-                local row = page_rows[parent]
-                if row then
-                    insert(row.columns, {frame = column, weight = cfg.size})
-                    row.layout()
-                end
-                return setmetatable(cfg, library)
-            end
+        local page_rows = setmetatable({}, {__mode = "k"})
+        local column_rows = setmetatable({}, {__mode = "k"})
+        local layouts_by_page = setmetatable({}, {__mode = "k"})
 
-            function library:sub_tab(properties)
-                local cfg = {items = {}, order = properties.order or 0, size = properties.size or 1}
-                local parent = library:create("Frame", {
-                    Parent = self.items.tab, Name = "PageRow", BackgroundTransparency = 1,
-                    Size = dim2(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
-                    BorderSizePixel = 0,
-                })
-                cfg.items.tab_parent = parent
-                local layout = library:create("UIListLayout", {
-                    Parent = parent, FillDirection = Enum.FillDirection.Vertical,
-                    Padding = dim(0, 12), SortOrder = Enum.SortOrder.LayoutOrder,
-                })
-                local row = {columns = {}}
-                function row.layout()
-                    local count, weight = #row.columns, 0
-                    for _, col in ipairs(row.columns) do weight += col.weight end
-                    local side_by_side = count > 1 and (parent.AbsoluteSize.X - (count - 1) * 12) / count >= 240
-                    layout.FillDirection = side_by_side and Enum.FillDirection.Horizontal or Enum.FillDirection.Vertical
-                    for _, col in ipairs(row.columns) do
-                        local share = side_by_side and col.weight / math.max(weight, 0.001) or 1
-                        col.frame.Size = dim2(share, side_by_side and -(count - 1) * 12 * share or 0, 0, 0)
+        local function contains_text(value, query)
+            return string.find(string.lower(value), query, 1, true) ~= nil
+        end
+
+        local function place_card(row, outline, order, visible)
+            local lane = row.page.single_column and 1 or (visible - 1) % 2 + 1
+            outline.LayoutOrder = order
+            outline.Parent = row.lanes[lane]
+        end
+
+        local function size_lanes(row)
+            row.lanes[1].Size = row.page.single_column and dim2(1, 0, 0, 0) or dim2(0.5, -5.5, 0, 0)
+            row.lanes[2].Visible = not row.page.single_column
+        end
+
+        local function refresh_row(row)
+            local query = row.page.query
+            local visible = 0
+            for order, card in ipairs(row.cards) do
+                local items = card.items
+                local header_match = contains_text(items.section_title.Text, query)
+                    or (items.description and contains_text(items.description.Text, query))
+                local detail_match = false
+                if query ~= "" and not header_match then
+                    for _, child in ipairs(items.elements:GetDescendants()) do
+                        if child:IsA("TextLabel") and contains_text(child.Text, query) then
+                            detail_match = true
+                            break
+                        end
                     end
                 end
-                page_rows[parent] = row
-                library:connection(parent:GetPropertyChangedSignal("AbsoluteSize"), row.layout)
-                return setmetatable(cfg, library)
+
+                local matches = header_match or detail_match
+                items.outline.Visible = matches == true
+                card.show_details(detail_match or card.expanded)
+                if matches then
+                    visible += 1
+                    place_card(row, items.outline, order, visible)
+                end
             end
-        --
+            row.frame.Visible = visible > 0
+            return visible
+        end
+
+        local function refresh_page(layout)
+            local count = 0
+            for _, row in ipairs(layout.rows) do
+                count += refresh_row(row)
+            end
+            layout.empty.Visible = layout.query ~= "" and count == 0
+        end
+
+        function library:column(properties)
+            local cfg = {items = {}, size = properties.size or 1}
+            local parent = self.parent or self.items.tab_parent
+            local row = page_rows[parent]
+            cfg.items.column = library:create("Frame", {
+                Parent = parent, Name = "Column", BackgroundTransparency = 1,
+                Size = dim2(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+                BorderSizePixel = 0, Visible = not row,
+            })
+            library:create("UIListLayout", {
+                Parent = cfg.items.column, Padding = dim(0, 11), SortOrder = Enum.SortOrder.LayoutOrder,
+            })
+            column_rows[cfg] = row
+            return setmetatable(cfg, library)
+        end
+
+        function library:sub_tab(properties)
+            local cfg = {items = {}, order = properties.order or 0, size = properties.size or 1}
+            local page = self.items.tab
+            local layout = page and layouts_by_page[page]
+            if not layout and page then
+                local state = page_windows[page]
+                layout = {
+                    query = "", rows = {},
+                    single_column = state and state.single_column or false,
+                    empty = library:create("TextLabel", {
+                        Parent = page, Name = "NoMatches", BackgroundTransparency = 1, Visible = false,
+                        Size = dim2(1, 0, 0, 56), Text = "No matching functions", FontFace = fonts.small,
+                        TextColor3 = palette.muted, TextSize = 13,
+                    }),
+                }
+                layouts_by_page[page] = layout
+                page_search[page] = function(query)
+                    if query ~= layout.query then
+                        layout.query = query
+                        page.CanvasPosition = vec2(0, 0)
+                        refresh_page(layout)
+                    end
+                end
+                if state then
+                    insert(state.pages, function()
+                        if layout.single_column == state.single_column then return end
+                        layout.single_column = state.single_column
+                        for _, row in ipairs(layout.rows) do size_lanes(row) end
+                        refresh_page(layout)
+                    end)
+                end
+            end
+
+            local parent = library:create("Frame", {
+                Parent = page, Name = "PageRow", BackgroundTransparency = 1, Visible = false,
+                Size = dim2(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+                LayoutOrder = cfg.order, BorderSizePixel = 0,
+            })
+            cfg.items.tab_parent = parent
+            if not layout then return setmetatable(cfg, library) end
+
+            library:create("UIListLayout", {
+                Parent = parent, FillDirection = Enum.FillDirection.Horizontal,
+                Padding = dim(0, 11), SortOrder = Enum.SortOrder.LayoutOrder,
+            })
+            local row = {page = layout, frame = parent, cards = {}, lanes = {}}
+            for i = 1, 2 do
+                row.lanes[i] = library:create("Frame", {
+                    Parent = parent, Name = "SectionColumn" .. i,
+                    BackgroundTransparency = 1, LayoutOrder = i,
+                    Size = dim2(0.5, -5.5, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BorderSizePixel = 0,
+                })
+                library:create("UIListLayout", {
+                    Parent = row.lanes[i], Padding = dim(0, 11), SortOrder = Enum.SortOrder.LayoutOrder,
+                })
+            end
+            page_rows[parent] = row
+            insert(layout.rows, row)
+            size_lanes(row)
+            return setmetatable(cfg, library)
+        end
 
         function library:section(properties)
             local cfg = {
-                name = properties.name or properties.Name or "section"; 
-                side = properties.side or properties.Side or "left";
-                default = properties.default or properties.Default or false;
-                size = properties.size or properties.Size or self.size or 0.5; 
-                icon = properties.icon or properties.Icon or "http://www.roblox.com/asset/?id=6022668898";
-                fading_toggle = properties.fading or properties.Fading or false;
-                items = {};
-            };
-            
-            local items = cfg.items; do 
-                items[ "outline" ] = library:create( "Frame" , {
-                    Name = "\0";
-                    Parent = self.items[ "column" ];
-                    BorderColor3 = rgb(0, 0, 0);
-                    Size = dim2(1, 0, 0, 40);
-                    BorderSizePixel = 0;
-                    BackgroundTransparency = 0;
-                    BackgroundColor3 = rgb(14, 15, 21)  -- NEW: --surface
-                });
+                name = properties.name or properties.Name or "section",
+                side = properties.side or properties.Side or "left",
+                default = properties.default or properties.Default or false,
+                size = properties.size or properties.Size or self.size or 0.5,
+                icon = properties.icon or properties.Icon or "rbxassetid://6022668898",
+                fading_toggle = properties.fading or properties.Fading or false,
+                items = {},
+            }
+            local items = cfg.items
+            local row = column_rows[self]
+            local description = properties.info or properties.Info or properties.description or properties.Description
+            local header = description and description ~= "" and 60 or 44
+            local toolbar_height = uis.TouchEnabled and 44 or 38
+            local switch_height = uis.TouchEnabled and 24 or 18
+            local knob_size = switch_height - 6
+            local closed_height = header + toolbar_height
+            local custom_icon = properties.icon or properties.Icon
+            local card = {items = items, expanded = not not cfg.default}
+            local scope = {enabled = not cfg.fading_toggle or not not cfg.default, toggles = {}}
 
-                library:create( "UICorner" , {
-                    Parent = items[ "outline" ];
-                    CornerRadius = dim(0, 7)
-                });
+            items.outline = library:create("Frame", {
+                Parent = row and row.lanes[1] or self.items.column, Name = "Section",
+                Size = dim2(1, 0, 0, closed_height), BorderSizePixel = 0, BackgroundColor3 = palette.card,
+            })
+            round_panel(items.outline, 10, palette.border)
+            local outline_stroke = items.outline:FindFirstChildOfClass("UIStroke")
+            items.inline = library:create("Frame", {
+                Parent = items.outline, Size = dim2(1, 0, 1, 0), BackgroundTransparency = 1,
+            })
 
-                library:create( "UIStroke" , {
-                    Color = rgb(25, 27, 36);  -- NEW: --stroke
-                    Parent = items[ "outline" ];
-                    ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-                });
-                
-                items[ "inline" ] = library:create( "Frame" , {
-                    Parent = items[ "outline" ];
-                    Name = "\0";
-                    Position = dim2(0, 1, 0, 1);
-                    BorderColor3 = rgb(0, 0, 0);
-                    Size = dim2(1, -2, 1, -2);
-                    BorderSizePixel = 0;
-                    BackgroundTransparency = 0;
-                    BackgroundColor3 = rgb(14, 15, 21)  -- NEW: --surface-2
-                });
-                
-                library:create( "UICorner" , {
-                    Parent = items[ "inline" ];
-                    CornerRadius = dim(0, 7)
-                });
-                
-                items[ "scrolling" ] = library:create( "Frame" , {
-                    Parent = items[ "inline" ];
-                    Name = "\0";
-                    Size = dim2(1, 0, 0, 0);
-                    BackgroundTransparency = 1;
-                    Position = dim2(0, 0, 0, 35);
-                    BackgroundColor3 = rgb(207, 210, 220);
-                    BorderColor3 = rgb(0, 0, 0);
-                    BorderSizePixel = 0;
-                });
-                
-                items[ "elements" ] = library:create( "Frame" , {
-                    BorderColor3 = rgb(0, 0, 0);
-                    Parent = items[ "scrolling" ];
-                    Name = "\0";
-                    BackgroundTransparency = 1;
-                    Position = dim2(0, 10, 0, 10);
-                    Size = dim2(1, -20, 0, 0);
-                    BorderSizePixel = 0;
-                    AutomaticSize = Enum.AutomaticSize.Y;
-                    BackgroundColor3 = rgb(207, 210, 220)
-                });
-                
-                library:create( "UIListLayout" , {
-                    Parent = items[ "elements" ];
-                    Padding = dim(0, 10);
-                    SortOrder = Enum.SortOrder.LayoutOrder
-                });
-                
-                library:create( "UIPadding" , {
-                    PaddingBottom = dim(0, 15);
-                    Parent = items[ "elements" ]
-                });
-                
-                items[ "button" ] = library:create( "TextButton" , {
-                    FontFace = fonts.font;
-                    TextColor3 = rgb(235, 237, 244);
-                    BorderColor3 = rgb(0, 0, 0);
-                    Text = "";
-                    AutoButtonColor = false;
-                    Parent = items[ "outline" ];
-                    Name = "\0";
-                    Position = dim2(0, 1, 0, 1);
-                    Size = dim2(1, -2, 0, 35);
-                    BorderSizePixel = 0;
-                    TextSize = 14;
-                    BackgroundTransparency = 1;
-                    BackgroundColor3 = rgb(20, 20, 26)  -- NEW: --lift
-                });
-                
-                library:create( "UIStroke" , {
-                    Color = rgb(46, 49, 62);  -- NEW: --stroke
-                    Parent = items[ "button" ];
-                    Enabled = false;
-                    ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-                });
-                
-                library:create( "UICorner" , {
-                    Parent = items[ "button" ];
-                    CornerRadius = dim(0, 7)
-                });
-                
-                items[ "Icon" ] = library:create( "ImageLabel" , {
-                    ImageColor3 = themes.preset.accent;
-                    BorderColor3 = rgb(0, 0, 0);
-                    Parent = items[ "button" ];
-                    AnchorPoint = vec2(0, 0.5);
-                    Image = cfg.icon;
-                    BackgroundTransparency = 1;
-                    Position = dim2(0, 10, 0.5, 0);
-                    Name = "\0";
-                    Size = dim2(0, 22, 0, 22);
-                    BorderSizePixel = 0;
-                    BackgroundColor3 = rgb(207, 210, 220)
-                }); library:apply_theme(items[ "Icon" ], "accent", "ImageColor3");
-                
-                items[ "section_title" ] = library:create( "TextLabel" , {
-                    FontFace = fonts.font;
-                    TextColor3 = rgb(235, 237, 244);
-                    BorderColor3 = rgb(0, 0, 0);
-                    Text = cfg.name;
-                    Parent = items[ "button" ];
-                    Name = "\0";
-                    Size = dim2(0, 0, 1, 0);
-                    Position = dim2(0, 40, 0, -1);
-                    BackgroundTransparency = 1;
-                    TextXAlignment = Enum.TextXAlignment.Left;
-                    BorderSizePixel = 0;
-                    AutomaticSize = Enum.AutomaticSize.X;
-                    TextSize = 14;
-                    BackgroundColor3 = rgb(207, 210, 220)
-                });
-                
-                library:create( "Frame" , {
-                    AnchorPoint = vec2(0, 1);
-                    Parent = items[ "button" ];
-                    Position = dim2(0, 0, 1, 0);
-                    BorderColor3 = rgb(0, 0, 0);
-                    Size = dim2(1, 0, 0, 1);
-                    BorderSizePixel = 0;
-                    BackgroundTransparency = 1;
-                    BackgroundColor3 = rgb(20, 20, 26)  -- NEW: --lift
-                });
-                
-                if cfg.fading_toggle then 
-                    items[ "toggle" ] = library:create( "TextButton" , {
-                        FontFace = fonts.small;
-                        TextColor3 = rgb(0, 0, 0);
-                        BorderColor3 = rgb(0, 0, 0);
-                        AutoButtonColor = false;
-                        Text = "";
-                        AnchorPoint = vec2(1, 0.5);
-                        Parent = items[ "button" ];
-                        Name = "\0";
-                        Position = dim2(1, -9, 0.5, 0);
-                        Size = dim2(0, 36, 0, 18);
-                        BorderSizePixel = 0;
-                        TextSize = 13;
-                        BackgroundColor3 = rgb(20, 22, 30)  -- NEW: --lift
-                    });  library:apply_theme(items[ "toggle" ], "accent", "BackgroundColor3");
-                    
-                    library:create( "UICorner" , {
-                        Parent = items[ "toggle" ];
-                        CornerRadius = dim(0, 999)
-                    });
-                    
-                    items[ "toggle_outline" ] = library:create( "Frame" , {
-                        Parent = items[ "toggle" ];
-                        Size = dim2(1, -2, 1, -2);
-                        Name = "\0";
-                        BorderMode = Enum.BorderMode.Inset;
-                        BorderColor3 = rgb(0, 0, 0);
-                        Position = dim2(0, 1, 0, 1);
-                        BorderSizePixel = 0;
-                        BackgroundColor3 = rgb(20, 22, 30)  -- NEW: --lift
-                    });  library:apply_theme(items[ "toggle_outline" ], "accent", "BackgroundColor3");
-                    
-                    library:create( "UICorner" , {
-                        Parent = items[ "toggle_outline" ];
-                        CornerRadius = dim(0, 999)
-                    });
-                    
-                    library:create( "UIGradient" , {
-                        Color = rgbseq{rgbkey(0, rgb(211, 211, 211)), rgbkey(1, rgb(211, 211, 211))};
-                        Parent = items[ "toggle_outline" ]
-                    });
-                    
-                    items[ "toggle_circle" ] = library:create( "Frame" , {
-                        Parent = items[ "toggle_outline" ];
-                        Name = "\0";
-                        Position = dim2(0, 2, 0, 2);
-                        BorderColor3 = rgb(0, 0, 0);
-                        Size = dim2(0, 12, 0, 12);
-                        BorderSizePixel = 0;
-                        BackgroundColor3 = rgb(46, 49, 62)  -- NEW: --stroke
-                    });
-                    
-                    library:create( "UICorner" , {
-                        Parent = items[ "toggle_circle" ];
-                        CornerRadius = dim(0, 999)
-                    });
-                    
-                    library:create( "UICorner" , {
-                        Parent = items[ "outline" ];
-                        CornerRadius = dim(0, 7)
-                    });
-                
-                    items[ "fade" ] = library:create( "Frame" , {
-                        Parent = items[ "outline" ];
-                        BackgroundTransparency = 0.800000011920929;
-                        Name = "\0";
-                        BorderColor3 = rgb(0, 0, 0);
-                        Size = dim2(1, 0, 1, 0);
-                        BorderSizePixel = 0;
-                        BackgroundColor3 = rgb(0, 0, 0)
-                    });
-                    
-                    library:create( "UICorner" , {
-                        Parent = items[ "fade" ];
-                        CornerRadius = dim(0, 7)
-                    });
-                end 
-            end;
-
-            if cfg.fading_toggle then
-                items[ "button" ].MouseButton1Click:Connect(function()
-                    cfg.default = not cfg.default 
-                    cfg.toggle_section(cfg.default) 
-                end)
-
-                function cfg.toggle_section(bool)
-                    library:tween(items[ "toggle" ], {BackgroundColor3 = bool and themes.preset.accent or rgb(20, 22, 30)}, Enum.EasingStyle.Quad)
-                    library:tween(items[ "toggle_outline" ], {BackgroundColor3 = bool and themes.preset.accent or rgb(20, 22, 30)}, Enum.EasingStyle.Quad)
-                    library:tween(items[ "toggle_circle" ], {BackgroundColor3 = bool and rgb(235, 237, 244) or rgb(46, 49, 62), Position = bool and dim2(1, -14, 0, 2) or dim2(0, 2, 0, 2)}, Enum.EasingStyle.Quad)
-                    library:tween(items[ "fade" ], {BackgroundTransparency = bool and 1 or 0.8}, Enum.EasingStyle.Quad)
-                end 
-            end 
-
-            -- Sections grow with their controls; only the containing page scrolls.
-            local function fit_section()
-                local height = items.elements.AbsoluteSize.Y
-                items.scrolling.Size = dim2(1, 0, 0, height + 20)
-                items.outline.Size = dim2(1, 0, 0, height + 60)
+            items.button = library:create("TextButton", {
+                Parent = items.inline, Name = "Disclosure", Text = "", AutoButtonColor = false,
+                BackgroundTransparency = 1, Size = dim2(1, 0, 0, closed_height),
+            })
+            items.section_title = library:create("TextLabel", {
+                Parent = items.button, Name = "Title", Text = cfg.name, FontFace = fonts.small,
+                BackgroundTransparency = 1, TextColor3 = palette.heading_text, TextSize = 17,
+                TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
+                Position = dim_offset(13, 7), Size = dim2(1, -26, 0, 30),
+            })
+            if header == 60 then
+                items.description = library:create("TextLabel", {
+                    Parent = items.button, Name = "Description", Text = description, FontFace = fonts.small,
+                    BackgroundTransparency = 1, TextColor3 = palette.description, TextSize = 12,
+                    TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
+                    Position = dim_offset(13, 35), Size = dim2(1, -26, 0, 18),
+                })
             end
+
+            library:create("Frame", {
+                Parent = items.button, Position = dim_offset(0, header), Size = dim2(1, 0, 0, 1),
+                BorderSizePixel = 0, BackgroundColor3 = palette.line,
+            })
+            items.Icon = library:create("ImageLabel", {
+                Parent = items.button, Image = cfg.icon, ImageColor3 = palette.muted,
+                Position = dim_offset(13, header + (toolbar_height - 16) / 2), Size = dim_offset(16, 16), BackgroundTransparency = 1,
+                Visible = not not custom_icon,
+            })
+            local chevron = library:create("Frame", {
+                Parent = items.button, Name = "Chevron", BackgroundTransparency = 1,
+                Position = dim_offset(custom_icon and 36 or 15, header + (toolbar_height - 10) / 2), Size = dim_offset(11, 10),
+            })
+            for i = 1, 2 do
+                library:create("Frame", {
+                    Parent = chevron, BackgroundColor3 = palette.muted, BorderSizePixel = 0,
+                    Position = dim_offset((i - 1) * 4, 4), Size = dim_offset(7, 2), Rotation = i == 1 and 45 or -45,
+                })
+            end
+
+            items.toggle = library:create("TextButton", {
+                Parent = items.inline, Name = "SectionToggle", AutoButtonColor = false, Text = "",
+                AnchorPoint = vec2(1, 0.5), Position = dim2(1, -13, 0, header + toolbar_height / 2), ZIndex = 3,
+                Size = dim_offset(switch_height + 16, switch_height), BorderSizePixel = 0,
+            })
+            round_panel(items.toggle, 20)
+            items.toggle_outline = library:create("Frame", {
+                Parent = items.toggle, Size = dim2(1, 0, 1, 0), BackgroundTransparency = 1,
+            })
+            items.toggle_circle = library:create("Frame", {
+                Parent = items.toggle_outline, Size = dim_offset(knob_size, knob_size), BorderSizePixel = 0, ZIndex = 4,
+            })
+            round_panel(items.toggle_circle, knob_size)
+            accent_defaults[items.toggle] = palette.switch_on
+            library:apply_theme(items.toggle, "accent", "BackgroundColor3")
+
+            items.scrolling = library:create("Frame", {
+                Parent = items.inline, Name = "Details", Position = dim_offset(0, closed_height),
+                Size = dim2(1, 0, 0, 0), BackgroundTransparency = 1,
+            })
+            items.elements = library:create("Frame", {
+                Parent = items.scrolling, Name = "Controls", Position = dim_offset(13, 2),
+                Size = dim2(1, -26, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1,
+            })
+            section_scopes[items.elements] = scope
+            control_order[items.elements] = 0
+            library:create("UIListLayout", {
+                Parent = items.elements, Padding = dim(0, 5), SortOrder = Enum.SortOrder.LayoutOrder,
+            })
+
+            local function fit_section()
+                local height = items.elements.AbsoluteSize.Y + 11
+                items.scrolling.Size = dim2(1, 0, 0, height)
+                items.outline.Size = dim2(1, 0, 0, closed_height + (items.scrolling.Visible and height or 0))
+            end
+
+            function card.show_details(open)
+                items.scrolling.Visible = open
+                chevron.Rotation = open and 180 or 0
+                items.outline.BackgroundColor3 = open and palette.surface or palette.card
+                outline_stroke.Color = open and palette.open_border or palette.border
+                fit_section()
+            end
+
+            local function render_switch()
+                items.toggle.BackgroundColor3 = scope.enabled and accent_color(palette.switch_on) or palette.switch_off
+                items.toggle_circle.BackgroundColor3 = scope.enabled and palette.accent or palette.knob_off
+                items.toggle_circle.Position = scope.enabled and dim2(1, -knob_size - 3, 0, 3) or dim_offset(3, 3)
+            end
+
+            local function toggle_section(enabled)
+                scope.enabled = not not enabled
+                if cfg.fading_toggle then cfg.default = scope.enabled end
+                render_switch()
+                local changed = {}
+                for _, sync in ipairs(scope.toggles) do
+                    local notify = sync()
+                    if notify then insert(changed, notify) end
+                end
+                for _, notify in ipairs(changed) do
+                    local ok, err = pcall(notify)
+                    if not ok then warn(err) end
+                end
+            end
+
+            if cfg.fading_toggle then cfg.toggle_section = toggle_section end
+            items.toggle.Activated:Connect(function() toggle_section(not scope.enabled) end)
+            items.button.Activated:Connect(function()
+                library:close_element()
+                card.expanded = not items.scrolling.Visible
+                card.show_details(card.expanded)
+            end)
             library:connection(items.elements:GetPropertyChangedSignal("AbsoluteSize"), fit_section)
-            items.section_title.AutomaticSize = Enum.AutomaticSize.None
-            items.section_title.Size = dim2(1, -54, 1, 0)
-            items.section_title.TextTruncate = Enum.TextTruncate.AtEnd
-            fit_section()
+
+            render_switch()
+            card.show_details(card.expanded)
+            if row then
+                local order = #row.cards + 1
+                insert(row.cards, card)
+                if row.page.query ~= "" then
+                    refresh_page(row.page)
+                else
+                    place_card(row, items.outline, order, order)
+                    row.frame.Visible = true
+                end
+
+                local refresh_pending = false
+                local function refresh_if_searching(child)
+                    if not child:IsA("TextLabel") or row.page.query == "" or refresh_pending then return end
+                    refresh_pending = true
+                    task.defer(function()
+                        refresh_pending = false
+                        if items.outline.Parent then refresh_page(row.page) end
+                    end)
+                end
+                library:connection(items.elements.DescendantAdded, refresh_if_searching)
+                library:connection(items.elements.DescendantRemoving, refresh_if_searching)
+            end
 
             return setmetatable(cfg, library)
-        end  
+        end
 
         function library:toggle(options) 
-            local rand = math.random(1, 2) 
             local cfg = {
                 enabled = options.enabled or nil,
                 name = options.name or "Toggle",
@@ -1741,6 +1608,9 @@
             }
 
             flags[cfg.flag] = cfg.default
+            local scope = find_section(self.items.elements)
+            local effective
+            local initialized = false
 
             local items = cfg.items; do
                 items[ "toggle" ] = library:create( "TextButton" , {
@@ -1760,7 +1630,7 @@
                 
                 items[ "name" ] = library:create( "TextLabel" , {
                     FontFace = fonts.small;
-                    TextColor3 = rgb(235, 237, 244);  -- NEW: --text
+                    TextColor3 = palette.text;  -- NEW: --text
                     BorderColor3 = rgb(0, 0, 0);
                     Text = cfg.name;
                     Parent = items[ "toggle" ];
@@ -1777,7 +1647,7 @@
                 if cfg.info then 
                     items[ "info" ] = library:create( "TextLabel" , {
                         FontFace = fonts.small;
-                        TextColor3 = rgb(105, 105, 105);  -- NEW: text-sub
+                        TextColor3 = palette.muted;  -- NEW: text-sub
                         BorderColor3 = rgb(0, 0, 0);
                         TextWrapped = true;
                         Text = cfg.info;
@@ -1834,7 +1704,7 @@
                             Size = dim2(0, 16, 0, 16);
                             BorderSizePixel = 0;
                             TextSize = 13;
-                            BackgroundColor3 = rgb(108, 108, 108)
+                            BackgroundColor3 = palette.checkbox_off
                         }); library:apply_theme(items[ "toggle_button" ], "accent", "BackgroundColor3");
                         
                         library:create( "UICorner" , {
@@ -1850,11 +1720,12 @@
                             BorderColor3 = rgb(0, 0, 0);
                             Position = dim2(0, 1, 0, 1);
                             BorderSizePixel = 0;
-                            BackgroundColor3 = rgb(43, 46, 58)
+                            BackgroundColor3 = palette.checkbox_off
                         }); library:apply_theme(items[ "outline" ], "accent", "BackgroundColor3");
                         
                         items[ "tick" ] = library:create( "ImageLabel" , {
                             ImageTransparency = 1;
+                            ImageColor3 = palette.window;
                             BorderColor3 = rgb(0, 0, 0);
                             Image = "rbxassetid://111862698467575";
                             BackgroundTransparency = 1;
@@ -1890,7 +1761,7 @@
                             Size = dim2(0, 36, 0, 18);
                             BorderSizePixel = 0;
                             TextSize = 13;
-                            BackgroundColor3 = rgb(111, 116, 132)
+                            BackgroundColor3 = palette.switch_off
                         }); library:apply_theme(items[ "toggle_button" ], "accent", "BackgroundColor3");
                         
                         library:create( "UICorner" , {
@@ -1906,17 +1777,12 @@
                             BorderColor3 = rgb(0, 0, 0);
                             Position = dim2(0, 1, 0, 1);
                             BorderSizePixel = 0;
-                            BackgroundColor3 = rgb(111, 116, 132)
+                            BackgroundColor3 = palette.switch_off
                         }); library:apply_theme(items[ "inline" ], "accent", "BackgroundColor3");
                         
                         library:create( "UICorner" , {
                             Parent = items[ "inline" ];
                             CornerRadius = dim(0, 999)
-                        });
-                        
-                        library:create( "UIGradient" , {
-                            Color = rgbseq{rgbkey(0, rgb(211, 211, 211)), rgbkey(1, rgb(211, 211, 211))};
-                            Parent = items[ "inline" ]
                         });
                         
                         items[ "circle" ] = library:create( "Frame" , {
@@ -1926,7 +1792,7 @@
                             BorderColor3 = rgb(0, 0, 0);
                             Size = dim2(0, 12, 0, 12);
                             BorderSizePixel = 0;
-                            BackgroundColor3 = rgb(235, 237, 244)  -- NEW: --text
+                            BackgroundColor3 = palette.accent
                         });
                         
                         library:create( "UICorner" , {
@@ -1942,21 +1808,27 @@
                 
                 if cfg.type == "checkbox" then 
                     library:tween(items[ "tick" ], {Rotation = bool and 0 or 45, ImageTransparency = bool and 0 or 1})
-                    library:tween(items[ "toggle_button" ], {BackgroundColor3 = bool and themes.preset.accent or rgb(20, 22, 30)})
-                    library:tween(items[ "outline" ], {BackgroundColor3 = bool and themes.preset.accent or rgb(14, 15, 21)})
+                    library:tween(items[ "toggle_button" ], {BackgroundColor3 = bool and themes.preset.accent or palette.checkbox_off})
+                    library:tween(items[ "outline" ], {BackgroundColor3 = bool and themes.preset.accent or palette.checkbox_off})
                 else
-                    library:tween(items[ "toggle_button" ], {BackgroundColor3 = bool and rgb(111, 116, 132) or rgb(43, 46, 58)}, Enum.EasingStyle.Quad)
-                    library:tween(items[ "inline" ], {BackgroundColor3 = bool and rgb(111, 116, 132) or rgb(43, 46, 58)}, Enum.EasingStyle.Quad)
-                    library:tween(items[ "circle" ], {BackgroundColor3 = bool and rgb(235, 237, 244) or rgb(108, 108, 108), Position = bool and dim2(1, -14, 0, 2) or dim2(0, 2, 0, 2)}, Enum.EasingStyle.Quad)
+                    local track = bool and palette.switch_on or palette.switch_off
+                    library:tween(items[ "toggle_button" ], {BackgroundColor3 = track}, Enum.EasingStyle.Quad)
+                    library:tween(items[ "inline" ], {BackgroundColor3 = track}, Enum.EasingStyle.Quad)
+                    library:tween(items[ "circle" ], {BackgroundColor3 = bool and palette.accent or palette.knob_off, Position = bool and dim2(1, -14, 0, 2) or dim2(0, 2, 0, 2)}, Enum.EasingStyle.Quad)
                 end
 
-                cfg.callback(bool)
+                local value = bool
+                if scope and not scope.enabled then value = false end
+                local notify = not initialized or not scope or scope.enabled or effective ~= value
+                effective = value
+                initialized = true
+                if notify then cfg.callback(value) end
 
                 if cfg.folding then 
                     elements.Visible = bool
                 end
 
-                flags[cfg.flag] = bool
+                flags[cfg.flag] = effective
             end 
             
             items[ "toggle" ].MouseButton1Click:Connect(function()
@@ -1985,6 +1857,20 @@
             cfg.set(cfg.default)
 
             config_flags[cfg.flag] = cfg.set
+            if scope then
+                toggle_preferences[cfg.flag] = {control = cfg, scope = scope}
+                insert(scope.toggles, function()
+                    if config_flags[cfg.flag] ~= cfg.set then return end
+                    local value = scope.enabled and cfg.enabled or false
+                    local previous = effective
+                    effective = value
+                    flags[cfg.flag] = value
+                    if previous == value then return end
+                    return function()
+                        if effective == value then cfg.callback(value) end
+                    end
+                end)
+            end
 
             return setmetatable(cfg, library)
         end 
@@ -2031,7 +1917,7 @@
                 
                 items[ "name" ] = library:create( "TextLabel" , {
                     FontFace = fonts.small;
-                    TextColor3 = rgb(235, 237, 244);  -- NEW: --text
+                    TextColor3 = palette.text;  -- NEW: --text
                     BorderColor3 = rgb(0, 0, 0);
                     Text = cfg.name;
                     Parent = items[ "slider_object" ];
@@ -2048,7 +1934,7 @@
                 if cfg.info then 
                     items[ "info" ] = library:create( "TextLabel" , {
                         FontFace = fonts.small;
-                        TextColor3 = rgb(105, 105, 105);  -- NEW: text-sub
+                        TextColor3 = palette.muted;  -- NEW: text-sub
                         BorderColor3 = rgb(0, 0, 0);
                         TextWrapped = true;
                         Text = cfg.info;
@@ -2099,29 +1985,31 @@
                     Parent = items[ "right_components" ];
                     Name = "\0";
                     Position = dim2(1, 0, 0, 0);
-                    Size = dim2(1, -4, 0, 4);
+                    Size = dim2(1, -4, 0, 5);
                     BorderSizePixel = 0;
                     TextSize = 13;
-                    BackgroundColor3 = rgb(43, 46, 58)  -- NEW: --lift
+                    BackgroundColor3 = palette.raised
                 });
                 
                 library:create( "UICorner" , {
                     Parent = items[ "slider" ];
-                    CornerRadius = dim(0, 999)
+                    CornerRadius = dim(0.5, 0)
                 });
                 
                 items[ "fill" ] = library:create( "Frame" , {
                     Name = "\0";
                     Parent = items[ "slider" ];
                     BorderColor3 = rgb(0, 0, 0);
-                    Size = dim2(0.5, 0, 0, 4);
+                    Size = dim2(0.5, 0, 1, 0);
                     BorderSizePixel = 0;
-                    BackgroundColor3 = themes.preset.accent
-                });  library:apply_theme(items[ "fill" ], "accent", "BackgroundColor3");
+                    BackgroundColor3 = accent_color(palette.slider_fill)
+                })
+                accent_defaults[items.fill] = palette.slider_fill
+                library:apply_theme(items.fill, "accent", "BackgroundColor3")
                 
                 library:create( "UICorner" , {
                     Parent = items[ "fill" ];
-                    CornerRadius = dim(0, 999)
+                    CornerRadius = dim(0.5, 0)
                 });
                 
                 items[ "circle" ] = library:create( "Frame" , {
@@ -2132,7 +2020,7 @@
                     BorderColor3 = rgb(0, 0, 0);
                     Size = dim2(0, 12, 0, 12);
                     BorderSizePixel = 0;
-                    BackgroundColor3 = rgb(235, 237, 244)  -- NEW: --text
+                    BackgroundColor3 = palette.slider_thumb
                 });
                 
                 library:create( "UICorner" , {
@@ -2147,7 +2035,7 @@
                 
                 items[ "value" ] = library:create( "TextLabel" , {
                     FontFace = fonts.small;
-                    TextColor3 = rgb(166, 170, 184);  -- NEW: text-dim
+                    TextColor3 = palette.slider_value;
                     BorderColor3 = rgb(0, 0, 0);
                     Text = "50%";
                     Parent = items[ "slider_object" ];
@@ -2172,7 +2060,8 @@
             function cfg.set(value)
                 cfg.value = clamp(library:round(value, cfg.interval), cfg.min, cfg.max)
 
-                library:tween(items[ "fill" ], {Size = dim2((cfg.value - cfg.min) / (cfg.max - cfg.min), cfg.value == cfg.min and 0 or -4, 0, 2)}, Enum.EasingStyle.Linear, 0.05)
+                local progress = (cfg.value - cfg.min) / (cfg.max - cfg.min)
+                library:tween(items[ "fill" ], {Size = dim2(progress, 0, 1, 0)}, Enum.EasingStyle.Linear, 0.05)
                 items[ "value" ].Text = tostring(cfg.value) .. cfg.suffix
 
                 flags[cfg.flag] = cfg.value
@@ -2183,7 +2072,7 @@
                 if input.UserInputType == Enum.UserInputType.MouseButton1 
                 or input.UserInputType == Enum.UserInputType.Touch then
                     cfg.dragging = true 
-                    library:tween(items[ "value" ], {TextColor3 = rgb(235, 237, 244)}, Enum.EasingStyle.Quad, 0.2)
+                    library:tween(items[ "value" ], {TextColor3 = palette.text}, Enum.EasingStyle.Quad, 0.2)
                 end
             end)
 
@@ -2200,7 +2089,7 @@
                 if input.UserInputType == Enum.UserInputType.MouseButton1 
                 or input.UserInputType == Enum.UserInputType.Touch then
                     cfg.dragging = false
-                    library:tween(items[ "value" ], {TextColor3 = rgb(166, 170, 184)}, Enum.EasingStyle.Quad, 0.2) 
+                    library:tween(items[ "value" ], {TextColor3 = palette.slider_value}, Enum.EasingStyle.Quad, 0.2)
                 end 
             end)
 
@@ -2272,7 +2161,7 @@
 
                 items["name"] = library:create("TextLabel", {
                     FontFace = fonts.small;
-                    TextColor3 = rgb(235, 237, 244);
+                    TextColor3 = palette.text;
                     BorderColor3 = rgb(0, 0, 0);
                     Text = cfg.name or "Dropdown";
                     Parent = items["header"];
@@ -2295,7 +2184,7 @@
                 if cfg.info then
                     items["info"] = library:create("TextLabel", {
                         FontFace = fonts.small;
-                        TextColor3 = rgb(105, 105, 105);
+                        TextColor3 = palette.muted;
                         BorderColor3 = rgb(0, 0, 0);
                         Text = cfg.info;
                         Parent = items["header"];
@@ -2320,7 +2209,7 @@
                     Size = dim2(0, 0, 0, 22);
                     AutomaticSize = Enum.AutomaticSize.X;
                     BorderSizePixel = 0;
-                    BackgroundColor3 = rgb(29, 29, 29);
+                    BackgroundColor3 = palette.raised;
                     BorderColor3 = rgb(0, 0, 0);
                     ClipsDescendants = false;
                 });
@@ -2332,7 +2221,7 @@
 
                 library:create("UIStroke", {
                     Parent = items["dropdown"];
-                    Color = rgb(24, 24, 24);
+                    Color = palette.border;
                     ApplyStrokeMode = Enum.ApplyStrokeMode.Border;
                 });
 
@@ -2352,7 +2241,7 @@
 
                 items["sub_text"] = library:create("TextLabel", {
                     FontFace = fonts.small;
-                    TextColor3 = rgb(166, 170, 184);
+                    TextColor3 = palette.muted;
                     Text = "...";
                     Parent = items["dropdown"];
                     Name = "\0";
@@ -2369,7 +2258,7 @@
                 });
 
                 items["indicator"] = library:create("ImageLabel", {
-                    ImageColor3 = rgb(166, 170, 184);
+                    ImageColor3 = palette.muted;
                     Parent = items["dropdown"];
                     Image = "rbxassetid://114094290740453";
                     BackgroundTransparency = 1;
@@ -2390,7 +2279,7 @@
                     BorderSizePixel = 0;
                     AutomaticSize = cfg.scrolling and Enum.AutomaticSize.None or Enum.AutomaticSize.Y;
                     Visible = false;
-                    BackgroundColor3 = rgb(20, 22, 30);
+                    BackgroundColor3 = palette.raised;
                 });
 
                 library:create("UICorner", {
@@ -2400,7 +2289,7 @@
 
                 library:create("UIStroke", {
                     Parent = items["dropdown_holder"];
-                    Color = rgb(24, 24, 24);
+                    Color = palette.border;
                     ApplyStrokeMode = Enum.ApplyStrokeMode.Border;
                 });
 
@@ -2422,8 +2311,8 @@
                         Text = "";
                         Parent = items["search_holder"];
                         PlaceholderText = "Search...";
-                        PlaceholderColor3 = rgb(166, 170, 184);
-                        TextColor3 = rgb(235, 237, 244);
+                        PlaceholderColor3 = palette.muted;
+                        TextColor3 = palette.text;
                         BorderSizePixel = 0;
                         Size = dim2(1, -10, 1, 0);
                         Position = dim2(0, 5, 0, 0);
@@ -2475,7 +2364,7 @@
             function cfg.render_option(text)
                 local button = library:create("TextButton", {
                     FontFace = fonts.small;
-                    TextColor3 = rgb(166, 170, 184);
+                    TextColor3 = palette.muted;
                     BorderColor3 = rgb(0, 0, 0);
                     Text = text;
                     Parent = items["scroll_frame"];
@@ -2528,7 +2417,7 @@
                 local isTable = type(value) == "table"
 
                 for _, option in cfg.option_instances do 
-                    option.TextColor3 = rgb(166, 170, 184)
+                    option.TextColor3 = palette.muted
                 end
 
                 if value == nil then
@@ -2630,7 +2519,7 @@
                     button.MouseLeave:Connect(function()
                         local isSelected = cfg.multi and find(cfg.multi_items, button.Text) or (not cfg.multi and flags[cfg.flag] == button.Text)
                         if isSelected then return end
-                        library:tween(button, {TextColor3 = rgb(166, 170, 184)})
+                        library:tween(button, {TextColor3 = palette.muted})
                     end)
                 end
             end
@@ -2710,7 +2599,7 @@
             if cfg.name then
                 items[ "name" ] = library:create( "TextLabel" , {
                     FontFace = fonts.small;
-                    TextColor3 = rgb(235, 237, 244);  -- NEW: --text
+                    TextColor3 = palette.text;  -- NEW: --text
                     BorderColor3 = rgb(0, 0, 0);
                     Text = cfg.name;
                     Parent = items[ "label" ];
@@ -2728,7 +2617,7 @@
             if cfg.info then 
                 items[ "info" ] = library:create( "TextLabel" , {
                 FontFace = fonts.small;
-                TextColor3 = rgb(105, 105, 105);  -- NEW: text-sub
+                TextColor3 = palette.muted;  -- NEW: text-sub
                 BorderColor3 = rgb(0, 0, 0);
                 TextWrapped = true;
                 Text = cfg.info;
@@ -2779,7 +2668,7 @@
                 else
                     items[ "name" ] = library:create( "TextLabel" , {
                         FontFace = fonts.small;
-                        TextColor3 = rgb(235, 237, 244);
+                        TextColor3 = palette.text;
                         BorderColor3 = rgb(0, 0, 0);
                         Text = text;
                         Parent = items[ "label" ];
@@ -2802,7 +2691,7 @@
                 else
                     items[ "info" ] = library:create( "TextLabel" , {
                         FontFace = fonts.small;
-                        TextColor3 = rgb(105, 105, 105);
+                        TextColor3 = palette.muted;
                         BorderColor3 = rgb(0, 0, 0);
                         TextWrapped = true;
                         Text = text;
@@ -2920,7 +2809,7 @@
                         BorderSizePixel = 0;
                         Visible = true;
                         BackgroundTransparency = 0;
-                        BackgroundColor3 = rgb(14, 15, 21)  -- NEW: --surface
+                        BackgroundColor3 = palette.card  -- NEW: --surface
                     });
 
                     items[ "colorpicker_fade" ] = library:create( "Frame" , {
@@ -2932,7 +2821,7 @@
                         Size = dim2(1, 0, 1, 0);
                         BorderSizePixel = 0;
                         ZIndex = 100;
-                        BackgroundColor3 = rgb(14, 15, 21)  -- NEW: --surface
+                        BackgroundColor3 = palette.card  -- NEW: --surface
                     });
                     
                     items[ "colorpicker_components" ] = library:create( "Frame" , {
@@ -2942,12 +2831,12 @@
                         BorderColor3 = rgb(0, 0, 0);
                         Size = dim2(1, -2, 1, -2);
                         BorderSizePixel = 0;
-                        BackgroundColor3 = rgb(14, 15, 21)  -- NEW: --surface-2
+                        BackgroundColor3 = palette.card  -- NEW: --surface-2
                     });
                     
                     library:create("UIStroke", {
                         Parent = items["outline"];
-                        Color = rgb(25, 27, 36);
+                        Color = palette.line;
                         Enabled = true;
                         ApplyStrokeMode = Enum.ApplyStrokeMode.Border;
                     })
@@ -3035,7 +2924,7 @@
                     });
                     
                     library:create( "UIStroke" , {
-                        Color = rgb(235, 237, 244);  -- NEW: --text
+                        Color = palette.text;  -- NEW: --text
                         Parent = items[ "satvalpicker" ];
                         ApplyStrokeMode = Enum.ApplyStrokeMode.Border;
                     });
@@ -3082,7 +2971,7 @@
                     });
                     
                     library:create( "UIStroke" , {
-                        Color = rgb(235, 237, 244);  -- NEW: --text
+                        Color = palette.text;  -- NEW: --text
                         Parent = items[ "hue_picker" ];
                         ApplyStrokeMode = Enum.ApplyStrokeMode.Border;
                     });
@@ -3124,7 +3013,7 @@
                     });
                     
                     library:create( "UIStroke" , {
-                        Color = rgb(235, 237, 244);  -- NEW: --text
+                        Color = palette.text;  -- NEW: --text
                         ApplyStrokeMode = Enum.ApplyStrokeMode.Border;
                         Parent = items[ "alpha_picker" ]
                     });
@@ -3172,15 +3061,15 @@
                         Name = "\0";
                         TextTruncate = Enum.TextTruncate.AtEnd;
                         BorderSizePixel = 0;
-                        PlaceholderColor3 = rgb(235, 237, 244);
+                        PlaceholderColor3 = palette.text;
                         CursorPosition = -1;
                         ClearTextOnFocus = false;
                         TextSize = 13;
-                        TextColor3 = rgb(166, 170, 184);  -- NEW: text-dim
+                        TextColor3 = palette.muted;  -- NEW: text-dim
                         BorderColor3 = rgb(0, 0, 0);
                         Position = dim2(1, -8, 1, -11);
                         Size = dim2(1, -16, 0, 18);
-                        BackgroundColor3 = rgb(20, 22, 30)  -- NEW: --lift
+                        BackgroundColor3 = palette.raised  -- NEW: --lift
                     }); 
                     
                     library:create( "UICorner" , {
@@ -3199,10 +3088,12 @@
             function cfg.set_visible(bool)
                 items[ "colorpicker_fade" ].BackgroundTransparency = 0
                 items[ "colorpicker_holder" ].Parent = bool and library[ "items" ] or library[ "other" ]
-                items[ "colorpicker_holder" ].Position = dim_offset(items[ "colorpicker" ].AbsolutePosition.X, items[ "colorpicker" ].AbsolutePosition.Y + items[ "colorpicker" ].AbsoluteSize.Y + 45)
+                if bool then
+                    local size = items.colorpicker_holder.Size
+                    place_popup(items.colorpicker_holder, items.colorpicker, size.X.Offset, size.Y.Offset)
+                end
 
                 library:tween(items[ "colorpicker_fade" ], {BackgroundTransparency = 1}, Enum.EasingStyle.Quad, 0.4)
-                library:tween(items[ "colorpicker_holder" ], {Position = items[ "colorpicker_holder" ].Position + dim_offset(0, 20)})
 
                 if bool then
                     library.open_popups[#library.open_popups + 1] = cfg
@@ -3346,11 +3237,11 @@
             end)
 
             items[ "input" ].Focused:Connect(function()
-                library:tween(items[ "input" ], {TextColor3 = rgb(235, 237, 244)})
+                library:tween(items[ "input" ], {TextColor3 = palette.text})
             end)
 
             items[ "input" ].FocusLost:Connect(function()
-                library:tween(items[ "input" ], {TextColor3 = rgb(166, 170, 184)})
+                library:tween(items[ "input" ], {TextColor3 = palette.muted})
             end)
             
             cfg.set(cfg.color, cfg.alpha)
@@ -3390,7 +3281,7 @@
                 
                 items[ "name" ] = library:create( "TextLabel" , {
                     FontFace = fonts.font;
-                    TextColor3 = rgb(235, 237, 244);  -- NEW: --text
+                    TextColor3 = palette.text;  -- NEW: --text
                     BorderColor3 = rgb(0, 0, 0);
                     Text = cfg.name;
                     Parent = items[ "textbox" ];
@@ -3435,17 +3326,17 @@
                     Name = "\0";
                     TextTruncate = Enum.TextTruncate.AtEnd;
                     BorderSizePixel = 0;
-                    PlaceholderColor3 = rgb(166, 170, 184);  -- NEW: text-dim
+                    PlaceholderColor3 = palette.muted;  -- NEW: text-dim
                     PlaceholderText = cfg.placeholder;
                     CursorPosition = -1;
                     ClearTextOnFocus = false;
                     TextSize = 13;
-                    TextColor3 = rgb(166, 170, 184);  -- NEW: text-dim
+                    TextColor3 = palette.muted;  -- NEW: text-dim
                     BorderColor3 = rgb(0, 0, 0);
                     Position = dim2(1, 0, 0, 0);
                     Size = dim2(1, -4, 0, 30);
                     BackgroundTransparency = 0;
-                    BackgroundColor3 = rgb(20, 22, 30)  -- NEW: --lift
+                    BackgroundColor3 = palette.raised  -- NEW: --lift
                 }); 
 
                 library:create( "UICorner" , {
@@ -3477,11 +3368,11 @@
             end)
 
             items[ "input" ].Focused:Connect(function()
-                library:tween(items[ "input" ], {TextColor3 = rgb(235, 237, 244)})
+                library:tween(items[ "input" ], {TextColor3 = palette.text})
             end)
 
             items[ "input" ].FocusLost:Connect(function()
-                library:tween(items[ "input" ], {TextColor3 = rgb(166, 170, 184)})
+                library:tween(items[ "input" ], {TextColor3 = palette.muted})
             end)
                 
             if cfg.default then 
@@ -3536,7 +3427,7 @@
                     
                     items[ "name" ] = library:create( "TextLabel" , {
                         FontFace = fonts.font;
-                        TextColor3 = rgb(235, 237, 244);  -- NEW: --text
+                        TextColor3 = palette.text;  -- NEW: --text
                         BorderColor3 = rgb(0, 0, 0);
                         Text = cfg.name;
                         Parent = items[ "keybind_element" ];
@@ -3588,7 +3479,7 @@
                         BorderSizePixel = 0;
                         AutomaticSize = Enum.AutomaticSize.X;
                         TextSize = 13;
-                        BackgroundColor3 = rgb(20, 22, 30)  -- NEW: --lift
+                        BackgroundColor3 = palette.raised  -- NEW: --lift
                     });
 
                     library:create("UIStroke", {
@@ -3605,7 +3496,7 @@
                     
                     items[ "key" ] = library:create( "TextLabel" , {
                         FontFace = fonts.font;
-                        TextColor3 = rgb(166, 170, 184);  -- NEW: text-dim
+                        TextColor3 = palette.muted;  -- NEW: text-dim
                         BorderColor3 = rgb(0, 0, 0);
                         Text = "LSHIFT";
                         Parent = items[ "keybind_holder" ];
@@ -3647,12 +3538,12 @@
                         ClipsDescendants = true;
                         BorderColor3 = rgb(0, 0, 0);
                         BorderSizePixel = 0;
-                        BackgroundColor3 = rgb(14, 15, 21)  -- NEW: --surface-2
+                        BackgroundColor3 = palette.card  -- NEW: --surface-2
                     });
 
                     library:create("UIStroke", {
                         Parent = items["outline"];
-                        Color = rgb(25, 27, 36);
+                        Color = palette.line;
                         Enabled = true;
                         ApplyStrokeMode = Enum.ApplyStrokeMode.Border;
                     })
@@ -3681,7 +3572,7 @@
                     for _, option in options do                        
                         local name = library:create( "TextButton" , {
                             FontFace = fonts.font;
-                            TextColor3 = rgb(166, 170, 184);  -- NEW: text-dim
+                            TextColor3 = palette.muted;  -- NEW: text-dim
                             BorderColor3 = rgb(0, 0, 0);
                             Text = option;
                             Parent = items[ "inline" ];
@@ -3718,7 +3609,7 @@
             
             function cfg.modify_mode_color(path)
                 for _, v in cfg.hold_instances do 
-                    v.TextColor3 = rgb(166, 170, 184)
+                    v.TextColor3 = palette.muted
                 end 
 
                 cfg.hold_instances[path].TextColor3 = themes.preset.accent
@@ -3787,7 +3678,9 @@
                 local size = bool and cfg.y_size or 0
                 library:tween(items[ "dropdown" ], {Size = dim_offset(items[ "keybind_holder" ].AbsoluteSize.X, size)})
 
-                items[ "dropdown" ].Position = dim_offset(items[ "keybind_holder" ].AbsolutePosition.X, items[ "keybind_holder" ].AbsolutePosition.Y + items[ "keybind_holder" ].AbsoluteSize.Y + 60)
+                if bool then
+                    place_popup(items.dropdown, items.keybind_holder, items.keybind_holder.AbsoluteSize.X, size)
+                end
             
                 if bool then
                     library.open_popups[#library.open_popups + 1] = cfg
@@ -3887,7 +3780,7 @@
                     BorderSizePixel = 0;
                     TextSize = 13;
                     BackgroundTransparency = 0;
-                    BackgroundColor3 = rgb(20, 22, 30)  -- NEW: --lift
+                    BackgroundColor3 = palette.raised  -- NEW: --lift
                 });
                 
                 library:create( "UICorner" , {
@@ -3897,7 +3790,7 @@
                 
                 items[ "name" ] = library:create( "TextLabel" , {
                     FontFace = fonts.small;
-                    TextColor3 = rgb(235, 237, 244);  -- NEW: --text
+                    TextColor3 = palette.text;  -- NEW: --text
                     BorderColor3 = rgb(0, 0, 0);
                     Text = cfg.name;
                     Parent = items[ "button" ];
@@ -3922,7 +3815,7 @@
                         confirming = false
                         if confirm_thread then task.cancel(confirm_thread) confirm_thread = nil end
                         items[ "name" ].Text = original_name
-                        items[ "name" ].TextColor3 = rgb(235, 237, 244)
+                        items[ "name" ].TextColor3 = palette.text
                         cfg.callback()
                     else
                         confirming = true
@@ -3933,141 +3826,107 @@
                             confirming = false
                             confirm_thread = nil
                             items[ "name" ].Text = original_name
-                            items[ "name" ].TextColor3 = rgb(235, 237, 244)
+                            items[ "name" ].TextColor3 = palette.text
                         end)
                     end
                 else
                     cfg.callback()
                     items[ "name" ].TextColor3 = themes.preset.accent
-                    library:tween(items[ "name" ], {TextColor3 = rgb(235, 237, 244)})
+                    library:tween(items[ "name" ], {TextColor3 = palette.text})
                 end
             end)
             
             return setmetatable(cfg, library)
         end 
 
-        function library:settings(options)  
-            local cfg = {
-                open = false; 
-                items = {}; 
-                sanity = true; -- made this for my own sanity.
-            }
+        function library:settings(options)
+            local cfg = {open = false, items = {}, sanity = true}
+            local owner = self.items
+            local right = owner.right_components
+            local component = right or owner.name or owner.button or owner.list or owner.colorpicker
+            local root = component
+            while root and not control_stacks[root] and not control_order[root.Parent] do
+                root = root.Parent
+            end
 
-            if not self.items["right_components"] then
-                self.items["right_components"] = library:create("Frame", {
-                    Parent = self.items[next(self.items)];
-                    Name = "\0";
-                    Position = dim2(1, 0, 0, 0);
-                    BorderColor3 = rgb(0, 0, 0);
-                    Size = dim2(0, 0, 1, 0);
-                    BorderSizePixel = 0;
-                    BackgroundColor3 = rgb(207, 210, 220)
+            local host = owner.elements
+            if not root and not host then
+                root = owner.toggle or owner.slider_object or owner.textbox or owner.keybind_element
+                    or owner.label or owner.dropdown_object or owner.button_element or owner.list or component
+            end
+            if root then
+                host = control_stacks[root]
+                if not host then
+                    host = library:create("Frame", {
+                        Parent = root.Parent, Name = "ControlStack", BackgroundTransparency = 1,
+                        BorderSizePixel = 0, Size = dim2(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+                        LayoutOrder = root.LayoutOrder,
+                    })
+                    library:create("UIListLayout", {
+                        Parent = host, SortOrder = Enum.SortOrder.LayoutOrder, Padding = dim(0, 4),
+                    })
+                    control_stacks[root] = host
+                    root.Parent = host
+                    root.LayoutOrder = 0
+                end
+            end
+
+            if not right then
+                right = library:create("Frame", {
+                    Parent = owner.button or root or component or host, BackgroundTransparency = 1,
+                    AnchorPoint = vec2(1, 0), Position = dim2(1, -6, 0, 0),
+                    Size = dim2(0, 50, 1, 0), BorderSizePixel = 0,
                 })
-                
+                owner.right_components = right
                 library:create("UIListLayout", {
-                    FillDirection = Enum.FillDirection.Horizontal;
-                    HorizontalAlignment = Enum.HorizontalAlignment.Right;
-                    Parent = self.items["right_components"];
-                    Padding = dim(0, 7);
-                    SortOrder = Enum.SortOrder.LayoutOrder
+                    Parent = right, FillDirection = Enum.FillDirection.Horizontal,
+                    HorizontalAlignment = Enum.HorizontalAlignment.Right, VerticalAlignment = Enum.VerticalAlignment.Center,
+                    Padding = dim(0, 7), SortOrder = Enum.SortOrder.LayoutOrder,
                 })
             end
 
-            local items = cfg.items; do 
-                items["outline"] = library:create("Frame", {
-                    Name = "\0";
-                    Visible = false;
-                    Parent = library["items"];
-                    BorderColor3 = rgb(0, 0, 0);
-                    Size = dim2(0, 240, 0, 0);
-                    ClipsDescendants = false;
-                    BorderSizePixel = 0;
-                    AutomaticSize = Enum.AutomaticSize.Y;
-                    BackgroundTransparency = 0.5;
-                    BackgroundColor3 = rgb(14, 15, 21)  -- NEW: --surface
-                });
-                
-                items[ "inline" ] = library:create( "Frame" , {
-                    Parent = items[ "outline" ];
-                    Name = "\0";
-                    Position = dim2(0, 1, 0, 1);
-                    BorderColor3 = rgb(0, 0, 0);
-                    Size = dim2(1, -2, 1, -2);
-                    BorderSizePixel = 0;
-                    BackgroundTransparency = 0.5;
-                    BackgroundColor3 = rgb(14, 15, 21)  -- NEW: --surface-2
-                });
-                
-                library:create( "UICorner" , {
-                    Parent = items[ "inline" ];
-                    CornerRadius = dim(0, 7)
-                });
+            local items = cfg.items
+            items.outline = library:create("Frame", {
+                Parent = host, Name = "InlineSettings", Visible = false, BorderSizePixel = 0,
+                Size = dim2(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+                LayoutOrder = #host:GetChildren(), BackgroundColor3 = palette.raised,
+            })
+            round_panel(items.outline, 7, palette.line)
+            items.inline = library:create("Frame", {
+                Parent = items.outline, BorderSizePixel = 0, BackgroundTransparency = 1,
+                Size = dim2(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+            })
+            library:create("UIPadding", {
+                Parent = items.inline, PaddingTop = dim(0, 7), PaddingBottom = dim(0, 7),
+                PaddingLeft = dim(0, 9), PaddingRight = dim(0, 9),
+            })
+            items.elements = library:create("Frame", {
+                Parent = items.inline, Name = "Controls", BackgroundTransparency = 1,
+                Size = dim2(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+            })
+            control_order[items.elements] = 0
+            section_scopes[items.elements] = find_section(host)
+            library:create("UIListLayout", {
+                Parent = items.elements, Padding = dim(0, 5), SortOrder = Enum.SortOrder.LayoutOrder,
+            })
 
-                library:create("UIStroke", {
-                    Parent = items["outline"];
-                    Color = rgb(25, 27, 36);
-                    Enabled = true;
-                    ApplyStrokeMode = Enum.ApplyStrokeMode.Border;
-                })
-                
-                items[ "elements" ] = library:create( "Frame" , {
-                    BorderColor3 = rgb(0, 0, 0);
-                    Parent = items[ "inline" ];
-                    Name = "\0";
-                    BackgroundTransparency = 1;
-                    Position = dim2(0, 10, 0, 10);
-                    Size = dim2(1, -20, 0, 0);
-                    BorderSizePixel = 0;
-                    AutomaticSize = Enum.AutomaticSize.Y;
-                    BackgroundColor3 = rgb(207, 210, 220)
-                });
-                
-                library:create( "UIListLayout" , {
-                    Parent = items[ "elements" ];
-                    Padding = dim(0, 10);
-                    SortOrder = Enum.SortOrder.LayoutOrder
-                });
-                
-                library:create( "UIPadding" , {
-                    PaddingBottom = dim(0, 15);
-                    Parent = items[ "elements" ]
-                });
-                
-                library:create( "UICorner" , {
-                    Parent = items[ "outline" ];
-                    CornerRadius = dim(0, 7)
-                });
-                
-                items[ "tick" ] = library:create( "ImageButton" , {
-                    Image = "rbxassetid://101463883805422";
-                    Name = "\0";
-                    AutoButtonColor = false;
-                    Parent = self.items[ "right_components" ];
-                    BorderColor3 = rgb(0, 0, 0);
-                    Size = dim2(0, 16, 0, 16);
-                    BorderSizePixel = 0;
-                    BackgroundTransparency = 1;
-                    BackgroundColor3 = rgb(207, 210, 220)
-                });                
-            end 
+            local size = uis.TouchEnabled and 28 or 22
+            items.tick = library:create("ImageButton", {
+                Parent = right, Name = "Settings", Image = "rbxassetid://101463883805422",
+                AutoButtonColor = false, BackgroundTransparency = 1, BorderSizePixel = 0,
+                Size = dim_offset(size, size), ImageColor3 = palette.muted,
+            })
 
             function cfg.set_visible(bool)
-                if bool then
-                    items["outline"].Position = dim_offset(
-                        items["tick"].AbsolutePosition.X - 270 + items["tick"].AbsoluteSize.X,
-                        items["tick"].AbsolutePosition.Y + items["tick"].AbsoluteSize.Y + 5
-                    )
-                end
-                items["outline"].Visible = bool
-                library:close_element(cfg)
+                if not bool then library:close_element() end
+                cfg.open = not not bool
+                items.outline.Visible = cfg.open
+                items.tick.ImageColor3 = cfg.open and themes.preset.accent or palette.muted
             end
-            
-            items[ "tick" ].MouseButton1Click:Connect(function()
-                cfg.open = not cfg.open
 
-                cfg.set_visible(cfg.open)
+            items.tick.Activated:Connect(function()
+                cfg.set_visible(not cfg.open)
             end)
-
             return setmetatable(cfg, library)
         end 
 
@@ -4125,12 +3984,12 @@
                         Size = dim2(1, 0, 0, 30);
                         BorderSizePixel = 0;
                         TextSize = 13;
-                        BackgroundColor3 = rgb(20, 22, 30)  -- NEW: --lift
+                        BackgroundColor3 = palette.raised  -- NEW: --lift
                     }); cfg.data_store[#cfg.data_store + 1] = button;
 
                     local name = library:create( "TextLabel" , {
                         FontFace = fonts.font;
-                        TextColor3 = rgb(166, 170, 184);  -- NEW: text-dim
+                        TextColor3 = palette.muted;  -- NEW: text-dim
                         BorderColor3 = rgb(0, 0, 0);
                         Text = option_data;
                         Parent = button;
@@ -4151,12 +4010,12 @@
                     button.MouseButton1Click:Connect(function()
                         local current = cfg.current_element 
                         if current and current ~= name then 
-                            library:tween(current, {TextColor3 = rgb(166, 170, 184)})
+                            library:tween(current, {TextColor3 = palette.muted})
                         end
 
                         flags[cfg.flag] = option_data
                         cfg.callback(option_data)
-                        library:tween(name, {TextColor3 = rgb(235, 237, 244)})
+                        library:tween(name, {TextColor3 = palette.text})
                         cfg.current_element = name
                     end)
 
@@ -4173,7 +4032,7 @@
                             return 
                         end 
 
-                        library:tween(name, {TextColor3 = rgb(166, 170, 184)})
+                        library:tween(name, {TextColor3 = palette.muted})
                     end)
                 end
             end
@@ -4556,6 +4415,9 @@ local function layout_control(control, kind)
     local right = items.right_components
     if right then right.BackgroundTransparency = 1 end
     local list = right and right:FindFirstChildOfClass("UIListLayout")
+    local name_padding = name:FindFirstChildOfClass("UIPadding")
+    local row_height = uis.TouchEnabled and 42 or 32
+    local measured_width, measured_text, measured_font, measured_size, measured_height
     local busy = false
     local function refresh()
         if busy or not root.Parent then return end
@@ -4568,10 +4430,10 @@ local function layout_control(control, kind)
             items.dropdown.AnchorPoint = vec2(0, 0)
             items.dropdown.Position = dim2(0, 0, 0, y)
             items.dropdown.AutomaticSize = Enum.AutomaticSize.None
-            items.dropdown.Size = dim2(1, 0, 0, 32)
+            items.dropdown.Size = dim2(1, 0, 0, row_height)
             items.sub_text.AutomaticSize = Enum.AutomaticSize.None
             items.sub_text.Size = dim2(1, -28, 1, 0)
-            bottom = y + 32
+            bottom = y + row_height
             if info then info.Position = dim2(0, 5, 0, bottom + 4) bottom += info.AbsoluteSize.Y + 8 end
             items.header.Size = dim2(1, 0, 0, bottom)
             items.dropdown_holder.Position = dim2(0, 0, 0, bottom + 6)
@@ -4590,16 +4452,35 @@ local function layout_control(control, kind)
             name.Size = dim2(1, -10, 0, 0)
             local y = math.max(20, name.AbsoluteSize.Y) + 8
             right.Position = dim2(0, 0, 0, y)
-            right.Size = dim2(1, 0, 0, 34)
-            bottom = y + 38
+            right.Size = dim2(1, 0, 0, row_height + 2)
+            bottom = y + row_height + 6
         else
-            name.Size = dim2(1, -math.max(10, reserve), 0, 0)
+            local inset = math.max(10, reserve)
+            local width = root.AbsoluteSize.X - inset
+            local height = name.TextSize
+            if width > 0 then
+                local horizontal_padding = name_padding and name_padding.PaddingLeft.Offset + name_padding.PaddingRight.Offset or 0
+                width = math.max(1, math.floor(width - horizontal_padding))
+                local text, font, size = name.Text, name.FontFace, name.TextSize
+                if width ~= measured_width or text ~= measured_text or font ~= measured_font or size ~= measured_size then
+                    local bounds = measure_text(text, font, size, width)
+                        or text_service:GetTextSize(text, size, Enum.Font.GothamMedium, vec2(width, 10000))
+                    measured_width, measured_text, measured_font, measured_size = width, text, font, size
+                    measured_height = math.ceil(bounds.Y)
+                end
+                height = math.max(height, measured_height)
+            end
+            name.AutomaticSize = Enum.AutomaticSize.None
+            name.Size = dim2(1, -inset, 0, height)
+            bottom = math.max(row_height, height + 10)
+            name.AnchorPoint = vec2(0, 0.5)
+            name.Position = dim_offset(0, bottom / 2)
             if right then
                 right.AnchorPoint = vec2(1, 0)
-                right.Position = dim2(1, 0, 0, 8)
-                right.Size = dim2(0, math.max(0, reserve - 8), 0, 24)
+                right.Position = dim2(1, 0, 0, 0)
+                right.Size = dim2(0, math.max(0, reserve - 8), 0, bottom)
+                if list then list.VerticalAlignment = Enum.VerticalAlignment.Center end
             end
-            bottom = math.max(32, name.AbsoluteSize.Y + 10)
         end
         if kind ~= "dropdown" then
             if info then info.Position = dim2(0, 5, 0, bottom) bottom += info.AbsoluteSize.Y + 6 end
@@ -4628,7 +4509,7 @@ do
     library.button = function(self, options)
         local control = original(self, options)
         local button, name = control.items.button, control.items.name
-        button.Size = dim2(1, -8, 0, 34)
+        button.Size = dim2(1, -8, 0, uis.TouchEnabled and 44 or 34)
         name.AutomaticSize = Enum.AutomaticSize.None
         name.Size = dim2(1, -12, 1, -4)
         name.Position = dim2(0, 6, 0, 2)
