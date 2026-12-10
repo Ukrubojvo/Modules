@@ -122,7 +122,6 @@ local theme_colors = {
         surface = hex("262626"),
         raised = hex("2F2F2F"),
         border = hex("424242"),
-        open_border = hex("676767"),
         line = hex("424242"),
         selected_tab = hex("2F2F2F"),
         text = hex("ECECEC"),
@@ -156,7 +155,6 @@ local theme_colors = {
         surface = hex("F7F7F8"),
         raised = hex("FFFFFF"),
         border = hex("D9D9E3"),
-        open_border = hex("B4B4B4"),
         line = hex("E5E5E5"),
         selected_tab = hex("ECECEC"),
         text = hex("0D0D0D"),
@@ -190,7 +188,6 @@ local theme_colors = {
         surface = hex("252526"),
         raised = hex("313131"),
         border = hex("3C3C3C"),
-        open_border = hex("616161"),
         line = hex("2B2B2B"),
         selected_tab = hex("2B2B2B"),
         text = hex("CCCCCC"),
@@ -224,7 +221,6 @@ local theme_colors = {
         surface = hex("E5EBF1"),
         raised = hex("FFFFFF"),
         border = hex("CECECE"),
-        open_border = hex("8B949E"),
         line = hex("CECECE"),
         selected_tab = hex("E8E8E8"),
         text = hex("3B3B3B"),
@@ -1717,7 +1713,6 @@ end
             Size = dim2(1, 0, 0, closed_height), BorderSizePixel = 0, BackgroundColor3 = palette.card,
         })
         round_panel(items.outline, 10, palette.border)
-        local outline_stroke = items.outline:FindFirstChildOfClass("UIStroke")
         items.inline = library:create("Frame", {
             Parent = items.outline, Size = dim2(1, 0, 1, 0), BackgroundTransparency = 1,
         })
@@ -1835,8 +1830,6 @@ end
         function card.show_details(open)
             items.scrolling.Visible = open
             chevron.Rotation = open and 180 or 0
-            set_ui_property(items.outline, "BackgroundColor3", open and palette.surface or palette.card)
-            set_ui_property(outline_stroke, "Color", open and palette.open_border or palette.border)
             fit_section()
         end
 
@@ -3676,7 +3669,7 @@ end
                 TextColor3 = palette.muted;  -- NEW: text-dim
                 BorderColor3 = rgb(0, 0, 0);
                 Position = dim2(1, 0, 0, 0);
-                Size = dim2(1, -4, 0, 30);
+                Size = dim2(1, 0, 0, 30);
                 BackgroundTransparency = 0;
                 BackgroundColor3 = palette.raised  -- NEW: --lift
             }); 
@@ -3689,7 +3682,6 @@ end
             library:create( "UIPadding" , {
                 Parent = items[ "right_components" ];
                 PaddingTop = dim(0, 4);
-                PaddingRight = dim(0, 4)
             });
         end 
         
@@ -4715,8 +4707,8 @@ local function refresh()
     elseif kind == "textbox" then
         name.Size = dim2(1, -10, 0, 0)
         local y = math.max(20, name.AbsoluteSize.Y) + 8
-        right.Position = dim2(0, 0, 0, y)
-        right.Size = dim2(1, 0, 0, row_height + 2)
+        right.Position = dim2(0, 4, 0, y)
+        right.Size = dim2(1, -8, 0, row_height + 2)
         bottom = y + row_height + 6
     else
         local inset = math.max(10, reserve)
