@@ -114,6 +114,39 @@ getgenv().library = {
 }
 
 local theme_colors = {
+    ["Raycast Dark"] = {
+        window = hex("101010"),
+        sidebar = hex("151515"),
+        window_border = hex("2D2D2D"),
+        card = hex("181818"),
+        surface = hex("1F1F1F"),
+        raised = hex("232323"),
+        border = hex("353535"),
+        line = hex("2C2C2C"),
+        selected_tab = hex("272727"),
+        text = hex("FEFEFE"),
+        heading_text = hex("FEFEFE"),
+        brand_text = hex("FEFEFE"),
+        profile_text = hex("FEFEFE"),
+        profile_handle = hex("A3A3A3"),
+        nav_text = hex("A3A3A3"),
+        selected_nav_text = hex("FEFEFE"),
+        muted = hex("A3A3A3"),
+        description = hex("A3A3A3"),
+        search_placeholder = hex("929292"),
+        search_icon = hex("B9B9B9"),
+        switch_on = hex("FF6363"),
+        switch_off = hex("353535"),
+        knob_off = hex("A3A3A3"),
+        checkbox_off = hex("2D2D2D"),
+        slider_track = hex("656565"),
+        slider_fill = hex("FF6363"),
+        slider_thumb = hex("FEFEFE"),
+        slider_value = hex("B9B9B9"),
+        accent = hex("FF6363"),
+        on_accent = hex("101010"),
+        logo_material = Enum.Material.Neon,
+    },
     ["ChatGPT Dark"] = {
         window = hex("212121"),
         sidebar = hex("171717"),
@@ -248,8 +281,8 @@ local theme_colors = {
     },
 }
 
-local theme_names = {"ChatGPT Dark", "ChatGPT Light", "VS Code Dark", "VS Code Light"}
-local active_theme = "ChatGPT Dark"
+local theme_names = {"Raycast Dark", "ChatGPT Dark", "ChatGPT Light", "VS Code Dark", "VS Code Light"}
+local active_theme = "Raycast Dark"
 local colors = theme_colors[active_theme]
 local palette, accent_palette = {}, {}
 -- Roblox can collect an Instance's Luau handle while its UI is still parented.
