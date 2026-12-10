@@ -113,56 +113,225 @@ getgenv().library = {
     auto_load = true,
 }
 
-local palette = {
-    window = rgb(9, 11, 10),
-    window_border = rgb(12, 13, 13),
-    card = rgb(11, 13, 15),
-    surface = rgb(12, 14, 16),
-    raised = rgb(16, 18, 19),
-    border = rgb(18, 20, 22),
-    open_border = rgb(41, 44, 43),
-    line = rgb(20, 22, 24),
-    selected_tab = rgb(13, 16, 15),
-    text = rgb(150, 152, 153),
-    heading_text = rgb(172, 174, 175),
-    brand_text = rgb(182, 184, 184),
-    profile_text = rgb(191, 194, 195),
-    profile_handle = rgb(69, 71, 73),
-    nav_text = rgb(61, 63, 63),
-    selected_nav_text = rgb(151, 153, 152),
-    muted = rgb(111, 113, 115),
-    description = rgb(115, 118, 121),
-    search_placeholder = rgb(53, 55, 57),
-    search_icon = rgb(77, 79, 81),
-    switch_on = rgb(87, 89, 90),
-    switch_off = rgb(2, 4, 5),
-    knob_off = rgb(58, 60, 61),
-    checkbox_off = rgb(21, 24, 25),
-    slider_fill = rgb(105, 107, 112),
-    slider_thumb = rgb(222, 224, 225),
-    slider_value = rgb(76, 78, 80),
-    accent = rgb(210, 212, 214),
+local theme_colors = {
+    ["ChatGPT Dark"] = {
+        window = hex("212121"),
+        sidebar = hex("171717"),
+        window_border = hex("424242"),
+        card = hex("212121"),
+        surface = hex("262626"),
+        raised = hex("2F2F2F"),
+        border = hex("424242"),
+        open_border = hex("676767"),
+        line = hex("424242"),
+        selected_tab = hex("2F2F2F"),
+        text = hex("ECECEC"),
+        heading_text = hex("FFFFFF"),
+        brand_text = hex("ECECEC"),
+        profile_text = hex("ECECEC"),
+        profile_handle = hex("B4B4B4"),
+        nav_text = hex("B4B4B4"),
+        selected_nav_text = hex("ECECEC"),
+        muted = hex("B4B4B4"),
+        description = hex("B4B4B4"),
+        search_placeholder = hex("9B9B9B"),
+        search_icon = hex("CDCDCD"),
+        switch_on = hex("ECECEC"),
+        switch_off = hex("424242"),
+        knob_off = hex("9B9B9B"),
+        checkbox_off = hex("424242"),
+        slider_track = hex("676767"),
+        slider_fill = hex("ECECEC"),
+        slider_thumb = hex("FFFFFF"),
+        slider_value = hex("CDCDCD"),
+        accent = hex("ECECEC"),
+        on_accent = hex("171717"),
+        logo_material = Enum.Material.Neon,
+    },
+    ["ChatGPT Light"] = {
+        window = hex("FFFFFF"),
+        sidebar = hex("F9F9F9"),
+        window_border = hex("E5E5E5"),
+        card = hex("FCFCFC"),
+        surface = hex("F7F7F8"),
+        raised = hex("FFFFFF"),
+        border = hex("D9D9E3"),
+        open_border = hex("B4B4B4"),
+        line = hex("E5E5E5"),
+        selected_tab = hex("ECECEC"),
+        text = hex("0D0D0D"),
+        heading_text = hex("0D0D0D"),
+        brand_text = hex("0D0D0D"),
+        profile_text = hex("0D0D0D"),
+        profile_handle = hex("5D5D5D"),
+        nav_text = hex("5D5D5D"),
+        selected_nav_text = hex("0D0D0D"),
+        muted = hex("5D5D5D"),
+        description = hex("5D5D5D"),
+        search_placeholder = hex("676767"),
+        search_icon = hex("5D5D5D"),
+        switch_on = hex("0D0D0D"),
+        switch_off = hex("D9D9E3"),
+        knob_off = hex("676767"),
+        checkbox_off = hex("E3E3E3"),
+        slider_track = hex("9B9B9B"),
+        slider_fill = hex("0D0D0D"),
+        slider_thumb = hex("0D0D0D"),
+        slider_value = hex("5D5D5D"),
+        accent = hex("0D0D0D"),
+        on_accent = hex("FFFFFF"),
+        logo_material = Enum.Material.SmoothPlastic,
+    },
+    ["VS Code Dark"] = {
+        window = hex("1F1F1F"),
+        sidebar = hex("181818"),
+        window_border = hex("2B2B2B"),
+        card = hex("202020"),
+        surface = hex("252526"),
+        raised = hex("313131"),
+        border = hex("3C3C3C"),
+        open_border = hex("616161"),
+        line = hex("2B2B2B"),
+        selected_tab = hex("2B2B2B"),
+        text = hex("CCCCCC"),
+        heading_text = hex("FFFFFF"),
+        brand_text = hex("CCCCCC"),
+        profile_text = hex("CCCCCC"),
+        profile_handle = hex("9D9D9D"),
+        nav_text = hex("9D9D9D"),
+        selected_nav_text = hex("FFFFFF"),
+        muted = hex("9D9D9D"),
+        description = hex("9D9D9D"),
+        search_placeholder = hex("989898"),
+        search_icon = hex("CCCCCC"),
+        switch_on = hex("0078D4"),
+        switch_off = hex("313131"),
+        knob_off = hex("989898"),
+        checkbox_off = hex("313131"),
+        slider_track = hex("616161"),
+        slider_fill = hex("0078D4"),
+        slider_thumb = hex("FFFFFF"),
+        slider_value = hex("CCCCCC"),
+        accent = hex("0078D4"),
+        on_accent = hex("FFFFFF"),
+        logo_material = Enum.Material.Neon,
+    },
+    ["VS Code Light"] = {
+        window = hex("FFFFFF"),
+        sidebar = hex("F8F8F8"),
+        window_border = hex("CECECE"),
+        card = hex("F8F8F8"),
+        surface = hex("E5EBF1"),
+        raised = hex("FFFFFF"),
+        border = hex("CECECE"),
+        open_border = hex("8B949E"),
+        line = hex("CECECE"),
+        selected_tab = hex("E8E8E8"),
+        text = hex("3B3B3B"),
+        heading_text = hex("1F1F1F"),
+        brand_text = hex("1F1F1F"),
+        profile_text = hex("3B3B3B"),
+        profile_handle = hex("616161"),
+        nav_text = hex("616161"),
+        selected_nav_text = hex("005FB8"),
+        muted = hex("616161"),
+        description = hex("616161"),
+        search_placeholder = hex("767676"),
+        search_icon = hex("616161"),
+        switch_on = hex("005FB8"),
+        switch_off = hex("CECECE"),
+        knob_off = hex("616161"),
+        checkbox_off = hex("E5E5E5"),
+        slider_track = hex("8B949E"),
+        slider_fill = hex("005FB8"),
+        slider_thumb = hex("005FB8"),
+        slider_value = hex("3B3B3B"),
+        accent = hex("005FB8"),
+        on_accent = hex("FFFFFF"),
+        logo_material = Enum.Material.SmoothPlastic,
+    },
 }
+
+local theme_names = {"ChatGPT Dark", "ChatGPT Light", "VS Code Dark", "VS Code Light"}
+local active_theme = "ChatGPT Dark"
+local colors = theme_colors[active_theme]
+local palette, accent_palette = {}, {}
+-- Roblox can collect an Instance's Luau handle while its UI is still parented.
+local tracked_colors = {}
+for role in pairs(colors) do
+    palette[role] = {role = role}
+    accent_palette[role] = {role = role, custom_accent = true}
+end
 
 local themes = {
-    preset = {
-        accent = palette.accent,
-    }, 
-
+    preset = {accent = colors.accent},
     utility = {
-        accent = {
-            BackgroundColor3 = {}, 	
-            TextColor3 = {}, 
-            ImageColor3 = {}, 
-            ScrollBarImageColor3 = {} 
-        },
-    }
+        accent = {BackgroundColor3 = {}, TextColor3 = {}, ImageColor3 = {}, ScrollBarImageColor3 = {}},
+    },
 }
-local accent_defaults = setmetatable({}, {__mode = "k"})
+
+local function is_palette_color(value)
+    return type(value) == "table" and (palette[value.role] == value or accent_palette[value.role] == value)
+end
+
+local function palette_color(token)
+    if token.custom_accent and themes.preset.accent ~= colors.accent then
+        return themes.preset.accent
+    end
+    return colors[token.role]
+end
 
 local function accent_color(default)
-    local accent = themes.preset.accent
-    return accent == palette.accent and default or accent
+    return accent_palette[default and default.role or "accent"]
+end
+
+local function resolve_ui_property(object, property, value)
+    local record = tracked_colors[object]
+    local roles = record and record.properties
+    local previous = roles and roles[property]
+    if previous and previous.tween then previous.tween:Cancel() end
+    if is_palette_color(value) then
+        if not roles then
+            roles = {}
+            tracked_colors[object] = {
+                properties = roles,
+                destroy_connection = object.Destroying:Once(function()
+                    tracked_colors[object] = nil
+                end),
+            }
+        end
+        local entry = {token = value}
+        roles[property] = entry
+        return palette_color(value), entry
+    end
+    if roles then roles[property] = nil end
+    return value
+end
+
+local function set_ui_property(object, property, value)
+    object[property] = resolve_ui_property(object, property, value)
+end
+
+local function refresh_palette(accent_only)
+    for object, record in pairs(tracked_colors) do
+        for property, entry in pairs(record.properties) do
+            if not accent_only or entry.token.custom_accent then
+                if entry.tween then
+                    entry.tween:Cancel()
+                    entry.tween = nil
+                end
+                object[property] = palette_color(entry.token)
+            end
+        end
+    end
+end
+
+local function select_theme(name)
+    local next_colors = theme_colors[name]
+    if not next_colors or active_theme == name then return end
+    active_theme, colors = name, next_colors
+    library:update_theme("accent", colors.accent)
+    refresh_palette()
 end
 
 local keys = {
@@ -327,9 +496,18 @@ end
 -- Library functions 
 -- Misc functions
     function library:tween(obj, properties, easing_style, time) 
-        local tween = tween_service:Create(obj, TweenInfo.new(time or 0.25, easing_style or Enum.EasingStyle.Quint, Enum.EasingDirection.InOut, 0, false, 0), properties):Play()
-            
-        return tween
+        local info = TweenInfo.new(time or 0.25, easing_style or Enum.EasingStyle.Quint, Enum.EasingDirection.InOut, 0, false, 0)
+        local other = {}
+        for property, value in pairs(properties) do
+            local resolved, entry = resolve_ui_property(obj, property, value)
+            if entry then
+                entry.tween = tween_service:Create(obj, info, {[property] = resolved})
+                entry.tween:Play()
+            else
+                other[property] = resolved
+            end
+        end
+        if next(other) then tween_service:Create(obj, info, other):Play() end
     end
 
     function library:apply_acrylic(frame, transparency)
@@ -411,7 +589,10 @@ end
     end
     
     function library:next_flag()
-        local index = fag(library.flags) + 1;
+        local index = fag(library.flags) + 1
+        for _, name in ipairs({"config_name_list", "config_name_text", "menu_theme"}) do
+            if library.flags[name] ~= nil then index -= 1 end
+        end
         local str = string.format("flagnumber%s", index)
         
         return str;
@@ -516,6 +697,7 @@ end
     end
 
     local config_holder;
+    local config_windows = setmetatable({}, {__mode = "k"})
     function library:update_config_list() 
         if not config_holder then 
             return 
@@ -577,6 +759,13 @@ end
         
         for flag, v in pairs(config) do 
             if flag == "config_name_list" then continue end
+            if flag == "menu_theme" then
+                if not theme_colors[v] then continue end
+                if not library.config_flags[flag] then
+                    select_theme(v)
+                    continue
+                end
+            end
 
             local function_set = library.config_flags[flag]
             
@@ -648,14 +837,15 @@ end
         local previous = themes.preset[theme]
         for property, objects in themes.utility[theme] do
             for _, object in objects do
-                local default = theme == "accent" and accent_defaults[object]
-                local old_color = default and previous == palette.accent and default or previous
-                if object[property] == old_color then
-                    object[property] = default and color == palette.accent and default or color
+                local record = tracked_colors[object]
+                local roles = record and record.properties
+                if not (roles and roles[property]) and object[property] == previous then
+                    object[property] = color
                 end
             end
         end
         themes.preset[theme] = color
+        refresh_palette(true)
     end
 
     function library:connection(signal, callback)
@@ -711,7 +901,7 @@ end
         end
 
         for prop, value in options do
-            pcall(function() ins[prop] = value end)
+            pcall(set_ui_property, ins, prop, value)
         end
         
         return ins 
@@ -748,7 +938,11 @@ end
         if _acrylic_dof then
             _acrylic_dof.Enabled = false
         end
-        
+
+        for _, record in pairs(tracked_colors) do
+            record.destroy_connection:Disconnect()
+        end
+        table.clear(tracked_colors)
         library = nil 
     end
 --
@@ -837,8 +1031,9 @@ end
         local parts = model:IsA("BasePart") and {model} or model:GetDescendants()
         for _, part in ipairs(parts) do
             if part:IsA("BasePart") then
-                part.Material = Enum.Material.Neon
-                part.Color = rgb(207, 210, 220)
+                set_ui_property(part, "Material", palette.logo_material)
+                set_ui_property(part, "Color", palette.brand_text)
+                if part:IsA("UnionOperation") then part.UsePartColor = true end
                 part.CastShadow = false
                 part.Anchored = true
             end
@@ -908,12 +1103,12 @@ end
 
         items.side_frame = library:create("Frame", {
             Parent = items.main, Name = "Sidebar", Size = dim2(0, sidebar_width, 1, 0),
-            BorderSizePixel = 0, BackgroundColor3 = palette.window,
+            BorderSizePixel = 0, BackgroundColor3 = palette.sidebar,
         })
         round_panel(items.side_frame, 13)
         local sidebar_fill = library:create("Frame", {
             Parent = items.side_frame, Position = dim2(1, -13, 0, 0),
-            Size = dim2(0, 13, 1, 0), BackgroundColor3 = palette.window, BorderSizePixel = 0,
+            Size = dim2(0, 13, 1, 0), BackgroundColor3 = palette.sidebar, BorderSizePixel = 0,
         })
         local sidebar_divider = library:create("Frame", {
             Parent = items.side_frame, Position = dim2(1, -1, 0, 0),
@@ -984,7 +1179,7 @@ end
         cfg.multi_holder = items.multi_holder
 
         local search_box = library:create("Frame", {
-            Parent = items.main, Name = "SearchBox", BackgroundColor3 = palette.surface,
+            Parent = items.main, Name = "SearchBox", BackgroundColor3 = palette.raised,
             BorderSizePixel = 0, AnchorPoint = vec2(1, 0), Position = dim2(1, -15, 0, 12),
             Size = dim2(0.43, -(sidebar_width + 26) * 0.43, 0, 35),
         })
@@ -1138,7 +1333,14 @@ end
             if _acrylic_dof then _acrylic_dof.Enabled = bool end
         end
 
-        return setmetatable(cfg, library)
+        local owner = library
+        setmetatable(cfg, owner)
+        task.defer(function()
+            if library == owner and owner.items == screen and screen.Parent then
+                owner:init_config(cfg)
+            end
+        end)
+        return cfg
     end
 
     function library:tab(properties)
@@ -1164,7 +1366,7 @@ end
         local selected = library:create("Frame", {
             Parent = items.button, Name = "SelectionIndicator", Visible = false,
             Size = dim_offset(3, 17), Position = dim2(0, 1, 0.5, -8),
-            BackgroundColor3 = themes.preset.accent, BorderSizePixel = 0,
+            BackgroundColor3 = accent_color(), BorderSizePixel = 0,
         })
         round_panel(selected, 2)
         library:apply_theme(selected, "accent", "BackgroundColor3")
@@ -1215,7 +1417,7 @@ end
             })
             data.accent = library:create("Frame", {
                 Parent = data.button, Position = dim2(0.5, -7, 1, -3), Size = dim_offset(14, 2),
-                BorderSizePixel = 0, BackgroundColor3 = themes.preset.accent, BackgroundTransparency = 1,
+                BorderSizePixel = 0, BackgroundColor3 = accent_color(), BackgroundTransparency = 1,
             })
             round_panel(data.accent, 1)
             library:apply_theme(data.accent, "accent", "BackgroundColor3")
@@ -1243,13 +1445,13 @@ end
             function data.open_page()
                 local previous = cfg.current_multi
                 if previous then
-                    previous.text.TextColor3 = palette.nav_text
+                    set_ui_property(previous.text, "TextColor3", palette.nav_text)
                     previous.button.BackgroundTransparency = 1
                     previous.accent.BackgroundTransparency = 1
                     previous.page.Visible = false
                     previous.page.Parent = library.cache
                 end
-                data.text.TextColor3 = palette.selected_nav_text
+                set_ui_property(data.text, "TextColor3", palette.selected_nav_text)
                 data.button.BackgroundTransparency = 0
                 data.accent.BackgroundTransparency = 0
                 data.page.Parent = items.tab_holder
@@ -1270,8 +1472,8 @@ end
             if previous then
                 previous[1].BackgroundTransparency = 1
                 previous.indicator.Visible = false
-                previous[2].ImageColor3 = palette.muted
-                previous[3].TextColor3 = palette.nav_text
+                set_ui_property(previous[2], "ImageColor3", palette.muted)
+                set_ui_property(previous[3], "TextColor3", palette.nav_text)
                 previous[4].Visible = false
                 previous[4].Parent = library.cache
                 previous[5].Visible = false
@@ -1279,8 +1481,8 @@ end
             end
             items.button.BackgroundTransparency = 0
             selected.Visible = true
-            items.icon.ImageColor3 = themes.preset.accent
-            items.name.TextColor3 = palette.selected_nav_text
+            set_ui_property(items.icon, "ImageColor3", accent_color())
+            set_ui_property(items.name, "TextColor3", palette.selected_nav_text)
             items.tab_holder.Parent = self.items.content
             items.tab_holder.Visible = true
             items.multi_section_button_holder.Parent = self.items.multi_holder
@@ -1572,7 +1774,6 @@ end
             Parent = items.toggle_outline, Size = dim_offset(knob_size, knob_size), BorderSizePixel = 0, ZIndex = 4,
         })
         round_panel(items.toggle_circle, knob_size)
-        accent_defaults[items.toggle] = palette.switch_on
         library:apply_theme(items.toggle, "accent", "BackgroundColor3")
 
         items.section_keybind = library:create("TextButton", {
@@ -1634,14 +1835,14 @@ end
         function card.show_details(open)
             items.scrolling.Visible = open
             chevron.Rotation = open and 180 or 0
-            items.outline.BackgroundColor3 = open and palette.surface or palette.card
-            outline_stroke.Color = open and palette.open_border or palette.border
+            set_ui_property(items.outline, "BackgroundColor3", open and palette.surface or palette.card)
+            set_ui_property(outline_stroke, "Color", open and palette.open_border or palette.border)
             fit_section()
         end
 
         local function render_switch()
-            items.toggle.BackgroundColor3 = scope.enabled and accent_color(palette.switch_on) or palette.switch_off
-            items.toggle_circle.BackgroundColor3 = scope.enabled and palette.accent or palette.knob_off
+            set_ui_property(items.toggle, "BackgroundColor3", scope.enabled and accent_color(palette.switch_on) or palette.switch_off)
+            set_ui_property(items.toggle_circle, "BackgroundColor3", scope.enabled and palette.on_accent or palette.knob_off)
             items.toggle_circle.Position = scope.enabled and dim2(1, -knob_size - 3, 0, 3) or dim_offset(3, 3)
         end
 
@@ -1675,7 +1876,7 @@ end
             local waiting = section_key_capture == binding
             local key = section_keybinds[binding]
             items.section_keybind.Text = waiting and "..." or (key and (keys[key] or key.Name) or "None")
-            items.section_keybind.TextColor3 = (waiting or key) and palette.text or palette.muted
+            set_ui_property(items.section_keybind, "TextColor3", (waiting or key) and palette.text or palette.muted)
         end
         local function start_key_capture()
             if section_key_capture == binding then
@@ -1693,7 +1894,7 @@ end
             alerts_enabled = not alerts_enabled
             items.section_alert.BackgroundTransparency = alerts_enabled and 0 or 1
             for _, piece in ipairs(bell:GetChildren()) do
-                piece.BackgroundColor3 = alerts_enabled and palette.accent or palette.muted
+                set_ui_property(piece, "BackgroundColor3", alerts_enabled and palette.accent or palette.muted)
             end
         end
         items.section_alert.Activated:Connect(flip_alerts)
@@ -1867,7 +2068,7 @@ end
                     
                     items[ "tick" ] = library:create( "ImageLabel" , {
                         ImageTransparency = 1;
-                        ImageColor3 = palette.window;
+                        ImageColor3 = palette.on_accent;
                         BorderColor3 = rgb(0, 0, 0);
                         Image = "rbxassetid://111862698467575";
                         BackgroundTransparency = 1;
@@ -1934,7 +2135,7 @@ end
                         BorderColor3 = rgb(0, 0, 0);
                         Size = dim2(0, 12, 0, 12);
                         BorderSizePixel = 0;
-                        BackgroundColor3 = palette.accent
+                        BackgroundColor3 = palette.on_accent
                     });
                     
                     library:create( "UICorner" , {
@@ -1950,13 +2151,13 @@ end
             
             if cfg.type == "checkbox" then 
                 library:tween(items[ "tick" ], {Rotation = bool and 0 or 45, ImageTransparency = bool and 0 or 1})
-                library:tween(items[ "toggle_button" ], {BackgroundColor3 = bool and themes.preset.accent or palette.checkbox_off})
-                library:tween(items[ "outline" ], {BackgroundColor3 = bool and themes.preset.accent or palette.checkbox_off})
+                library:tween(items[ "toggle_button" ], {BackgroundColor3 = bool and accent_color() or palette.checkbox_off})
+                library:tween(items[ "outline" ], {BackgroundColor3 = bool and accent_color() or palette.checkbox_off})
             else
                 local track = bool and palette.switch_on or palette.switch_off
                 library:tween(items[ "toggle_button" ], {BackgroundColor3 = track}, Enum.EasingStyle.Quad)
                 library:tween(items[ "inline" ], {BackgroundColor3 = track}, Enum.EasingStyle.Quad)
-                library:tween(items[ "circle" ], {BackgroundColor3 = bool and palette.accent or palette.knob_off, Position = bool and dim2(1, -14, 0, 2) or dim2(0, 2, 0, 2)}, Enum.EasingStyle.Quad)
+                library:tween(items[ "circle" ], {BackgroundColor3 = bool and palette.on_accent or palette.knob_off, Position = bool and dim2(1, -14, 0, 2) or dim2(0, 2, 0, 2)}, Enum.EasingStyle.Quad)
             end
 
             local value = bool
@@ -2130,7 +2331,7 @@ end
                 Size = dim2(1, -4, 0, 5);
                 BorderSizePixel = 0;
                 TextSize = 13;
-                BackgroundColor3 = palette.raised
+                BackgroundColor3 = palette.slider_track
             });
             
             library:create( "UICorner" , {
@@ -2146,7 +2347,6 @@ end
                 BorderSizePixel = 0;
                 BackgroundColor3 = accent_color(palette.slider_fill)
             })
-            accent_defaults[items.fill] = palette.slider_fill
             library:apply_theme(items.fill, "accent", "BackgroundColor3")
             
             library:create( "UICorner" , {
@@ -2439,7 +2639,7 @@ end
                 items["search_holder"] = library:create("Frame", {
                     Parent = items["dropdown_holder"];
                     Size = dim2(1, 0, 0, 24);
-                    BackgroundColor3 = rgb(20, 20, 20);
+                    BackgroundColor3 = palette.card;
                     BorderSizePixel = 0;
                 });
 
@@ -2559,7 +2759,7 @@ end
             local isTable = type(value) == "table"
 
             for _, option in cfg.option_instances do 
-                option.TextColor3 = palette.muted
+                set_ui_property(option, "TextColor3", palette.muted)
             end
 
             if value == nil then
@@ -2586,7 +2786,7 @@ end
                     for _, option in cfg.option_instances do 
                         if find(cfg.multi_items, option.Text) then
                             insert(selected, option.Text)
-                            option.TextColor3 = rgb(255, 255, 255)
+                            set_ui_property(option, "TextColor3", palette.selected_nav_text)
                         end
                     end
                 else
@@ -2605,7 +2805,7 @@ end
 
                     for _, option in cfg.option_instances do 
                         if find(cfg.multi_items, option.Text) then
-                            option.TextColor3 = rgb(255, 255, 255)
+                            set_ui_property(option, "TextColor3", palette.selected_nav_text)
                         end
                     end
 
@@ -2617,7 +2817,7 @@ end
                 for _, option in cfg.option_instances do 
                     if option.Text == value then 
                         insert(selected, option.Text)
-                        option.TextColor3 = rgb(255, 255, 255)
+                        set_ui_property(option, "TextColor3", palette.selected_nav_text)
                     end
                 end
             end
@@ -2655,7 +2855,7 @@ end
                 button.MouseEnter:Connect(function()
                     local isSelected = cfg.multi and find(cfg.multi_items, button.Text) or (not cfg.multi and flags[cfg.flag] == button.Text)
                     if isSelected then return end
-                    library:tween(button, {TextColor3 = rgb(225, 225, 225)})
+                    library:tween(button, {TextColor3 = palette.heading_text})
                 end)
 
                 button.MouseLeave:Connect(function()
@@ -3125,7 +3325,7 @@ end
                     BorderColor3 = rgb(0, 0, 0);
                     Size = dim2(1, -20, 0, 8);
                     BorderSizePixel = 0;
-                    BackgroundColor3 = rgb(18, 18, 23);  -- NEW: --surface
+                    BackgroundColor3 = palette.surface;
                     AutoButtonColor = false;
                     Text = "";
                 });
@@ -3626,7 +3826,7 @@ end
 
                 library:create("UIStroke", {
                     Parent = items["keybind_holder"];
-                    Color = rgb(24, 24, 24);
+                    Color = palette.border;
                     Enabled = true;
                     ApplyStrokeMode = Enum.ApplyStrokeMode.Border;
                 })
@@ -3751,10 +3951,10 @@ end
         
         function cfg.modify_mode_color(path)
             for _, v in cfg.hold_instances do 
-                v.TextColor3 = palette.muted
+                set_ui_property(v, "TextColor3", palette.muted)
             end 
 
-            cfg.hold_instances[path].TextColor3 = themes.preset.accent
+            set_ui_property(cfg.hold_instances[path], "TextColor3", accent_color())
         end
 
         function cfg.set_mode(mode) 
@@ -3957,7 +4157,7 @@ end
                     confirming = false
                     if confirm_thread then task.cancel(confirm_thread) confirm_thread = nil end
                     items[ "name" ].Text = original_name
-                    items[ "name" ].TextColor3 = palette.text
+                    set_ui_property(items[ "name" ], "TextColor3", palette.text)
                     cfg.callback()
                 else
                     confirming = true
@@ -3968,12 +4168,12 @@ end
                         confirming = false
                         confirm_thread = nil
                         items[ "name" ].Text = original_name
-                        items[ "name" ].TextColor3 = palette.text
+                        set_ui_property(items[ "name" ], "TextColor3", palette.text)
                     end)
                 end
             else
                 cfg.callback()
-                items[ "name" ].TextColor3 = themes.preset.accent
+                set_ui_property(items[ "name" ], "TextColor3", accent_color())
                 library:tween(items[ "name" ], {TextColor3 = palette.text})
             end
         end)
@@ -4063,7 +4263,7 @@ end
             if not bool then library:close_element() end
             cfg.open = not not bool
             items.outline.Visible = cfg.open
-            items.tick.ImageColor3 = cfg.open and themes.preset.accent or palette.muted
+            set_ui_property(items.tick, "ImageColor3", cfg.open and accent_color() or palette.muted)
         end
 
         items.tick.Activated:Connect(function()
@@ -4185,14 +4385,23 @@ end
     end 
 
     function library:init_config(window) 
-        window:seperator({name = "Settings"})
-        local main = window:tab({name = "Configs", tabs = {"Main"}})
+        if config_windows[window] then return end
+        local main = window:tab({name = "Settings", tabs = {"Main"}})
+        config_windows[window] = true
         
         local column = main:column({})
         local section = column:section({name = "Configs", size = 1, default = true, icon = "rbxassetid://139628202576511"})
 
         local column2 = main:column({})
         local section2 = column2:section({name = "Settings", size = 1, default = true, icon = "rbxassetid://75339943202126"})
+        local interface = column:section({name = "Interface", default = true})
+        interface:dropdown({
+            name = "Theme",
+            flag = "menu_theme",
+            items = theme_names,
+            default = active_theme,
+            callback = select_theme,
+        })
         local config_input = section2:textbox({
             name = "Config Name:",
             flag = "config_name_text",
@@ -4411,9 +4620,9 @@ end
         local notice = library:create("CanvasGroup", {
             Parent = screen, Name = "Notification", AnchorPoint = vec2(1, 0),
             Position = dim2(1, width + 20, 0, 50), Size = dim_offset(width, height),
-            BackgroundColor3 = palette.raised, BorderSizePixel = 0, GroupTransparency = 1,
+            BackgroundColor3 = palette.window, BorderSizePixel = 0, GroupTransparency = 1,
         })
-        round_panel(notice, 8, palette.border)
+        round_panel(notice, 8, palette.line)
         library:apply_acrylic(notice)
         create_bell(notice, dim_offset(22, 26), palette.accent)
 
@@ -4430,7 +4639,7 @@ end
         })
         local progress = library:create("Frame", {
             Parent = notice, Name = "Progress", BorderSizePixel = 0,
-            BackgroundColor3 = palette.muted, BackgroundTransparency = 0.2,
+            BackgroundColor3 = palette.accent, BackgroundTransparency = 0.2,
             Position = dim2(0, 8, 1, -2), Size = dim_offset(0, 1),
         })
 
