@@ -433,7 +433,6 @@ local notifications = library.notifications
 local toggle_preferences = {}
 local section_scopes = setmetatable({}, {__mode = "k"})
 local control_order = setmetatable({}, {__mode = "k"})
-local control_stacks = setmetatable({}, {__mode = "k"})
 local menu_screens = setmetatable({}, {__mode = "k"})
 local section_keybinds = {}
 local section_key_capture
@@ -524,8 +523,7 @@ end
 
 -- Library functions 
 -- Misc functions
-    function library:tween(obj, properties, easing_style, time) 
-        local info = TweenInfo.new(time or 0.25, easing_style or Enum.EasingStyle.Quint, Enum.EasingDirection.InOut, 0, false, 0)
+    local function tween_properties(obj, properties, info)
         local other = {}
         for property, value in pairs(properties) do
             local resolved, entry = resolve_ui_property(obj, property, value)
@@ -537,6 +535,14 @@ end
             end
         end
         if next(other) then tween_service:Create(obj, info, other):Play() end
+    end
+
+    function library:tween(obj, properties, easing_style, time)
+        tween_properties(obj, properties, TweenInfo.new(time or 0.25, easing_style or Enum.EasingStyle.Quint, Enum.EasingDirection.InOut))
+    end
+
+    local function motion(obj, properties, duration)
+        tween_properties(obj, properties, TweenInfo.new(duration, Enum.EasingStyle.Quad, Enum.EasingDirection.Out))
     end
 
     function library:apply_acrylic(frame, transparency)
@@ -641,30 +647,48 @@ end
         local drag_start = nil
         local frame_start = nil
         local input_object = nil
+        local position, target
+        local following
+
+        local function stop_following()
+            if following then following:Disconnect() end
+            following = nil
+        end
+
+        frame.Destroying:Once(stop_following)
+        if screen then
+            library:connection(screen:GetPropertyChangedSignal("AbsoluteSize"), function()
+                dragging, target, input_object = false, nil, nil
+                stop_following()
+            end)
+        end
 
         frame.InputBegan:Connect(function(input)
+            if dragging then return end
             if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
                 dragging = true
                 drag_start = vec2(input.Position.X, input.Position.Y)
                 local origin = screen and screen.AbsolutePosition or vec2(0, -gui_offset)
                 frame_start = frame.AbsolutePosition - origin
                     + vec2(frame.AbsoluteSize.X * frame.AnchorPoint.X, frame.AbsoluteSize.Y * frame.AnchorPoint.Y)
+                stop_following()
+                position, target = frame_start, nil
                 input_object = input
             end
         end)
 
-        frame.InputEnded:Connect(function(input)
-            if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-                if input == input_object or input_object == nil then
-                    dragging = false
-                    input_object = nil
-                end
+        library:connection(uis.InputEnded, function(input)
+            if input_object and (input == input_object
+                or (input.UserInputType == Enum.UserInputType.MouseButton1 and input_object.UserInputType == input.UserInputType)) then
+                dragging = false
+                input_object = nil
             end
         end)
 
-        library:connection(uis.InputChanged, function(input, game_event) 
+        library:connection(uis.InputChanged, function(input)
             if dragging then
-                if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+                if (input.UserInputType == Enum.UserInputType.MouseMovement and input_object.UserInputType == Enum.UserInputType.MouseButton1)
+                    or (input.UserInputType == Enum.UserInputType.Touch and input == input_object) then
                     local viewport = screen and screen.AbsoluteSize or camera.ViewportSize
                     
                     local delta = vec2(input.Position.X - drag_start.X, input.Position.Y - drag_start.Y)
@@ -672,14 +696,12 @@ end
                     local half_width = frame.AbsoluteSize.X * frame.AnchorPoint.X
                     local half_height = frame.AbsoluteSize.Y * frame.AnchorPoint.Y
 
-                    local current_position = dim2(
-                        0,
+                    local next_target = vec2(
                         clamp(
                             frame_start.X + delta.X,
                             half_width,
                             max(half_width, viewport.X - (frame.AbsoluteSize.X - half_width))
                         ),
-                        0,
                         clamp(
                             frame_start.Y + delta.Y,
                             half_height,
@@ -687,8 +709,18 @@ end
                         )
                     )
 
-                    frame.Position = current_position
-                    library:close_element()
+                    if not target then library:close_element() end
+                    target = next_target
+                    if not following then
+                        following = run.RenderStepped:Connect(function(dt)
+                            position = position:Lerp(target, 1 - math.exp(-dt * 18))
+                            if (target - position).Magnitude < 0.5 then
+                                position = target
+                                stop_following()
+                            end
+                            frame.Position = dim_offset(position.X, position.Y)
+                        end)
+                    end
                 end
             end
         end)
@@ -887,6 +919,7 @@ end
 
     function library:close_element(new_path) 
         local open_element = library.current_open
+        library.current_open = new_path or nil
 
         if open_element and new_path ~= open_element then
             if open_element.set_visible then
@@ -897,17 +930,14 @@ end
 
         if not new_path then
             finish_section_key_capture()
-            for _, popup in pairs(library.open_popups) do
+            local popups = library.open_popups
+            library.open_popups = {}
+            for _, popup in ipairs(popups) do
                 if popup and popup.set_visible then
                     popup.set_visible(false)
                     popup.open = false
                 end
             end
-            library.open_popups = {}
-        end
-
-        if new_path ~= open_element then 
-            library.current_open = new_path or nil
         end
     end
 
@@ -982,6 +1012,86 @@ end
     local page_search = setmetatable({}, {__mode = "k"})
     local window_layouts = setmetatable({}, {__mode = "k"})
     local page_windows = setmetatable({}, {__mode = "k"})
+    local page_entrances = setmetatable({}, {__mode = "k"})
+
+    local function add_page_entrance(root, play)
+        local parent = root.Parent
+        while parent do
+            local entrances = page_entrances[parent]
+            if entrances then
+                entrances[root] = play
+                return
+            end
+            parent = parent.Parent
+        end
+    end
+
+    local function visible_in(root, ancestor)
+        local object = root
+        while object and object ~= ancestor and object:IsA("GuiObject") and object.Visible do
+            object = object.Parent
+        end
+        return object == ancestor
+    end
+
+    local function play_page_entrance(holder, page)
+        local entrances = page_entrances[page]
+        holder.GroupTransparency = 0.38
+        page.Position = dim_offset(0, 9)
+        motion(holder, {GroupTransparency = 0}, 0.24)
+        motion(page, {Position = dim2()}, 0.24)
+        for root, play in pairs(entrances) do
+            if visible_in(root, page) then play() end
+        end
+    end
+
+    local reveal_open = TweenInfo.new(0.24, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+    local reveal_close = TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+    local dropdown_close = TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
+
+    local function reveal(viewport, content, rest, update_height, close_info)
+        local progress = Instance.new("NumberValue")
+        progress.Parent = viewport
+        local open, target_height, transition = nil, 0, nil
+
+        local function render()
+            local alpha = progress.Value
+            content.Position = rest + dim_offset(0, -8 * (1 - alpha))
+            update_height(math.ceil(target_height * alpha))
+        end
+        progress.Changed:Connect(render)
+
+        local function set_open(value, animate)
+            if open == value then return end
+            open = value
+            if transition then transition:Cancel() end
+            viewport.Interactable = value
+            if value then viewport.Visible = true end
+            viewport.ClipsDescendants = true
+            local target = value and 1 or 0
+            if not animate then
+                progress.Value = target
+                render()
+                viewport.Visible = value
+                viewport.ClipsDescendants = not value
+                return
+            end
+            transition = tween_service:Create(progress, value and reveal_open or (close_info or reveal_close), {Value = target})
+            transition.Completed:Once(function(state)
+                if state == Enum.PlaybackState.Completed and open == value then
+                    viewport.Visible = value
+                    viewport.ClipsDescendants = not value
+                end
+            end)
+            transition:Play()
+        end
+
+        return set_open, function(height)
+            if target_height == height then return end
+            target_height = height
+            render()
+        end
+    end
 
     local function parent_menu(gui)
         local function try_parent(resolve)
@@ -1005,6 +1115,30 @@ end
                 Parent = parent, Color = stroke, ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
             })
         end
+    end
+
+    local function create_search_icon(parent, compact)
+        local icon = library:create("Frame", {
+            Parent = parent, Name = "SearchIcon", BackgroundTransparency = 1,
+            AnchorPoint = vec2(0, 0.5), Size = compact and dim_offset(12, 12) or dim_offset(18, 18),
+            Position = dim2(0, compact and 8 or 12, 0.5, 0),
+        })
+        local lens_size = compact and 8 or 13
+        local lens = library:create("Frame", {
+            Parent = icon, Name = "Lens", BackgroundTransparency = 1,
+            Position = dim_offset(1, 1), Size = dim_offset(lens_size, lens_size),
+        })
+        round_panel(lens, 7)
+        library:create("UIStroke", {
+            Parent = lens, ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+            Color = palette.search_icon, Thickness = compact and 1 or 1.5,
+        })
+        local handle = library:create("Frame", {
+            Parent = icon, Name = "Handle", BackgroundColor3 = palette.search_icon, BorderSizePixel = 0,
+            AnchorPoint = vec2(0.5, 0.5), Position = compact and dim_offset(9, 9) or dim_offset(14, 14),
+            Size = compact and dim_offset(5, 1) or dim_offset(7, 2), Rotation = 45,
+        })
+        round_panel(handle, 2)
     end
 
     local function create_bell(parent, position, tint)
@@ -1036,14 +1170,14 @@ end
         end
     end
 
-    local function place_popup(popup, anchor, width, height)
+    local function place_popup(popup, anchor, width, height, align_right)
         local screen = library.items
         local origin = anchor.AbsolutePosition - screen.AbsolutePosition
         local bounds = screen.AbsoluteSize
         local below = origin.Y + anchor.AbsoluteSize.Y + 6
         local y = below + height <= bounds.Y and below or origin.Y - height - 6
         popup.Position = dim_offset(
-            clamp(origin.X, 0, max(0, bounds.X - width)),
+            clamp(origin.X + (align_right and anchor.AbsoluteSize.X - width or 0), 0, max(0, bounds.X - width)),
             clamp(y, 0, max(0, bounds.Y - height))
         )
     end
@@ -1102,7 +1236,7 @@ end
         }
 
         library.items = library:create("ScreenGui", {
-            Name = "\0", Enabled = true, ZIndexBehavior = Enum.ZIndexBehavior.Global,
+            Name = "\0", Enabled = true, ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
             ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets,
             SafeAreaCompatibility = Enum.SafeAreaCompatibility.None, ResetOnSpawn = false,
         })
@@ -1213,24 +1347,7 @@ end
             Size = dim2(0.43, -(sidebar_width + 26) * 0.43, 0, 35),
         })
         round_panel(search_box, 9, palette.border)
-        local search_icon = library:create("Frame", {
-            Parent = search_box, Name = "SearchIcon", BackgroundTransparency = 1,
-            AnchorPoint = vec2(0, 0.5), Size = dim_offset(18, 18), Position = dim2(0, 12, 0.5, 0),
-        })
-        local lens = library:create("Frame", {
-            Parent = search_icon, Name = "Lens", BackgroundTransparency = 1,
-            Position = dim_offset(1, 1), Size = dim_offset(13, 13),
-        })
-        round_panel(lens, 7)
-        library:create("UIStroke", {
-            Parent = lens, ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-            Color = palette.search_icon, Thickness = 1.5,
-        })
-        local handle = library:create("Frame", {
-            Parent = search_icon, Name = "Handle", BackgroundColor3 = palette.search_icon, BorderSizePixel = 0,
-            AnchorPoint = vec2(0.5, 0.5), Position = dim_offset(14, 14), Size = dim_offset(7, 2), Rotation = 45,
-        })
-        round_panel(handle, 2)
+        create_search_icon(search_box, false)
         items.search = library:create("TextBox", {
             Parent = search_box, Name = "Search", FontFace = fonts.small,
             BackgroundTransparency = 1, Text = "", PlaceholderText = "Search functions",
@@ -1357,7 +1474,7 @@ end
         end
 
         function cfg.toggle_menu(bool)
-            if not bool then finish_section_key_capture() end
+            if not bool then library:close_element() end
             library.items.Enabled = bool
             if _acrylic_dof then _acrylic_dof.Enabled = bool end
         end
@@ -1382,7 +1499,7 @@ end
         }
         local items = cfg.items
         local state = window_layouts[self]
-        items.tab_holder = library:create("Frame", {
+        items.tab_holder = library:create("CanvasGroup", {
             Name = "TabContent", BackgroundTransparency = 1, Visible = false, Size = dim2(1, 0, 1, 0),
         })
 
@@ -1469,10 +1586,12 @@ end
             data.text = data.button
             multi_items.button, multi_items.name, multi_items.accent, multi_items.tab = data.button, data.text, data.accent, data.page
             page_windows[data.page] = state
+            page_entrances[data.page] = {}
             data.parent = data:sub_tab({}).items.tab_parent
 
             function data.open_page()
                 local previous = cfg.current_multi
+                if previous == data then return end
                 if previous then
                     set_ui_property(previous.text, "TextColor3", palette.nav_text)
                     previous.button.BackgroundTransparency = 1
@@ -1487,7 +1606,10 @@ end
                 data.page.Visible = true
                 cfg.current_multi = data
                 library:close_element()
-                if items.tab_holder.Visible then refresh_search(self) end
+                if items.tab_holder.Visible then
+                    refresh_search(self)
+                    play_page_entrance(items.tab_holder, data.page)
+                end
             end
             data.button.Activated:Connect(data.open_page)
             insert(cfg.pages, data)
@@ -1522,6 +1644,9 @@ end
             }
             library:close_element()
             refresh_search(self)
+            if previous and cfg.current_multi then
+                play_page_entrance(items.tab_holder, cfg.current_multi.page)
+            end
         end
         items.button.Activated:Connect(cfg.open_tab)
         if not self.selected_tab then cfg.open_tab() end
@@ -1616,6 +1741,17 @@ end
                     if child:IsA("TextLabel") and contains_text(child.Text, query) then
                         detail_match = true
                         break
+                    end
+                end
+                if not detail_match then
+                    for _, controls in ipairs(card.settings) do
+                        for _, child in ipairs(controls:GetDescendants()) do
+                            if child:IsA("TextLabel") and contains_text(child.Text, query) then
+                                detail_match = true
+                                break
+                            end
+                        end
+                        if detail_match then break end
                     end
                 end
             end
@@ -1737,8 +1873,8 @@ end
         local knob_size = switch_height - 6
         local closed_height = header + toolbar_height
         local custom_icon = properties.icon or properties.Icon
-        local card = {items = items, expanded = not not cfg.default}
-        local scope = {enabled = not cfg.fading_toggle or not not cfg.default, toggles = {}}
+        local card = {items = items, expanded = not not cfg.default, settings = {}}
+        local scope = {enabled = not cfg.fading_toggle or not not cfg.default, toggles = {}, settings = card.settings}
         local alerts_enabled = false
 
         items.outline = library:create("Frame", {
@@ -1817,8 +1953,11 @@ end
         })
         round_panel(items.section_alert, 5)
         local bell = create_bell(items.section_alert, dim2(0.5, 0, 0.5, 0), palette.muted)
+        local toolbar_width
         local function fit_toolbar()
             local width = items.outline.AbsoluteSize.X
+            if width == toolbar_width then return end
+            toolbar_width = width
             local tight = width > 0 and width < 170
             local icon_size = tight and 12 or 16
             local arrow_x = custom_icon and (tight and 26 or 36) or 15
@@ -1854,29 +1993,46 @@ end
             Parent = items.elements, Padding = dim(0, 5), SortOrder = Enum.SortOrder.LayoutOrder,
         })
 
-        local function fit_section()
-            local height = items.elements.AbsoluteSize.Y + 11
+        local set_details, set_detail_height = reveal(items.scrolling, items.elements, dim_offset(13, 2), function(height)
             items.scrolling.Size = dim2(1, 0, 0, height)
-            items.outline.Size = dim2(1, 0, 0, closed_height + (items.scrolling.Visible and height or 0))
+            items.outline.Size = dim2(1, 0, 0, closed_height + height)
+        end)
+        local function fit_section()
+            set_detail_height(items.elements.AbsoluteSize.Y + 11)
         end
 
         function card.show_details(open)
-            items.scrolling.Visible = open
-            chevron.Rotation = open and 180 or 0
-            fit_section()
+            if card.details_open == open then return end
+            local animate = card.details_open ~= nil
+            card.details_open = open
+            set_details(open, animate)
+            local rotation = open and 180 or 0
+            if animate then
+                motion(chevron, {Rotation = rotation}, 0.2)
+            else
+                chevron.Rotation = rotation
+            end
         end
 
-        local function render_switch()
-            set_ui_property(items.toggle, "BackgroundColor3", scope.enabled and accent_color(palette.switch_on) or palette.switch_off)
-            set_ui_property(items.toggle_circle, "BackgroundColor3", scope.enabled and palette.on_accent or palette.knob_off)
-            items.toggle_circle.Position = scope.enabled and dim2(1, -knob_size - 3, 0, 3) or dim_offset(3, 3)
+        local function render_switch(enabled, duration)
+            local track = enabled and accent_color(palette.switch_on) or palette.switch_off
+            local knob = enabled and palette.on_accent or palette.knob_off
+            local position = enabled and dim2(1, -knob_size - 3, 0, 3) or dim_offset(3, 3)
+            if duration then
+                motion(items.toggle, {BackgroundColor3 = track}, duration)
+                motion(items.toggle_circle, {BackgroundColor3 = knob, Position = position}, duration)
+            else
+                set_ui_property(items.toggle, "BackgroundColor3", track)
+                set_ui_property(items.toggle_circle, "BackgroundColor3", knob)
+                items.toggle_circle.Position = position
+            end
         end
 
         local function toggle_section(enabled)
             local previous = scope.enabled
             scope.enabled = not not enabled
             if cfg.fading_toggle then cfg.default = scope.enabled end
-            render_switch()
+            render_switch(scope.enabled, 0.18)
             local changed = {}
             for _, sync in ipairs(scope.toggles) do
                 local notify = sync()
@@ -1926,12 +2082,19 @@ end
         items.section_alert.Activated:Connect(flip_alerts)
         items.button.Activated:Connect(function()
             library:close_element()
-            card.expanded = not items.scrolling.Visible
+            card.expanded = not card.details_open
             card.show_details(card.expanded)
         end)
         library:connection(items.elements:GetPropertyChangedSignal("AbsoluteSize"), fit_section)
 
-        render_switch()
+        render_switch(scope.enabled)
+        add_page_entrance(items.outline, function()
+            if scope.enabled then
+                render_switch(false)
+                render_switch(true, 0.3)
+            end
+        end)
+        fit_section()
         card.show_details(card.expanded)
         if row then
             local order = #row.cards + 1
@@ -1954,6 +2117,7 @@ end
             end
             library:connection(items.elements.DescendantAdded, refresh_if_searching)
             library:connection(items.elements.DescendantRemoving, refresh_if_searching)
+            scope.refresh_if_searching = refresh_if_searching
         end
 
         return setmetatable(cfg, library)
@@ -2172,6 +2336,22 @@ end
             --                
         end;
         
+        local function render_switch(bool, duration)
+            local track = bool and palette.switch_on or palette.switch_off
+            local knob = bool and palette.on_accent or palette.knob_off
+            local position = bool and dim2(1, -14, 0, 2) or dim_offset(2, 2)
+            if duration then
+                motion(items.toggle_button, {BackgroundColor3 = track}, duration)
+                motion(items.inline, {BackgroundColor3 = track}, duration)
+                motion(items.circle, {BackgroundColor3 = knob, Position = position}, duration)
+            else
+                set_ui_property(items.toggle_button, "BackgroundColor3", track)
+                set_ui_property(items.inline, "BackgroundColor3", track)
+                set_ui_property(items.circle, "BackgroundColor3", knob)
+                items.circle.Position = position
+            end
+        end
+
         function cfg.set(bool)
             cfg.enabled = bool
             
@@ -2180,10 +2360,7 @@ end
                 library:tween(items[ "toggle_button" ], {BackgroundColor3 = bool and accent_color() or palette.checkbox_off})
                 library:tween(items[ "outline" ], {BackgroundColor3 = bool and accent_color() or palette.checkbox_off})
             else
-                local track = bool and palette.switch_on or palette.switch_off
-                library:tween(items[ "toggle_button" ], {BackgroundColor3 = track}, Enum.EasingStyle.Quad)
-                library:tween(items[ "inline" ], {BackgroundColor3 = track}, Enum.EasingStyle.Quad)
-                library:tween(items[ "circle" ], {BackgroundColor3 = bool and palette.on_accent or palette.knob_off, Position = bool and dim2(1, -14, 0, 2) or dim2(0, 2, 0, 2)}, Enum.EasingStyle.Quad)
+                render_switch(bool, initialized and 0.18 or nil)
             end
 
             local value = bool
@@ -2225,6 +2402,14 @@ end
 
         cfg.set(cfg.default)
 
+        if cfg.type ~= "checkbox" then
+            add_page_entrance(items.toggle, function()
+                if cfg.enabled then
+                    render_switch(false)
+                    render_switch(true, 0.3)
+                end
+            end)
+        end
         config_flags[cfg.flag] = cfg.set
         if scope then
             toggle_preferences[cfg.flag] = {control = cfg, scope = scope}
@@ -2425,11 +2610,20 @@ end
             });                
         end 
 
+        local function fill_size()
+            local range = cfg.max - cfg.min
+            return dim2(range > 0 and (cfg.value - cfg.min) / range or 0, 0, 1, 0)
+        end
+
+        add_page_entrance(items.slider_object, function()
+            items.fill.Size = dim2(0, 0, 1, 0)
+            motion(items.fill, {Size = fill_size()}, 0.36)
+        end)
+
         function cfg.set(value)
             cfg.value = clamp(library:round(value, cfg.interval), cfg.min, cfg.max)
 
-            local progress = (cfg.value - cfg.min) / (cfg.max - cfg.min)
-            library:tween(items[ "fill" ], {Size = dim2(progress, 0, 1, 0)}, Enum.EasingStyle.Linear, 0.05)
+            motion(items.fill, {Size = fill_size()}, cfg.dragging and 0.1 or 0.16)
             items[ "value" ].Text = tostring(cfg.value) .. cfg.suffix
 
             flags[cfg.flag] = cfg.value
@@ -2506,6 +2700,8 @@ end
         flags[cfg.flag] = cfg.default
 
         local header_height = cfg.info and 38 or 22
+        local option_height = cfg.searchable and (uis.TouchEnabled and 34 or 22) or 28
+        local dropdown_gap = 6
 
         local items = cfg.items; do 
             items["dropdown_object"] = library:create("Frame", {
@@ -2638,84 +2834,98 @@ end
                 LayoutOrder = 2;
             });
 
-            items["dropdown_holder"] = library:create("Frame", {
+            items.dropdown_reveal = library:create("Frame", {
                 Parent = items["dropdown_object"];
+                Name = "DropdownReveal";
+                BackgroundTransparency = 1;
+                Position = dim_offset(0, header_height);
+                Size = dim2(1, 0, 0, 0);
+                BorderSizePixel = 0;
+                Visible = false;
+            });
+
+            items["dropdown_holder"] = library:create("Frame", {
+                Parent = items.dropdown_reveal;
                 Name = "\0";
-                BackgroundTransparency = 0;
-                Position = dim2(0, 0, 0, header_height + 6);
+                BackgroundTransparency = cfg.searchable and 1 or 0;
                 Size = dim2(1, 0, 0, 0);
                 BorderSizePixel = 0;
                 AutomaticSize = cfg.scrolling and Enum.AutomaticSize.None or Enum.AutomaticSize.Y;
-                Visible = false;
                 BackgroundColor3 = palette.raised;
             });
 
-            library:create("UICorner", {
-                Parent = items["dropdown_holder"];
-                CornerRadius = dim(0, 5);
-            });
-
-            library:create("UIStroke", {
-                Parent = items["dropdown_holder"];
-                Color = palette.border;
-                ApplyStrokeMode = Enum.ApplyStrokeMode.Border;
-            });
+            local list_panel = items.dropdown_holder
+            local search_height = cfg.searchable and (uis.TouchEnabled and 34 or 26) or 0
+            local search_gap = cfg.searchable and search_height + 6 or 0
+            local list_inset = cfg.searchable and 4 or 0
+            local max_height = cfg.max_visible_items * option_height
 
             if cfg.searchable then
                 items["search_holder"] = library:create("Frame", {
                     Parent = items["dropdown_holder"];
-                    Size = dim2(1, 0, 0, 24);
-                    BackgroundColor3 = palette.card;
+                    Name = "DropdownSearch";
+                    Size = dim2(1, 0, 0, search_height);
+                    BackgroundColor3 = palette.raised;
                     BorderSizePixel = 0;
                 });
-
-                library:create("UICorner", {
-                    Parent = items["search_holder"];
-                    CornerRadius = dim(0, 4);
-                });
+                round_panel(items.search_holder, 5)
+                create_search_icon(items.search_holder, true)
 
                 items["search_box"] = library:create("TextBox", {
                     FontFace = fonts.small;
                     Text = "";
                     Parent = items["search_holder"];
+                    Name = "Search";
                     PlaceholderText = "Search...";
-                    PlaceholderColor3 = palette.muted;
+                    PlaceholderColor3 = palette.search_placeholder;
                     TextColor3 = palette.text;
                     BorderSizePixel = 0;
-                    Size = dim2(1, -10, 1, 0);
-                    Position = dim2(0, 5, 0, 0);
+                    Size = dim2(1, 0, 1, 0);
                     BackgroundTransparency = 1;
                     TextXAlignment = Enum.TextXAlignment.Left;
-                    TextSize = 13;
+                    TextSize = uis.TouchEnabled and 14 or 12;
                     ClearTextOnFocus = false;
                 });
+                library:create("UIPadding", {
+                    Parent = items.search_box, PaddingLeft = dim(0, 24), PaddingRight = dim(0, 8),
+                })
+                list_panel = library:create("Frame", {
+                    Parent = items.dropdown_holder, Name = "DropdownOptions",
+                    BackgroundColor3 = palette.surface, BorderSizePixel = 0,
+                    Position = dim_offset(0, search_gap),
+                    Size = dim2(1, 0, 0, cfg.scrolling and max_height + list_inset * 2 or list_inset * 2),
+                    AutomaticSize = cfg.scrolling and Enum.AutomaticSize.None or Enum.AutomaticSize.Y,
+                })
+                round_panel(list_panel, 5)
+                if not cfg.scrolling then
+                    library:create("UIPadding", {Parent = list_panel, PaddingBottom = dim(0, list_inset)})
+                end
+            else
+                round_panel(list_panel, 5, palette.border)
             end
 
-            local scroll_offset = cfg.searchable and 28 or 0
-
             if cfg.scrolling then
-                local max_height = cfg.max_visible_items * 28
                 items["scroll_frame"] = library:create("ScrollingFrame", {
-                    Parent = items["dropdown_holder"];
-                    Size = dim2(1, 0, 0, max_height);
-                    Position = dim2(0, 0, 0, scroll_offset);
+                    Parent = list_panel;
+                    Size = dim2(1, -list_inset * 2, 0, max_height);
+                    Position = dim_offset(list_inset, list_inset);
                     BackgroundTransparency = 1;
                     BorderSizePixel = 0;
-                    ScrollBarThickness = 3;
-                    ScrollBarImageColor3 = rgb(100, 100, 100);
+                    ScrollBarThickness = cfg.searchable and 2 or 3;
+                    ScrollBarImageColor3 = cfg.searchable and palette.text or rgb(100, 100, 100);
                     ScrollBarImageTransparency = 0;
                     AutomaticCanvasSize = Enum.AutomaticSize.Y;
                     CanvasSize = dim2(0, 0, 0, 0);
                     ElasticBehavior = Enum.ElasticBehavior.Never;
+                    VerticalScrollBarInset = cfg.searchable and Enum.ScrollBarInset.Always or Enum.ScrollBarInset.None;
                 });
 
-                items["dropdown_holder"].Size = dim2(1, 0, 0, max_height + scroll_offset)
-                items["dropdown_holder"].AutomaticSize = Enum.AutomaticSize.None
+                items.dropdown_holder.Size = dim2(1, 0, 0, max_height + search_gap + list_inset * 2)
             else
                 items["scroll_frame"] = library:create("Frame", {
-                    Parent = items["dropdown_holder"];
-                    Size = dim2(1, 0, 0, 0);
-                    Position = dim2(0, 0, 0, scroll_offset);
+                    Parent = list_panel;
+                    Size = dim2(1, -list_inset * 2, 0, 0);
+                    Position = dim_offset(list_inset, list_inset);
                     BackgroundTransparency = 1;
                     BorderSizePixel = 0;
                     AutomaticSize = Enum.AutomaticSize.Y;
@@ -2737,12 +2947,13 @@ end
                 Text = text;
                 Parent = items["scroll_frame"];
                 Name = "\0";
-                Size = dim2(1, 0, 0, 28);
+                Size = dim2(1, 0, 0, option_height);
                 BackgroundTransparency = 1;
                 TextXAlignment = Enum.TextXAlignment.Left;
                 AutoButtonColor = false;
                 BorderSizePixel = 0;
-                TextSize = 13;
+                TextSize = cfg.searchable and (uis.TouchEnabled and 14 or 12) or 13;
+                TextTruncate = cfg.searchable and Enum.TextTruncate.AtEnd or Enum.TextTruncate.None;
                 BackgroundColor3 = rgb(207, 210, 220);
             });
 
@@ -2756,27 +2967,56 @@ end
         end
 
         function cfg.filter_options(search)
+            local search_lower = search:lower()
             for _, option in cfg.option_instances do
                 local text_lower = option.Text:lower()
-                local search_lower = search:lower()
                 option.Visible = search == "" or text_lower:find(search_lower, 1, true) ~= nil
             end
+            if cfg.scrolling then items.scroll_frame.CanvasPosition = vec2() end
         end
 
+        local set_reveal, set_dropdown_height = reveal(items.dropdown_reveal, items.dropdown_holder, dim_offset(0, dropdown_gap), function(height)
+            items.dropdown_reveal.Size = dim2(1, 0, 0, height)
+        end, dropdown_close)
+        local function fit_dropdown()
+            set_dropdown_height(items.dropdown_holder.AbsoluteSize.Y + dropdown_gap)
+        end
+        library:connection(items.dropdown_holder:GetPropertyChangedSignal("AbsoluteSize"), fit_dropdown)
+        fit_dropdown()
+
+        local focus_request
         function cfg.set_visible(bool)
+            if focus_request then
+                task.cancel(focus_request)
+                focus_request = nil
+            end
             if bool then
                 for _, option in cfg.option_instances do
                     option.Visible = true
                 end
             end
 
-            items["dropdown_holder"].Visible = bool
+            set_reveal(bool, true)
+            if bool then
+                motion(items.indicator, {Rotation = 180}, 0.18)
+            else
+                tween_properties(items.indicator, {Rotation = 0}, dropdown_close)
+            end
 
-            if cfg.searchable and bool and items["search_box"] then
-                items["search_box"].Text = ""
-                cfg.filter_options("")
-                task.wait(0.1)
-                items["search_box"]:CaptureFocus()
+            if cfg.searchable then
+                local search = items.search_box
+                if bool then
+                    search.Text = ""
+                    cfg.filter_options("")
+                    focus_request = task.delay(0.16, function()
+                        focus_request = nil
+                        if library and library.items.Enabled and visible_in(search, library.items) then
+                            search:CaptureFocus()
+                        end
+                    end)
+                else
+                    search:ReleaseFocus()
+                end
             end
         end
 
@@ -2865,7 +3105,7 @@ end
 
             for _, option in list do 
                 local button = cfg.render_option(option)
-                cfg.y_size += 28
+                cfg.y_size += option_height
                 insert(cfg.option_instances, button)
 
                 button.MouseButton1Down:Connect(function()
@@ -3474,7 +3714,7 @@ end
                 end
             end
             
-            if not (self.sanity and library.current_open == self and self.open) then 
+            if bool and not (self.sanity and library.current_open == self and self.open) then
                 library:close_element(cfg)
             end
         end
@@ -3889,6 +4129,7 @@ end
                 items[ "dropdown" ] = library:create( "Frame" , {
                     BorderColor3 = rgb(0, 0, 0);
                     Parent = library.items;
+                    ZIndex = 101;
                     Name = "\0";
                     BackgroundTransparency = 1;
                     Position = dim2(0, 0, 0, 0);
@@ -4210,37 +4451,14 @@ end
         local cfg = {open = false, items = {}, sanity = true}
         local owner = self.items
         local right = owner.right_components
-        local component = right or owner.name or owner.button or owner.list or owner.colorpicker
-        local root = component
-        while root and not control_stacks[root] and not control_order[root.Parent] do
-            root = root.Parent
-        end
-
-        local host = owner.elements
-        if not root and not host then
-            root = owner.toggle or owner.slider_object or owner.textbox or owner.keybind_element
-                or owner.label or owner.dropdown_object or owner.button_element or owner.list or component
-        end
-        if root then
-            host = control_stacks[root]
-            if not host then
-                host = library:create("Frame", {
-                    Parent = root.Parent, Name = "ControlStack", BackgroundTransparency = 1,
-                    BorderSizePixel = 0, Size = dim2(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
-                    LayoutOrder = root.LayoutOrder,
-                })
-                library:create("UIListLayout", {
-                    Parent = host, SortOrder = Enum.SortOrder.LayoutOrder, Padding = dim(0, 4),
-                })
-                control_stacks[root] = host
-                root.Parent = host
-                root.LayoutOrder = 0
-            end
-        end
+        local root = owner.toggle or owner.slider_object or owner.textbox or owner.keybind_element
+            or owner.label or owner.dropdown_object or owner.button or owner.list or owner.colorpicker
+            or owner.outline or owner.elements
+        local scope = find_section(right or owner.elements or root)
 
         if not right then
             right = library:create("Frame", {
-                Parent = owner.button or root or component or host, BackgroundTransparency = 1,
+                Parent = root, BackgroundTransparency = 1,
                 AnchorPoint = vec2(1, 0), Position = dim2(1, -6, 0, 0),
                 Size = dim2(0, 50, 1, 0), BorderSizePixel = 0,
             })
@@ -4253,49 +4471,108 @@ end
         end
 
         local items = cfg.items
-        items.outline = library:create("Frame", {
-            Parent = host, Name = "InlineSettings", Visible = false, BorderSizePixel = 0,
-            Size = dim2(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
-            LayoutOrder = #host:GetChildren(), BackgroundColor3 = palette.raised,
+        local screen = library.items
+        local layer = library:create("Frame", {
+            Parent = screen, Name = "SettingsModal", Visible = false,
+            BackgroundTransparency = 1, Size = dim2(1, 0, 1, 0), ZIndex = 20,
         })
-        round_panel(items.outline, 7, palette.line)
-        items.inline = library:create("Frame", {
-            Parent = items.outline, BorderSizePixel = 0, BackgroundTransparency = 1,
-            Size = dim2(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+        local outside = library:create("TextButton", {
+            Parent = layer, Name = "Dismiss", Text = "", AutoButtonColor = false,
+            BackgroundTransparency = 1, Size = dim2(1, 0, 1, 0), Modal = true, Visible = false,
         })
-        library:create("UIPadding", {
-            Parent = items.inline, PaddingTop = dim(0, 7), PaddingBottom = dim(0, 7),
-            PaddingLeft = dim(0, 9), PaddingRight = dim(0, 9),
+        local viewport = library:create("Frame", {
+            Parent = layer, Name = "SettingsViewport", BackgroundTransparency = 1, ZIndex = 2,
+        })
+        items.outline = library:create("CanvasGroup", {
+            Parent = viewport, Name = "SettingsPanel", BackgroundColor3 = palette.window,
+            Size = dim2(1, 0, 1, 0), GroupTransparency = 1, BorderSizePixel = 0, Active = true,
+        })
+        round_panel(items.outline, 8, palette.border)
+        items.inline = library:create("ScrollingFrame", {
+            Parent = items.outline, Name = "SettingsContent", BorderSizePixel = 0, BackgroundTransparency = 1,
+            Position = dim_offset(2, 2), Size = dim2(1, -4, 1, -4), CanvasSize = dim2(),
+            AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollingDirection = Enum.ScrollingDirection.Y,
+            ElasticBehavior = Enum.ElasticBehavior.WhenScrollable,
+            ScrollBarImageColor3 = palette.muted, ScrollBarThickness = 3,
+            VerticalScrollBarInset = Enum.ScrollBarInset.Always,
         })
         items.elements = library:create("Frame", {
             Parent = items.inline, Name = "Controls", BackgroundTransparency = 1,
-            Size = dim2(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+            Position = dim_offset(8, 8), Size = dim2(1, -16, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
         })
         control_order[items.elements] = 0
-        section_scopes[items.elements] = find_section(host)
+        section_scopes[items.elements] = scope
+        if scope then
+            insert(scope.settings, items.elements)
+            if scope.refresh_if_searching then
+                library:connection(items.elements.DescendantAdded, scope.refresh_if_searching)
+                library:connection(items.elements.DescendantRemoving, scope.refresh_if_searching)
+            end
+        end
         library:create("UIListLayout", {
             Parent = items.elements, Padding = dim(0, 5), SortOrder = Enum.SortOrder.LayoutOrder,
         })
+        library:create("UIPadding", {Parent = items.inline, PaddingBottom = dim(0, 8)})
 
-        local size = uis.TouchEnabled and 28 or 22
+        local size = uis.TouchEnabled and 23 or 16
         items.tick = library:create("ImageButton", {
             Parent = right, Name = "Settings", Image = "rbxassetid://101463883805422",
             AutoButtonColor = false, BackgroundTransparency = 1, BorderSizePixel = 0,
             Size = dim_offset(size, size), ImageColor3 = palette.muted,
         })
 
+        local function fit_modal()
+            if not cfg.open then return end
+            local bounds = screen.AbsoluteSize
+            local width = max(1, min(276, bounds.X - 16))
+            local height = clamp(items.elements.AbsoluteSize.Y + 20, 1, max(1, bounds.Y - 16))
+            viewport.Size = dim_offset(width, height)
+            place_popup(viewport, items.tick, width, height, true)
+        end
+        library:connection(items.elements:GetPropertyChangedSignal("AbsoluteSize"), fit_modal)
+
+        local transition
         function cfg.set_visible(bool)
-            if not bool then library:close_element() end
-            cfg.open = not not bool
-            items.outline.Visible = cfg.open
-            set_ui_property(items.tick, "ImageColor3", cfg.open and accent_color() or palette.muted)
+            bool = not not bool
+            if cfg.open == bool then return end
+            if not bool and library.current_open == cfg then
+                library:close_element()
+                return
+            end
+            if bool then library:close_element(cfg) end
+            cfg.open = bool
+            if transition then transition:Cancel() end
+
+            outside.Visible = bool
+            viewport.Interactable = bool
+            viewport.ClipsDescendants = true
+            if bool then
+                if not layer.Visible then
+                    items.outline.Position = dim_offset(0, -10)
+                    items.inline.CanvasPosition = vec2()
+                end
+                layer.Visible = true
+                fit_modal()
+            end
+            motion(items.tick, {ImageColor3 = bool and accent_color() or palette.muted}, 0.16)
+            transition = tween_service:Create(items.outline, TweenInfo.new(bool and 0.23 or 0.17,
+                Enum.EasingStyle.Quad, bool and Enum.EasingDirection.Out or Enum.EasingDirection.In), {
+                GroupTransparency = bool and 0 or 1,
+                Position = dim_offset(0, bool and 0 or -10),
+            })
+            transition.Completed:Once(function(state)
+                if state == Enum.PlaybackState.Completed and cfg.open == bool then
+                    layer.Visible = bool
+                    viewport.ClipsDescendants = not bool
+                end
+            end)
+            transition:Play()
         end
 
-        items.tick.Activated:Connect(function()
-            cfg.set_visible(not cfg.open)
-        end)
+        outside.Activated:Connect(function() library:close_element() end)
+        items.tick.Activated:Connect(function() cfg.set_visible(not cfg.open) end)
         return setmetatable(cfg, library)
-    end 
+    end
 
     function library:list(properties) 
         local cfg = {
@@ -4725,7 +5002,7 @@ local function refresh()
         bottom = y + row_height
         if info then info.Position = dim2(0, 5, 0, bottom + 4) bottom += info.AbsoluteSize.Y + 8 end
         items.header.Size = dim2(1, 0, 0, bottom)
-        items.dropdown_holder.Position = dim2(0, 0, 0, bottom + 6)
+        items.dropdown_reveal.Position = dim_offset(0, bottom)
     elseif kind == "slider" then
         reserve = math.max(48, items.value.TextBounds.X + 12)
         name.Size = dim2(1, -reserve, 0, 0)
