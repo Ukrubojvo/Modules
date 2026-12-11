@@ -434,9 +434,12 @@ local toggle_preferences = {}
 local section_scopes = setmetatable({}, {__mode = "k"})
 local control_order = setmetatable({}, {__mode = "k"})
 local menu_screens = setmetatable({}, {__mode = "k"})
+local window_inputs = setmetatable({}, {__mode = "k"})
+local menu_corner_radius = 13
 local section_keybinds = {}
 local section_key_capture
 local section_key_connection
+local menu_shortcut
 
 local function finish_section_key_capture()
     local binding = section_key_capture
@@ -551,38 +554,70 @@ end
 
     function library:resizify(frame) 
         local screen = menu_screens[frame]
-        local Frame = Instance.new("TextButton")
-        Frame.Position = dim2(1, -10, 1, -10)
-        Frame.BorderColor3 = rgb(0, 0, 0)
-        Frame.Size = dim2(0, 10, 0, 10)
-        Frame.BorderSizePixel = 0
-        Frame.BackgroundColor3 = rgb(207, 210, 220)
-        Frame.Parent = frame
-        Frame.BackgroundTransparency = 1 
-        Frame.Text = ""
-        Frame.FontFace = fonts.small
+        local input_state = window_inputs[frame]
+        local target = uis.TouchEnabled and 34 or 23
+        local handle_inset, icon_inset, icon_size = 2, 1, 17
+        local visual_inset = icon_inset + 2
+        local handle = library:create("TextButton", {
+            Parent = frame, Name = "ResizeHandle", Text = "", AutoButtonColor = false,
+            AnchorPoint = vec2(1, 1), Position = dim2(1, -handle_inset, 1, -handle_inset),
+            Size = dim_offset(target, target), BackgroundTransparency = 1, ZIndex = 3,
+        })
+        local arc = library:create("Frame", {
+            Parent = handle, Name = "Curve", BackgroundTransparency = 1,
+            AnchorPoint = vec2(1, 1), Position = dim2(1, -visual_inset, 1, -visual_inset),
+            Size = dim_offset(icon_size, icon_size),
+        })
+        local path = library:create("Path2D", {
+            Parent = arc, Name = "Stroke", Color3 = palette.muted, Thickness = 4,
+        })
+        local center = handle_inset + icon_inset + icon_size - menu_corner_radius
+        local radius = menu_corner_radius - 4
+        -- Use the window corner's arc and move the finished glyph inward.
+        local tangent = math.round(radius * 4 / 3 * (math.sqrt(2) - 1))
+        local start_point, end_point = dim_offset(center, center + radius), dim_offset(center + radius, center)
+        path:SetControlPoints({
+            Path2DControlPoint.new(start_point, dim2(), dim_offset(tangent, 0)),
+            Path2DControlPoint.new(end_point, dim_offset(0, tangent), dim2()),
+        })
+        for _, point in ipairs({start_point, end_point}) do
+            local cap = library:create("Frame", {
+                Parent = arc, Name = "RoundEnd", AnchorPoint = vec2(0.5, 0.5),
+                Position = point, Size = dim_offset(3, 3),
+                BackgroundColor3 = palette.muted, BorderSizePixel = 0,
+            })
+            library:create("UICorner", {Parent = cap, CornerRadius = dim(1, 0)})
+        end
 
-        local resizing = false 
-        local start_size 
-        local start 
-        local og_size = frame.Size  
+        local pointer, start_size, start, resize_tween
+        local original_size = frame.Size
+        if input_state then
+            input_state.resize_handle = handle
+            input_state.stop_resize = function()
+                pointer = nil
+                if resize_tween then resize_tween:Cancel() end
+            end
+        end
 
-        Frame.InputBegan:Connect(function(input)
+        handle.InputBegan:Connect(function(input)
+            if pointer or (input_state and not input_state.can_move()) then return end
             if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-                resizing = true
+                pointer = input
                 start = input.Position
                 start_size = frame.Size
             end
         end)
 
-        Frame.InputEnded:Connect(function(input)
-            if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-                resizing = false
+        library:connection(uis.InputEnded, function(input)
+            if pointer and (input == pointer or (input.UserInputType == Enum.UserInputType.MouseButton1
+                and pointer.UserInputType == input.UserInputType)) then
+                pointer = nil
             end
         end)
 
-        library:connection(uis.InputChanged, function(input, game_event) 
-            if resizing and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        library:connection(uis.InputChanged, function(input)
+            if pointer and ((input.UserInputType == Enum.UserInputType.MouseMovement and pointer.UserInputType == Enum.UserInputType.MouseButton1)
+                or (input.UserInputType == Enum.UserInputType.Touch and input == pointer)) then
                 local bounds = screen and screen.AbsoluteSize or camera.ViewportSize
                 local viewport_x, viewport_y = bounds.X, bounds.Y
                 if screen then
@@ -593,24 +628,29 @@ end
                     viewport_y = max(frame.AbsoluteSize.Y, viewport_y)
                 end
 
+                local min_width = uis.TouchEnabled and min(original_size.X.Offset, 340) or original_size.X.Offset
+                local min_height = uis.TouchEnabled and min(original_size.Y.Offset, 320) or original_size.Y.Offset
                 local current_size = dim2(
                     start_size.X.Scale,
                     math.clamp(
                         start_size.X.Offset + (input.Position.X - start.X),
-                        min(og_size.X.Offset, viewport_x),
+                        min(min_width, viewport_x),
                         viewport_x
                     ),
                     start_size.Y.Scale,
                     math.clamp(
                         start_size.Y.Offset + (input.Position.Y - start.Y),
-                        min(og_size.Y.Offset, viewport_y),
+                        min(min_height, viewport_y),
                         viewport_y
                     )
                 )
 
-                library:tween(frame, {Size = current_size}, Enum.EasingStyle.Linear, 0.05)
+                if resize_tween then resize_tween:Cancel() end
+                resize_tween = tween_service:Create(frame, TweenInfo.new(0.05, Enum.EasingStyle.Linear), {Size = current_size})
+                resize_tween:Play()
             end
         end)
+        return handle
     end
 
     function fag(tbl)
@@ -625,7 +665,7 @@ end
     
     function library:next_flag()
         local index = fag(library.flags) + 1
-        for _, name in ipairs({"config_name_list", "config_name_text", "menu_theme"}) do
+        for _, name in ipairs({"config_name_list", "config_name_text", "menu_theme", "menu_toggle_key", "menu_toggle_enabled"}) do
             if library.flags[name] ~= nil then index -= 1 end
         end
         local str = string.format("flagnumber%s", index)
@@ -643,6 +683,7 @@ end
 
     function library:draggify(frame)
         local screen = menu_screens[frame]
+        local input_state = window_inputs[frame]
         local dragging = false
         local drag_start = nil
         local frame_start = nil
@@ -656,6 +697,12 @@ end
         end
 
         frame.Destroying:Once(stop_following)
+        if input_state then
+            input_state.stop_drag = function()
+                dragging, target, input_object = false, nil, nil
+                stop_following()
+            end
+        end
         if screen then
             library:connection(screen:GetPropertyChangedSignal("AbsoluteSize"), function()
                 dragging, target, input_object = false, nil, nil
@@ -664,7 +711,7 @@ end
         end
 
         frame.InputBegan:Connect(function(input)
-            if dragging then return end
+            if dragging or (input_state and not input_state.can_drag(input.Position)) then return end
             if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
                 dragging = true
                 drag_start = vec2(input.Position.X, input.Position.Y)
@@ -988,6 +1035,7 @@ end
         if library[ "notifications_gui" ] then 
             library[ "notifications_gui" ]:Destroy()
         end
+        if library.restore_gui then library.restore_gui:Destroy() end
         
         for index, connection in library.connections do 
             connection:Disconnect() 
@@ -1108,11 +1156,14 @@ end
         gui.Parent = lp:WaitForChild("PlayerGui")
     end
 
-    local function round_panel(parent, radius, stroke)
+    local control_corner_radius = 12
+
+    local function round_panel(parent, radius, stroke, stroke_transparency)
         library:create("UICorner", {Parent = parent, CornerRadius = dim(0, radius)})
         if stroke then
             library:create("UIStroke", {
                 Parent = parent, Color = stroke, ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+                Transparency = stroke_transparency or 0,
             })
         end
     end
@@ -1123,10 +1174,11 @@ end
             AnchorPoint = vec2(0, 0.5), Size = compact and dim_offset(12, 12) or dim_offset(18, 18),
             Position = dim2(0, compact and 8 or 12, 0.5, 0),
         })
-        local lens_size = compact and 8 or 13
+        local lens_size = compact and 8 or 12
         local lens = library:create("Frame", {
             Parent = icon, Name = "Lens", BackgroundTransparency = 1,
-            Position = dim_offset(1, 1), Size = dim_offset(lens_size, lens_size),
+            Position = compact and dim_offset(1, 1) or dim2(1 / 12, 0, 1 / 12, 0),
+            Size = dim_offset(lens_size, lens_size),
         })
         round_panel(lens, 7)
         library:create("UIStroke", {
@@ -1224,6 +1276,170 @@ end
         end)
     end
 
+    local function pointer_inside(object, point)
+        local top = object.AbsolutePosition
+        local size = object.AbsoluteSize
+        return point.X >= top.X and point.X <= top.X + size.X
+            and point.Y >= top.Y and point.Y <= top.Y + size.Y
+    end
+
+    local function create_window_controls(parent)
+        local touch = uis.TouchEnabled
+        local reserved_width = touch and 104 or 84
+        local open_width = reserved_width - 8
+        local idle_height, open_height = touch and 26 or 22, math.round(open_width * 289 / 696)
+        local idle_width = math.round(idle_height * 102 / 54)
+        local idle_diameter, open_diameter = math.round(idle_height * 16 / 54), math.round(open_width * 156 / 696)
+        local idle_spacing, open_spacing = 0.238, 0.302
+        local idle_hit_size, open_hit_size = 9, touch and 26 or 18
+        local actions = {
+            {"Close", rgb(218, 87, 77), rgb(255, 38, 43), rgb(102, 20, 13)},
+            {"Minimize", rgb(230, 170, 49), rgb(255, 184, 1), rgb(104, 55, 2)},
+            {"Maximize", rgb(80, 174, 69), rgb(13, 193, 61), rgb(4, 82, 20)},
+        }
+        local pill = library:create("TextButton", {
+            Parent = parent, Name = "WindowControls", Text = "", AutoButtonColor = false, ZIndex = 4,
+            AnchorPoint = vec2(1, 0.5), Size = dim_offset(idle_width, idle_height), BorderSizePixel = 0,
+            BackgroundColor3 = palette.heading_text, BackgroundTransparency = 0.87,
+        })
+        round_panel(pill, 99)
+        library:create("UIStroke", {
+            Parent = pill, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Color = palette.heading_text, Transparency = 0.77,
+        })
+
+        local expanded, version = false, 0
+        local function set_expanded(value)
+            if expanded == value then return end
+            expanded = value
+            version += 1
+            motion(pill, {Size = value and dim_offset(open_width, open_height) or dim_offset(idle_width, idle_height)}, 0.19)
+            for index, action in ipairs(actions) do
+                local diameter = value and open_diameter or idle_diameter
+                local hit_size = value and open_hit_size or idle_hit_size
+                local center_x = 0.5 + (index - 2) * (value and open_spacing or idle_spacing)
+                motion(action.button, {
+                    Size = dim_offset(hit_size, hit_size),
+                    Position = dim2(center_x, 0, 0.5, 0),
+                }, 0.19)
+                motion(action.face, {
+                    Size = dim_offset(diameter, diameter),
+                    BackgroundColor3 = value and action[3] or action[2],
+                }, 0.19)
+                for _, stroke in ipairs(action.glyph) do
+                    motion(stroke, {BackgroundTransparency = value and 0 or 1}, 0.16)
+                end
+            end
+            if value then
+                local current = version
+                task.delay(3, function()
+                    if pill.Parent and version == current then set_expanded(false) end
+                end)
+            end
+        end
+
+        for index, action in ipairs(actions) do
+            local button = library:create("TextButton", {
+                Parent = pill, Name = action[1], Text = "", AutoButtonColor = false, BorderSizePixel = 0,
+                AnchorPoint = vec2(0.5, 0.5), Position = dim2(0.5 + (index - 2) * idle_spacing, 0, 0.5, 0),
+                Size = dim_offset(idle_hit_size, idle_hit_size), BackgroundTransparency = 1,
+            })
+            local face = library:create("Frame", {
+                Parent = button, Name = "Face", BorderSizePixel = 0,
+                AnchorPoint = vec2(0.5, 0.5), Position = dim2(0.5, 0, 0.5, 0),
+                Size = dim_offset(idle_diameter, idle_diameter), BackgroundColor3 = action[2],
+            })
+            round_panel(face, 99)
+            action.button, action.face, action.glyph = button, face, {}
+            local glyph_center_x = 0.5 + (index == 3 and -0.5 or 0.5) / open_diameter
+            local glyph_center_y = 0.5 + (index == 3 and 0.6 or 0.5) / open_diameter
+            local function mark(x, y, width, height, angle, radius)
+                local stroke = library:create("Frame", {
+                    Parent = face, BackgroundColor3 = action[4], BackgroundTransparency = 1,
+                    BorderSizePixel = 0, Size = dim2(width, 0, height, 0), Rotation = angle,
+                    AnchorPoint = vec2(0.5, 0.5), Position = dim2(glyph_center_x + x, 0, glyph_center_y + y, 0),
+                })
+                library:create("UICorner", {Parent = stroke, CornerRadius = dim(radius or 0.5, 0)})
+                insert(action.glyph, stroke)
+                return stroke
+            end
+            if index == 1 then
+                mark(0, 0, 0.5, 0.09, 45)
+                mark(0, 0, 0.5, 0.09, -45)
+            elseif index == 2 then
+                mark(0, 0, 0.4, 0.09, 0)
+            else
+                for _, side in ipairs({-1, 1}) do
+                    local triangle = mark(side * 0.064, side * 0.064, 0.3, 0.3, side == -1 and 0 or 180, 0.21)
+                    library:create("UIGradient", {
+                        Parent = triangle, Rotation = 45,
+                        Transparency = numseq({numkey(0, 0), numkey(0.48, 0), numkey(0.52, 1), numkey(1, 1)}),
+                    })
+                end
+            end
+            button.Activated:Connect(function()
+                if expanded then
+                    set_expanded(false)
+                    if action.run then action.run() end
+                else
+                    set_expanded(true)
+                end
+            end)
+        end
+
+        pill.Activated:Connect(function()
+            if not expanded then set_expanded(true) end
+        end)
+        library:connection(uis.InputBegan, function(input)
+            local kind = input.UserInputType
+            if expanded and ((kind == Enum.UserInputType.MouseButton1 or kind == Enum.UserInputType.Touch)
+                and not pointer_inside(pill, input.Position) or kind == Enum.UserInputType.Keyboard) then
+                set_expanded(false)
+            end
+        end)
+        return pill, actions, set_expanded, reserved_width
+    end
+
+    local function create_restore_control(screen, restore)
+        local gui = library:create("ScreenGui", {
+            Parent = screen.Parent, Name = "WindowRestore", Enabled = false, ResetOnSpawn = false,
+            ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets, SafeAreaCompatibility = Enum.SafeAreaCompatibility.None,
+            DisplayOrder = screen.DisplayOrder + 1,
+        })
+        library.restore_gui = gui
+        local target = library:create("TextButton", {
+            Parent = gui, Name = "RestoreGesture", Text = "", AutoButtonColor = false,
+            AnchorPoint = vec2(0.5, 1), Position = dim2(0.5, 0, 1, -1), Size = dim_offset(176, 32),
+            BackgroundTransparency = 1,
+        })
+        local bar = library:create("Frame", {
+            Parent = target, Name = "Bar", AnchorPoint = vec2(0.5, 0.5),
+            Position = dim2(0.5, 0, 1, -7), Size = dim_offset(136, 4),
+            BorderSizePixel = 0, BackgroundColor3 = rgb(255, 255, 255),
+        })
+        round_panel(bar, 99)
+        local pointer, start_y
+        target.InputBegan:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+                pointer, start_y = input, input.Position.Y
+            end
+        end)
+        library:connection(uis.InputChanged, function(input)
+            if not pointer or not gui.Enabled then return end
+            if (input == pointer and input.UserInputType == Enum.UserInputType.Touch)
+                or (input.UserInputType == Enum.UserInputType.MouseMovement and pointer.UserInputType == Enum.UserInputType.MouseButton1) then
+                if start_y - input.Position.Y >= 17 then
+                    pointer = nil
+                    restore()
+                end
+            end
+        end)
+        library:connection(uis.InputEnded, function(input)
+            if input == pointer or input.UserInputType == Enum.UserInputType.MouseButton1 then pointer = nil end
+        end)
+        target.Activated:Connect(restore)
+        return gui, target, bar
+    end
+
     function library:window(properties)
         local cfg = {
             suffix = properties.suffix or properties.Suffix or "tech";
@@ -1261,8 +1477,29 @@ end
             BorderSizePixel = 0, BackgroundColor3 = palette.window,
         })
         menu_screens[items.main] = screen
-        round_panel(items.main, 13, palette.window_border)
+        round_panel(items.main, menu_corner_radius, palette.window_border)
         library:apply_acrylic(items.main)
+        local visual_scale = library:create("UIScale", {Parent = items.main, Scale = 1})
+        local pill, actions, expand_controls, controls_width = create_window_controls(items.main)
+        items.window_controls = pill
+        local center = dim2(0.5, 0, 0.5, 0)
+        local home_position = center
+        local shown, moving, maximized = true, false, false
+        local normal_size, normal_position, geometry_tween, geometry_target
+        local input_state = {}
+        window_inputs[items.main] = input_state
+        function input_state.can_move()
+            return shown and not moving and not maximized and not geometry_tween
+        end
+        function input_state.can_drag(point)
+            local resize = input_state.resize_handle
+            return input_state.can_move() and not pointer_inside(pill, point)
+                and not (resize and resize.Visible and pointer_inside(resize, point))
+        end
+        local function stop_window_input()
+            if input_state.stop_drag then input_state.stop_drag() end
+            if input_state.stop_resize then input_state.stop_resize() end
+        end
 
         items.side_frame = library:create("Frame", {
             Parent = items.main, Name = "Sidebar", Size = dim2(0, sidebar_width, 1, 0),
@@ -1317,7 +1554,7 @@ end
             Position = dim2(0, 10, 1, -12), Size = dim2(1, -21, 0, 55),
             BorderSizePixel = 0, BackgroundColor3 = palette.surface,
         })
-        round_panel(items.profile, 9, palette.border)
+        round_panel(items.profile, 9)
         items.ProfileImage = library:create("ImageLabel", {
             Parent = items.profile, Name = "Avatar", Position = dim2(0, 9, 0, 10),
             Size = dim2(0, 35, 0, 35), BorderSizePixel = 0, BackgroundColor3 = palette.line,
@@ -1346,7 +1583,7 @@ end
             BorderSizePixel = 0, AnchorPoint = vec2(1, 0), Position = dim2(1, -15, 0, 12),
             Size = dim2(0.43, -(sidebar_width + 26) * 0.43, 0, 35),
         })
-        round_panel(search_box, 9, palette.border)
+        round_panel(search_box, 9, palette.border, 1)
         create_search_icon(search_box, false)
         items.search = library:create("TextBox", {
             Parent = search_box, Name = "Search", FontFace = fonts.small,
@@ -1378,8 +1615,20 @@ end
         items.content = library:create("Frame", {
             Parent = items.main, Name = "Content", BackgroundTransparency = 1, BorderSizePixel = 0,
         })
+        local controls_right_inset = 14
+        local function position_search(compact, navigation_height)
+            local reserve = compact and 0 or pill.Size.X.Offset
+            local right_inset = compact and 15 or controls_right_inset + 11
+            search_box.Position = dim2(1, -right_inset - reserve, 0, navigation_height + (compact and 6 or 12))
+        end
+
+        library:connection(pill:GetPropertyChangedSignal("Size"), function()
+            if state.compact == false then position_search(false, 0) end
+        end)
+
         local function layout()
-            local size = items.main.AbsoluteSize
+            local bounds, size_spec = screen.AbsoluteSize, items.main.Size
+            local size = vec2(bounds.X * size_spec.X.Scale + size_spec.X.Offset, bounds.Y * size_spec.Y.Scale + size_spec.Y.Offset)
             local compact = size.X < 515 or (state.touch and size.Y < 360)
             local navigation_width = compact and 0 or (state.touch and size.X < 800 and 150 or sidebar_width)
             local navigation_height = compact and 92 or 0
@@ -1391,7 +1640,8 @@ end
             sidebar_fill.Size = compact and dim2(1, 0, 0, 13) or dim2(0, 13, 1, 0)
             sidebar_divider.Position = compact and dim2(0, 0, 1, -1) or dim2(1, -1, 0, 0)
             sidebar_divider.Size = compact and dim2(1, 0, 0, 1) or dim2(0, 1, 1, 0)
-            local brand_area = compact and size.X - compact_profile_width - 10 or navigation_width
+            local profile_width = compact and min(compact_profile_width, max(68, floor(size.X * 0.30))) or compact_profile_width
+            local brand_area = compact and size.X - profile_width - controls_width - 18 or navigation_width
             local label_width = min(brand_text_width, max(0, brand_area - logo_size - logo_gap - 12))
             local brand_left = max(0, (brand_area - logo_size - logo_gap - label_width - logo_left_space + title_right_space) / 2)
             local brand_top = compact and 5 or 10
@@ -1407,8 +1657,8 @@ end
             nav_layout.FillDirection = compact and Enum.FillDirection.Horizontal or Enum.FillDirection.Vertical
 
             items.profile.AnchorPoint = compact and vec2(1, 0) or vec2(0, 1)
-            items.profile.Position = compact and dim2(1, -10, 0, 5) or dim2(0, 10, 1, -12)
-            items.profile.Size = compact and dim_offset(compact_profile_width, 36) or dim2(1, -21, 0, 55)
+            items.profile.Position = compact and dim2(1, -controls_width - 17, 0, 5) or dim2(0, 10, 1, -12)
+            items.profile.Size = compact and dim_offset(profile_width, 36) or dim2(1, -21, 0, 55)
             items.ProfileImage.Position = compact and dim_offset(5, 5) or dim_offset(9, 10)
             items.ProfileImage.Size = compact and dim_offset(26, 26) or dim_offset(35, 35)
             for _, label in ipairs(items.profile:GetChildren()) do
@@ -1420,16 +1670,19 @@ end
             end
 
             local search_share = compact and 0.54 or 0.43
-            local split_width = navigation_width + 26
+            local controls_reserve = compact and 0 or controls_width
+            local split_width = navigation_width + 26 + controls_reserve
             items.multi_holder.Position = dim_offset(navigation_width + 13, navigation_height)
-            items.multi_holder.Size = dim2(1 - search_share, -split_width * (1 - search_share), 0, compact and 48 or header_height)
-            search_box.Position = dim2(1, -15, 0, navigation_height + (compact and 6 or 12))
+            local subtab_gap = compact and 0 or 13
+            items.multi_holder.Size = dim2(1 - search_share, -split_width * (1 - search_share) - subtab_gap, 0, compact and 48 or header_height)
+            position_search(compact, navigation_height)
             search_box.Size = dim2(search_share, -split_width * search_share, 0, 35)
+            pill.Position = dim2(1, -controls_right_inset, 0, compact and 23 or 29)
             items.content.Position = dim_offset(navigation_width + 9, top)
             items.content.Size = dim2(1, -navigation_width - 17, 1, -top - footer)
             if items.info then
                 items.info.Position = dim2(0, navigation_width + 15, 1, -3)
-                items.info.Size = dim2(1, -navigation_width - 30, 0, 20)
+                items.info.Size = dim2(1, -navigation_width - (state.touch and 61 or 50), 0, 20)
             end
 
             local single_column = compact and size.X < 580
@@ -1441,9 +1694,27 @@ end
             end
         end
 
+        local function maximized_size()
+            local bounds = screen.AbsoluteSize
+            return dim_offset(max(1, bounds.X - 16), max(1, bounds.Y - 16))
+        end
+
+        local function stop_geometry(finish)
+            if not geometry_tween then return end
+            local active = geometry_tween
+            geometry_tween = nil
+            active:Cancel()
+            if finish then
+                items.main.Position = geometry_target.Position
+                items.main.Size = geometry_target.Size
+            end
+        end
+
         local function fit_window()
             local bounds = screen.AbsoluteSize
             if bounds.X <= 1 or bounds.Y <= 1 then return end
+            stop_window_input()
+            stop_geometry(false)
             local width = max(1, bounds.X - (bounds.X < 600 and 16 or 24))
             local height = max(1, bounds.Y - (bounds.Y < 400 and 12 or 24))
             local desired_width = bounds.X * cfg.size.X.Scale + cfg.size.X.Offset
@@ -1452,15 +1723,17 @@ end
                 desired_width = max(desired_width, min(820, width))
                 desired_height = max(desired_height, min(650, height))
             end
-            items.main.Size = dim_offset(clamp(desired_width, 1, width), clamp(desired_height, 1, height))
-            items.main.Position = dim2(0.5, 0, 0.5, 0)
+            normal_size = dim_offset(clamp(desired_width, 1, width), clamp(desired_height, 1, height))
+            normal_position, home_position = center, center
+            items.main.Size = maximized and maximized_size() or normal_size
+            if shown and not moving then items.main.Position = center end
             layout()
             library:close_element()
         end
 
         state.tabs = {}
         library:connection(screen:GetPropertyChangedSignal("AbsoluteSize"), fit_window)
-        library:connection(items.main:GetPropertyChangedSignal("AbsoluteSize"), layout)
+        library:connection(items.main:GetPropertyChangedSignal("Size"), layout)
         fit_window()
         task.spawn(load_logo, items.title, screen)
 
@@ -1470,13 +1743,141 @@ end
         end)
         if not state.touch then
             library:draggify(items.main)
-            library:resizify(items.main)
+        end
+        items.resize_handle = library:resizify(items.main)
+
+        local restore_gui, restore_target, restore_bar = create_restore_control(screen, function() cfg.toggle_menu(true) end)
+        items.restore_bar = restore_target
+        local navigation_tweens = {}
+        local minimize_progress = library:create("NumberValue", {Parent = screen, Name = "MinimizeProgress"})
+        local draw_minimize
+        minimize_progress.Changed:Connect(function()
+            if draw_minimize then draw_minimize(minimize_progress.Value) end
+        end)
+        local function cancel_window_motion()
+            local active = navigation_tweens
+            navigation_tweens = {}
+            draw_minimize = nil
+            for _, tween in ipairs(active) do tween:Cancel() end
+        end
+        screen.Destroying:Once(function()
+            cancel_window_motion()
+            stop_geometry(false)
+        end)
+
+        local function animate_window(position, scale, info, finished)
+            local travel = tween_service:Create(items.main, info, {Position = position})
+            local zoom = tween_service:Create(visual_scale, info, {Scale = scale})
+            navigation_tweens = {travel, zoom}
+            travel.Completed:Once(function(result)
+                if result == Enum.PlaybackState.Completed and navigation_tweens[1] == travel then finished() end
+            end)
+            zoom:Play()
+            travel:Play()
+        end
+
+        local function animate_minimize(dock, finished)
+            local bounds = screen.AbsoluteSize
+            local width, height = max(1, bounds.X), max(1, bounds.Y)
+            local origin = items.main.Position
+            local start_x, start_y = origin.X.Scale * width + origin.X.Offset, origin.Y.Scale * height + origin.Y.Offset
+            local delta_x = dock.X.Scale * width + dock.X.Offset - start_x
+            local delta_y = dock.Y.Scale * height + dock.Y.Offset - start_y
+            local lift = min(12, max(0, delta_y) * 0.04)
+            -- Solve for a quadratic that rises by lift and lands at the dock.
+            local rise = math.sqrt(max(0, delta_y) + lift) + math.sqrt(lift)
+            local vertical_curve = rise * rise
+            local side_curve = abs(delta_x) < 24 and (delta_x <= 0 and 44 or -44) or 0
+            local initial_scale = visual_scale.Scale
+
+            minimize_progress.Value = 0
+            draw_minimize = function(t)
+                local bend = t * (1 - t)
+                local x = start_x + delta_x * t + side_curve * bend
+                local y = start_y + delta_y * t - vertical_curve * bend
+                local shrink = t * t * (3 - 2 * t)
+                items.main.Position = dim2(x / width, 0, y / height, 0)
+                visual_scale.Scale = initial_scale + (0.08 - initial_scale) * shrink
+            end
+            local travel = tween_service:Create(minimize_progress,
+                TweenInfo.new(0.42, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {Value = 1})
+            navigation_tweens = {travel}
+            travel.Completed:Once(function(result)
+                if result == Enum.PlaybackState.Completed and navigation_tweens[1] == travel then
+                    draw_minimize = nil
+                    items.main.Position = dock
+                    visual_scale.Scale = 0.08
+                    finished()
+                end
+            end)
+            travel:Play()
+        end
+
+        function cfg.is_minimized()
+            return not shown or not screen.Enabled
         end
 
         function cfg.toggle_menu(bool)
-            if not bool then library:close_element() end
-            library.items.Enabled = bool
+            bool = not not bool
+            if shown == bool and screen.Enabled == bool then return end
+            if shown == bool and moving then return end
+            local was_moving = moving
+            shown, moving = bool, true
+            stop_window_input()
+            stop_geometry(true)
+            cancel_window_motion()
+            expand_controls(false)
+            items.main.Interactable = false
             if _acrylic_dof then _acrylic_dof.Enabled = bool end
+            local dock = dim2(0.5, 0, 1, max(38, screen.AbsoluteSize.Y * 0.08))
+            if bool then
+                restore_gui.Enabled = false
+                if not screen.Enabled then
+                    items.main.Position = dock
+                    visual_scale.Scale = 0.08
+                    screen.Enabled = true
+                end
+                animate_window(home_position, 1, TweenInfo.new(0.34, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), function()
+                    moving = false
+                    items.main.Position = home_position
+                    items.main.Interactable = true
+                end)
+            else
+                library:close_element()
+                items.search:ReleaseFocus()
+                if not was_moving then home_position = items.main.Position end
+                animate_minimize(dock, function()
+                    moving = false
+                    screen.Enabled = false
+                    restore_bar.BackgroundTransparency = 1
+                    restore_gui.Enabled = true
+                    motion(restore_bar, {BackgroundTransparency = 0}, 0.17)
+                end)
+            end
+        end
+
+        actions[1].run = function() library:unload_menu() end
+        actions[2].run = function() cfg.toggle_menu(false) end
+        actions[3].run = function()
+            if moving then return end
+            stop_window_input()
+            stop_geometry(true)
+            library:close_element()
+            if not maximized then
+                normal_size, normal_position = items.main.Size, items.main.Position
+            end
+            maximized = not maximized
+            items.resize_handle.Visible = not maximized
+            geometry_target = {
+                Size = maximized and maximized_size() or normal_size,
+                Position = maximized and center or normal_position,
+            }
+            local animation = tween_service:Create(items.main, TweenInfo.new(0.29, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), geometry_target)
+            geometry_tween = animation
+            animation.Completed:Once(function()
+                if geometry_tween == animation then geometry_tween = nil end
+            end)
+            animation:Play()
         end
 
         local owner = library
@@ -1492,7 +1893,7 @@ end
     function library:tab(properties)
         local cfg = {
             name = properties.name or properties.Name or "visuals",
-            icon = properties.icon or properties.Icon or "rbxassetid://6034767608",
+            icon = properties.icon or properties.Icon or "rbxassetid://101391159909398",
             tabs = properties.tabs or properties.Tabs or {"Main", "Misc.", "Settings"},
             pages = {},
             items = {},
@@ -1508,14 +1909,7 @@ end
             AutoButtonColor = false, BackgroundColor3 = palette.selected_tab, BackgroundTransparency = 1,
             BorderSizePixel = 0, Size = dim2(1, 0, 0, 39),
         })
-        round_panel(items.button, 7)
-        local selected = library:create("Frame", {
-            Parent = items.button, Name = "SelectionIndicator", Visible = false,
-            Size = dim_offset(3, 17), Position = dim2(0, 1, 0.5, -8),
-            BackgroundColor3 = accent_color(), BorderSizePixel = 0,
-        })
-        round_panel(selected, 2)
-        library:apply_theme(selected, "accent", "BackgroundColor3")
+        round_panel(items.button, 13)
 
         items.icon = library:create("ImageLabel", {
             Parent = items.button, ImageColor3 = palette.muted, Image = cfg.icon,
@@ -1557,16 +1951,10 @@ end
                 BorderSizePixel = 0, BackgroundColor3 = palette.raised, BackgroundTransparency = 1,
                 Size = dim2(0, 0, 0, 37), AutomaticSize = Enum.AutomaticSize.X,
             })
-            round_panel(data.button, 7)
+            round_panel(data.button, 12)
             library:create("UIPadding", {
                 Parent = data.button, PaddingLeft = dim(0, 12), PaddingRight = dim(0, 12),
             })
-            data.accent = library:create("Frame", {
-                Parent = data.button, Position = dim2(0.5, -7, 1, -3), Size = dim_offset(14, 2),
-                BorderSizePixel = 0, BackgroundColor3 = accent_color(), BackgroundTransparency = 1,
-            })
-            round_panel(data.accent, 1)
-            library:apply_theme(data.accent, "accent", "BackgroundColor3")
             data.page = library:create("ScrollingFrame", {
                 Name = "Page", Active = true, ClipsDescendants = true, Visible = false,
                 Size = dim2(1, 0, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0,
@@ -1584,7 +1972,7 @@ end
             })
 
             data.text = data.button
-            multi_items.button, multi_items.name, multi_items.accent, multi_items.tab = data.button, data.text, data.accent, data.page
+            multi_items.button, multi_items.name, multi_items.tab = data.button, data.text, data.page
             page_windows[data.page] = state
             page_entrances[data.page] = {}
             data.parent = data:sub_tab({}).items.tab_parent
@@ -1595,13 +1983,11 @@ end
                 if previous then
                     set_ui_property(previous.text, "TextColor3", palette.nav_text)
                     previous.button.BackgroundTransparency = 1
-                    previous.accent.BackgroundTransparency = 1
                     previous.page.Visible = false
                     previous.page.Parent = library.cache
                 end
                 set_ui_property(data.text, "TextColor3", palette.selected_nav_text)
                 data.button.BackgroundTransparency = 0
-                data.accent.BackgroundTransparency = 0
                 data.page.Parent = items.tab_holder
                 data.page.Visible = true
                 cfg.current_multi = data
@@ -1622,7 +2008,6 @@ end
             if previous and previous[1] == items.button then return end
             if previous then
                 previous[1].BackgroundTransparency = 1
-                previous.indicator.Visible = false
                 set_ui_property(previous[2], "ImageColor3", palette.muted)
                 set_ui_property(previous[3], "TextColor3", palette.nav_text)
                 previous[4].Visible = false
@@ -1631,7 +2016,6 @@ end
                 previous[5].Parent = library.cache
             end
             items.button.BackgroundTransparency = 0
-            selected.Visible = true
             set_ui_property(items.icon, "ImageColor3", accent_color())
             set_ui_property(items.name, "TextColor3", palette.selected_nav_text)
             items.tab_holder.Parent = self.items.content
@@ -1640,7 +2024,6 @@ end
             items.multi_section_button_holder.Visible = true
             self.selected_tab = {
                 items.button, items.icon, items.name, items.tab_holder, items.multi_section_button_holder,
-                indicator = selected,
             }
             library:close_element()
             refresh_search(self)
@@ -1684,6 +2067,19 @@ end
         return setmetatable(cfg, library)
     end
 
+    function library:separator()
+        local cfg = {items = {}}
+        cfg.items.row = library:create("Frame", {
+            Parent = self.items.elements or self.parent, Name = "Separator",
+            BackgroundTransparency = 1, Size = dim2(1, 0, 0, 9),
+        })
+        cfg.items.line = library:create("Frame", {
+            Parent = cfg.items.row, Name = "Divider", BorderSizePixel = 0, BackgroundColor3 = palette.line,
+            AnchorPoint = vec2(0, 0.5), Position = dim2(0, 4, 0.5, 0), Size = dim2(1, -8, 0, 1),
+        })
+        return setmetatable(cfg, library)
+    end
+
     local page_rows = setmetatable({}, {__mode = "k"})
     local column_rows = setmetatable({}, {__mode = "k"})
     local layouts_by_page = setmetatable({}, {__mode = "k"})
@@ -1694,16 +2090,25 @@ end
 
         local capture = section_key_capture
         if capture then
-            if key == Enum.KeyCode.Backspace or key == Enum.KeyCode.Delete then
-                section_keybinds[capture] = nil
-            elseif key ~= Enum.KeyCode.Escape then
-                section_keybinds[capture] = key
+            if capture == menu_shortcut and input.UserInputType ~= Enum.UserInputType.Keyboard then return end
+            if key ~= Enum.KeyCode.Escape then
+                local assigned = key
+                if key == Enum.KeyCode.Backspace or key == Enum.KeyCode.Delete then assigned = nil end
+                if capture.set_key then
+                    capture.set_key(assigned)
+                else
+                    section_keybinds[capture] = assigned
+                end
             end
             finish_section_key_capture()
             return
         end
 
         if processed then return end
+        if menu_shortcut and flags.menu_toggle_enabled and input.UserInputType == Enum.UserInputType.Keyboard and menu_shortcut.key == key then
+            menu_shortcut.toggle()
+            return
+        end
         for binding, assigned in pairs(section_keybinds) do
             if not binding.root.Parent then
                 section_keybinds[binding] = nil
@@ -1711,6 +2116,17 @@ end
                 binding.toggle()
             end
         end
+    end
+
+    local function start_key_capture(binding)
+        if section_key_capture == binding then
+            finish_section_key_capture()
+            return
+        end
+        library:close_element()
+        section_key_capture = binding
+        section_key_connection = section_key_connection or library:connection(uis.InputBegan, on_section_key_input)
+        binding.refresh()
     end
 
     local function contains_text(value, query)
@@ -1723,9 +2139,16 @@ end
         outline.Parent = row.lanes[lane]
     end
 
-    local function size_lanes(row)
-        row.lanes[1].Size = row.page.single_column and dim2(1, 0, 0, 0) or dim2(0.5, -5.5, 0, 0)
-        row.lanes[2].Visible = not row.page.single_column
+    local function size_lanes(row, visible)
+        local paired = not row.page.single_column and visible > 1
+        local lane_size = dim2(0.5, paired and -10 or -5.5, 0, 0)
+        row.lanes[1].Size = row.page.single_column and dim2(1, 0, 0, 0) or lane_size
+        row.lanes[2].Size = lane_size
+        row.lanes[2].Visible = paired
+        local vertical_gap = paired and 16 or 11
+        for _, lane_layout in ipairs(row.lane_layouts) do
+            lane_layout.Padding = dim(0, vertical_gap)
+        end
     end
 
     local function refresh_row(row)
@@ -1765,6 +2188,7 @@ end
             end
         end
         row.frame.Visible = visible > 0
+        size_lanes(row, visible)
         return visible
     end
 
@@ -1819,7 +2243,6 @@ end
                 insert(state.pages, function()
                     if layout.single_column == state.single_column then return end
                     layout.single_column = state.single_column
-                    for _, row in ipairs(layout.rows) do size_lanes(row) end
                     refresh_page(layout)
                 end)
             end
@@ -1835,22 +2258,22 @@ end
 
         library:create("UIListLayout", {
             Parent = parent, FillDirection = Enum.FillDirection.Horizontal,
-            Padding = dim(0, 11), SortOrder = Enum.SortOrder.LayoutOrder,
+            Padding = dim(0, 20), SortOrder = Enum.SortOrder.LayoutOrder,
         })
-        local row = {page = layout, frame = parent, cards = {}, lanes = {}}
+        local row = {page = layout, frame = parent, cards = {}, lanes = {}, lane_layouts = {}}
         for i = 1, 2 do
             row.lanes[i] = library:create("Frame", {
                 Parent = parent, Name = "SectionColumn" .. i,
                 BackgroundTransparency = 1, LayoutOrder = i,
                 Size = dim2(0.5, -5.5, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BorderSizePixel = 0,
             })
-            library:create("UIListLayout", {
+            row.lane_layouts[i] = library:create("UIListLayout", {
                 Parent = row.lanes[i], Padding = dim(0, 11), SortOrder = Enum.SortOrder.LayoutOrder,
             })
         end
         page_rows[parent] = row
         insert(layout.rows, row)
-        size_lanes(row)
+        size_lanes(row, 0)
         return setmetatable(cfg, library)
     end
 
@@ -1871,6 +2294,8 @@ end
         local toolbar_height = uis.TouchEnabled and 44 or 38
         local switch_height = uis.TouchEnabled and 24 or 18
         local knob_size = switch_height - 6
+        local content_inset = 13
+        local heading_inset = content_inset + 5
         local closed_height = header + toolbar_height
         local custom_icon = properties.icon or properties.Icon
         local card = {items = items, expanded = not not cfg.default, settings = {}}
@@ -1881,7 +2306,7 @@ end
             Parent = row and row.lanes[1] or self.items.column, Name = "Section",
             Size = dim2(1, 0, 0, closed_height), BorderSizePixel = 0, BackgroundColor3 = palette.card,
         })
-        round_panel(items.outline, 10, palette.border)
+        round_panel(items.outline, 10, palette.border, 1)
         items.inline = library:create("Frame", {
             Parent = items.outline, Size = dim2(1, 0, 1, 0), BackgroundTransparency = 1,
         })
@@ -1894,19 +2319,20 @@ end
             Parent = items.button, Name = "Title", Text = cfg.name, FontFace = fonts.font,
             BackgroundTransparency = 1, TextColor3 = palette.heading_text, TextSize = 14,
             TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
-            Position = dim_offset(13, 7), Size = dim2(1, -26, 0, 30),
+            Position = dim_offset(heading_inset, 7), Size = dim2(1, -heading_inset - content_inset, 0, 30),
         })
         if header == 60 then
             items.description = library:create("TextLabel", {
                 Parent = items.button, Name = "Description", Text = description, FontFace = fonts.small,
                 BackgroundTransparency = 1, TextColor3 = palette.description, TextSize = 12,
                 TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
-                Position = dim_offset(13, 35), Size = dim2(1, -26, 0, 18),
+                Position = dim_offset(heading_inset, 35), Size = dim2(1, -heading_inset - content_inset, 0, 18),
             })
         end
 
         library:create("Frame", {
-            Parent = items.button, Position = dim_offset(0, header), Size = dim2(1, 0, 0, 1),
+            Parent = items.button, Name = "HeaderDivider", Position = dim_offset(content_inset, header),
+            Size = dim2(1, -2 * content_inset, 0, 1),
             BorderSizePixel = 0, BackgroundColor3 = palette.line,
         })
         items.Icon = library:create("ImageLabel", {
@@ -1921,7 +2347,7 @@ end
         for i = 1, 2 do
             library:create("Frame", {
                 Parent = chevron, BackgroundColor3 = palette.muted, BorderSizePixel = 0,
-                Position = dim_offset((i - 1) * 4, 4), Size = dim_offset(7, 2), Rotation = i == 1 and 45 or -45,
+                Position = dim_offset((i - 1) * 4, 4), Size = dim_offset(7, 1), Rotation = i == 1 and 45 or -45,
             })
         end
 
@@ -1942,10 +2368,10 @@ end
 
         items.section_keybind = library:create("TextButton", {
             Parent = items.inline, Name = "SectionKeybind", FontFace = fonts.small,
-            Text = "None", TextSize = 11, TextColor3 = palette.muted, TextTruncate = Enum.TextTruncate.AtEnd,
+            Text = "None", TextSize = 10, TextColor3 = palette.muted, TextTruncate = Enum.TextTruncate.AtEnd,
             AutoButtonColor = false, BorderSizePixel = 0, ZIndex = 3, BackgroundColor3 = palette.raised,
         })
-        round_panel(items.section_keybind, 5, palette.border)
+        round_panel(items.section_keybind, 5, palette.border, 1)
         items.section_alert = library:create("TextButton", {
             Parent = items.inline, Name = "SectionAlerts", Text = "",
             AutoButtonColor = false, BackgroundTransparency = 1, BackgroundColor3 = palette.raised,
@@ -1960,7 +2386,8 @@ end
             toolbar_width = width
             local tight = width > 0 and width < 170
             local icon_size = tight and 12 or 16
-            local arrow_x = custom_icon and (tight and 26 or 36) or 15
+            local leading_shift = tight and 3 or 4
+            local arrow_x = (custom_icon and (tight and 26 or 36) or 15) + leading_shift
             local key_x = arrow_x + (tight and 19 or 23)
             local button_height = uis.TouchEnabled and 28 or 22
             local button_y = header + (toolbar_height - button_height) / 2
@@ -1968,7 +2395,7 @@ end
             local key_room = width - key_x - button_height - switch_height - 16 - 13 - gap * 2
             local key_width = width > 0 and clamp(key_room, 22, 54) or 54
 
-            items.Icon.Position = dim_offset(tight and 9 or 13, header + (toolbar_height - icon_size) / 2)
+            items.Icon.Position = dim_offset((tight and 9 or 13) + leading_shift, header + (toolbar_height - icon_size) / 2)
             items.Icon.Size = dim_offset(icon_size, icon_size)
             chevron.Position = dim_offset(arrow_x, header + (toolbar_height - 10) / 2)
             items.section_keybind.Position = dim_offset(key_x, button_y)
@@ -1984,8 +2411,8 @@ end
             Size = dim2(1, 0, 0, 0), BackgroundTransparency = 1,
         })
         items.elements = library:create("Frame", {
-            Parent = items.scrolling, Name = "Controls", Position = dim_offset(13, 2),
-            Size = dim2(1, -26, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1,
+            Parent = items.scrolling, Name = "Controls", Position = dim_offset(content_inset, 2),
+            Size = dim2(1, -2 * content_inset, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1,
         })
         section_scopes[items.elements] = scope
         control_order[items.elements] = 0
@@ -1993,7 +2420,7 @@ end
             Parent = items.elements, Padding = dim(0, 5), SortOrder = Enum.SortOrder.LayoutOrder,
         })
 
-        local set_details, set_detail_height = reveal(items.scrolling, items.elements, dim_offset(13, 2), function(height)
+        local set_details, set_detail_height = reveal(items.scrolling, items.elements, dim_offset(content_inset, 2), function(height)
             items.scrolling.Size = dim2(1, 0, 0, height)
             items.outline.Size = dim2(1, 0, 0, closed_height + height)
         end)
@@ -2060,17 +2487,7 @@ end
             items.section_keybind.Text = waiting and "..." or (key and (keys[key] or key.Name) or "None")
             set_ui_property(items.section_keybind, "TextColor3", (waiting or key) and palette.text or palette.muted)
         end
-        local function start_key_capture()
-            if section_key_capture == binding then
-                finish_section_key_capture()
-                return
-            end
-            library:close_element()
-            section_key_capture = binding
-            section_key_connection = section_key_connection or library:connection(uis.InputBegan, on_section_key_input)
-            binding.refresh()
-        end
-        items.section_keybind.Activated:Connect(start_key_capture)
+        items.section_keybind.Activated:Connect(function() start_key_capture(binding) end)
         local function flip_alerts()
             finish_section_key_capture()
             alerts_enabled = not alerts_enabled
@@ -2104,6 +2521,7 @@ end
             else
                 place_card(row, items.outline, order, order)
                 row.frame.Visible = true
+                size_lanes(row, order)
             end
 
             local refresh_pending = false
@@ -2778,16 +3196,7 @@ end
                 ClipsDescendants = false;
             });
 
-            library:create("UICorner", {
-                Parent = items["dropdown"];
-                CornerRadius = dim(0, 5);
-            });
-
-            library:create("UIStroke", {
-                Parent = items["dropdown"];
-                Color = palette.border;
-                ApplyStrokeMode = Enum.ApplyStrokeMode.Border;
-            });
+            round_panel(items.dropdown, control_corner_radius, palette.border, 1)
 
             library:create("UIListLayout", {
                 Parent = items["dropdown"];
@@ -2821,6 +3230,11 @@ end
                 LayoutOrder = 1;
             });
 
+            library:create("UIPadding", {
+                Parent = items["sub_text"];
+                PaddingLeft = dim(0, 4);
+            });
+
             items["indicator"] = library:create("ImageLabel", {
                 ImageColor3 = palette.muted;
                 Parent = items["dropdown"];
@@ -2838,8 +3252,8 @@ end
                 Parent = items["dropdown_object"];
                 Name = "DropdownReveal";
                 BackgroundTransparency = 1;
-                Position = dim_offset(0, header_height);
-                Size = dim2(1, 0, 0, 0);
+                Position = dim_offset(4, header_height);
+                Size = dim2(1, -8, 0, 0);
                 BorderSizePixel = 0;
                 Visible = false;
             });
@@ -2896,12 +3310,12 @@ end
                     Size = dim2(1, 0, 0, cfg.scrolling and max_height + list_inset * 2 or list_inset * 2),
                     AutomaticSize = cfg.scrolling and Enum.AutomaticSize.None or Enum.AutomaticSize.Y,
                 })
-                round_panel(list_panel, 5)
+                round_panel(list_panel, control_corner_radius)
                 if not cfg.scrolling then
                     library:create("UIPadding", {Parent = list_panel, PaddingBottom = dim(0, list_inset)})
                 end
             else
-                round_panel(list_panel, 5, palette.border)
+                round_panel(list_panel, control_corner_radius, palette.border, 1)
             end
 
             if cfg.scrolling then
@@ -2976,7 +3390,7 @@ end
         end
 
         local set_reveal, set_dropdown_height = reveal(items.dropdown_reveal, items.dropdown_holder, dim_offset(0, dropdown_gap), function(height)
-            items.dropdown_reveal.Size = dim2(1, 0, 0, height)
+            items.dropdown_reveal.Size = dim2(1, -8, 0, height)
         end, dropdown_close)
         local function fit_dropdown()
             set_dropdown_height(items.dropdown_holder.AbsoluteSize.Y + dropdown_gap)
@@ -3947,10 +4361,7 @@ end
                 BackgroundColor3 = palette.raised  -- NEW: --lift
             }); 
 
-            library:create( "UICorner" , {
-                Parent = items[ "input" ];
-                CornerRadius = dim(0, 3)
-            });                
+            round_panel(items.input, control_corner_radius)
             
             library:create( "UIPadding" , {
                 Parent = items[ "right_components" ];
@@ -4094,6 +4505,7 @@ end
                     Color = palette.border;
                     Enabled = true;
                     ApplyStrokeMode = Enum.ApplyStrokeMode.Border;
+                    Transparency = 1;
                 })
                 
                 library:create( "UICorner" , {
@@ -4149,13 +4561,6 @@ end
                     BackgroundColor3 = palette.card  -- NEW: --surface-2
                 });
 
-                library:create("UIStroke", {
-                    Parent = items["outline"];
-                    Color = palette.line;
-                    Enabled = true;
-                    ApplyStrokeMode = Enum.ApplyStrokeMode.Border;
-                })
-                
                 library:create( "UIPadding" , {
                     PaddingBottom = dim(0, 6);
                     PaddingTop = dim(0, 3);
@@ -4390,11 +4795,8 @@ end
                 BackgroundTransparency = 0;
                 BackgroundColor3 = palette.raised  -- NEW: --lift
             });
-            
-            library:create( "UICorner" , {
-                Parent = items[ "button" ];
-                CornerRadius = dim(0, 3)
-            });
+
+            round_panel(items.button, control_corner_radius)
             
             items[ "name" ] = library:create( "TextLabel" , {
                 FontFace = fonts.small;
@@ -4416,6 +4818,14 @@ end
         local confirm_thread = nil
         local original_name = cfg.name
         local confirm_text = options.confirm_text or "Are You Sure?"
+        local button = items.button
+
+        button:GetPropertyChangedSignal("GuiState"):Connect(function()
+            local state = button.GuiState
+            local color = state == Enum.GuiState.Press and palette.border
+                or (state == Enum.GuiState.Hover and palette.surface or palette.raised)
+            motion(button, {BackgroundColor3 = color}, 0.12)
+        end)
 
         items[ "button" ].MouseButton1Click:Connect(function()
             if options.confirm then
@@ -4524,7 +4934,7 @@ end
         local function fit_modal()
             if not cfg.open then return end
             local bounds = screen.AbsoluteSize
-            local width = max(1, min(276, bounds.X - 16))
+            local width = max(1, min(184, bounds.X - 16))
             local height = clamp(items.elements.AbsoluteSize.Y + 20, 1, max(1, bounds.Y - 16))
             viewport.Size = dim_offset(width, height)
             place_popup(viewport, items.tick, width, height, true)
@@ -4704,6 +5114,51 @@ end
             default = active_theme,
             callback = select_theme,
         })
+        interface:toggle({
+            name = "Enable window toggle key",
+            flag = "menu_toggle_enabled",
+            default = true,
+        })
+        local key_row = interface:label({name = "Window toggle key"})
+        local key_button = library:create("TextButton", {
+            Parent = key_row.items.right_components, Name = "WindowToggleKey",
+            AutoButtonColor = false, BackgroundColor3 = palette.raised, BorderSizePixel = 0,
+            Size = dim_offset(48, uis.TouchEnabled and 30 or 24), AutomaticSize = Enum.AutomaticSize.X,
+            TextSize = 12, TextTruncate = Enum.TextTruncate.AtEnd,
+        })
+        round_panel(key_button, 6, palette.border, 1)
+        library:create("UIPadding", {
+            Parent = key_button, PaddingLeft = dim(0, 8), PaddingRight = dim(0, 8),
+        })
+        library:create("UISizeConstraint", {Parent = key_button, MaxSize = vec2(90, 30)})
+
+        local shortcut = {toggle = function()
+            window.toggle_menu(window.is_minimized())
+        end}
+        menu_shortcut = shortcut
+        function shortcut.refresh()
+            local waiting = section_key_capture == shortcut
+            local key = shortcut.key
+            key_button.Text = waiting and "..." or (key and (keys[key] or key.Name) or "None")
+            set_ui_property(key_button, "TextColor3", (waiting or key) and palette.text or palette.muted)
+        end
+        function shortcut.set_key(key)
+            shortcut.key = key
+            flags.menu_toggle_key = key and key.Name or "None"
+            shortcut.refresh()
+        end
+        config_flags.menu_toggle_key = function(name)
+            if name == "None" then
+                shortcut.set_key(nil)
+            elseif type(name) == "string" then
+                local ok, key = pcall(function() return Enum.KeyCode[name] end)
+                if ok and key and key ~= Enum.KeyCode.Unknown then shortcut.set_key(key) end
+            end
+        end
+        shortcut.set_key(nil)
+        key_button.Activated:Connect(function() start_key_capture(shortcut) end)
+        section_key_connection = section_key_connection or library:connection(uis.InputBegan, on_section_key_input)
+
         local config_input = section2:textbox({
             name = "Config Name:",
             flag = "config_name_text",
@@ -4820,7 +5275,7 @@ end
             end
         end})
         
-        section2:label({name = "", seperator = true})
+        section2:separator()
         
         local current_autoload = library:get_auto_load_config()
         local autoload_label = section2:label({
@@ -4994,15 +5449,15 @@ local function refresh()
         name.Size = dim2(1, -10, 0, 0)
         local y = math.max(20, name.AbsoluteSize.Y) + 8
         items.dropdown.AnchorPoint = vec2(0, 0)
-        items.dropdown.Position = dim2(0, 0, 0, y)
+        items.dropdown.Position = dim_offset(4, y)
         items.dropdown.AutomaticSize = Enum.AutomaticSize.None
-        items.dropdown.Size = dim2(1, 0, 0, row_height)
+        items.dropdown.Size = dim2(1, -8, 0, row_height)
         items.sub_text.AutomaticSize = Enum.AutomaticSize.None
         items.sub_text.Size = dim2(1, -28, 1, 0)
         bottom = y + row_height
         if info then info.Position = dim2(0, 5, 0, bottom + 4) bottom += info.AbsoluteSize.Y + 8 end
         items.header.Size = dim2(1, 0, 0, bottom)
-        items.dropdown_reveal.Position = dim_offset(0, bottom)
+        items.dropdown_reveal.Position = dim_offset(4, bottom)
     elseif kind == "slider" then
         reserve = math.max(48, items.value.TextBounds.X + 12)
         name.Size = dim2(1, -reserve, 0, 0)
