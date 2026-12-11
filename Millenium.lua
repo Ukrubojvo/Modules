@@ -435,7 +435,15 @@ local section_scopes = setmetatable({}, {__mode = "k"})
 local control_order = setmetatable({}, {__mode = "k"})
 local menu_screens = setmetatable({}, {__mode = "k"})
 local window_inputs = setmetatable({}, {__mode = "k"})
+local paused_layouts = setmetatable({}, {__mode = "k"})
 local menu_corner_radius = 13
+
+local function defer_window_layout(screen, refresh)
+    local pending = paused_layouts[screen]
+    if not pending then return false end
+    pending[refresh] = true
+    return true
+end
 local section_keybinds = {}
 local section_key_capture
 local section_key_connection
@@ -688,7 +696,7 @@ end
         local drag_start = nil
         local frame_start = nil
         local input_object = nil
-        local position, target
+        local position, target, pending_input
         local following
 
         local function stop_following()
@@ -699,13 +707,13 @@ end
         frame.Destroying:Once(stop_following)
         if input_state then
             input_state.stop_drag = function()
-                dragging, target, input_object = false, nil, nil
+                dragging, target, input_object, pending_input = false, nil, nil, nil
                 stop_following()
             end
         end
         if screen then
             library:connection(screen:GetPropertyChangedSignal("AbsoluteSize"), function()
-                dragging, target, input_object = false, nil, nil
+                dragging, target, input_object, pending_input = false, nil, nil, nil
                 stop_following()
             end)
         end
@@ -719,7 +727,7 @@ end
                 frame_start = frame.AbsolutePosition - origin
                     + vec2(frame.AbsoluteSize.X * frame.AnchorPoint.X, frame.AbsoluteSize.Y * frame.AnchorPoint.Y)
                 stop_following()
-                position, target = frame_start, nil
+                position, target, pending_input = frame_start, nil, nil
                 input_object = input
             end
         end)
@@ -732,43 +740,35 @@ end
             end
         end)
 
+        local function follow_cursor(dt)
+            if pending_input then
+                local viewport = screen and screen.AbsoluteSize or camera.ViewportSize
+                local size, anchor = frame.AbsoluteSize, frame.AnchorPoint
+                local half_width, half_height = size.X * anchor.X, size.Y * anchor.Y
+                local x = frame_start.X + pending_input.X - drag_start.X
+                local y = frame_start.Y + pending_input.Y - drag_start.Y
+                pending_input = nil
+                target = vec2(
+                    clamp(x, half_width, max(half_width, viewport.X - (size.X - half_width))),
+                    clamp(y, half_height, max(half_height, viewport.Y - (size.Y - half_height)))
+                )
+            end
+            position = position:Lerp(target, 1 - math.exp(-dt * 18))
+            if (target - position).Magnitude < 0.5 then
+                position = target
+                stop_following()
+            end
+            local next_position = dim_offset(position.X, position.Y)
+            if frame.Position ~= next_position then frame.Position = next_position end
+        end
+
         library:connection(uis.InputChanged, function(input)
-            if dragging then
-                if (input.UserInputType == Enum.UserInputType.MouseMovement and input_object.UserInputType == Enum.UserInputType.MouseButton1)
-                    or (input.UserInputType == Enum.UserInputType.Touch and input == input_object) then
-                    local viewport = screen and screen.AbsoluteSize or camera.ViewportSize
-                    
-                    local delta = vec2(input.Position.X - drag_start.X, input.Position.Y - drag_start.Y)
-                    
-                    local half_width = frame.AbsoluteSize.X * frame.AnchorPoint.X
-                    local half_height = frame.AbsoluteSize.Y * frame.AnchorPoint.Y
-
-                    local next_target = vec2(
-                        clamp(
-                            frame_start.X + delta.X,
-                            half_width,
-                            max(half_width, viewport.X - (frame.AbsoluteSize.X - half_width))
-                        ),
-                        clamp(
-                            frame_start.Y + delta.Y,
-                            half_height,
-                            max(half_height, viewport.Y - (frame.AbsoluteSize.Y - half_height))
-                        )
-                    )
-
-                    if not target then library:close_element() end
-                    target = next_target
-                    if not following then
-                        following = run.RenderStepped:Connect(function(dt)
-                            position = position:Lerp(target, 1 - math.exp(-dt * 18))
-                            if (target - position).Magnitude < 0.5 then
-                                position = target
-                                stop_following()
-                            end
-                            frame.Position = dim_offset(position.X, position.Y)
-                        end)
-                    end
-                end
+            if not dragging then return end
+            if (input.UserInputType == Enum.UserInputType.MouseMovement and input_object.UserInputType == Enum.UserInputType.MouseButton1)
+                or (input.UserInputType == Enum.UserInputType.Touch and input == input_object) then
+                if not target and not pending_input then library:close_element() end
+                pending_input = input.Position
+                if not following then following = run.RenderStepped:Connect(follow_cursor) end
             end
         end)
     end
@@ -1761,6 +1761,7 @@ end
             for _, tween in ipairs(active) do tween:Cancel() end
         end
         screen.Destroying:Once(function()
+            paused_layouts[screen] = nil
             cancel_window_motion()
             stop_geometry(false)
         end)
@@ -1823,6 +1824,7 @@ end
             if shown == bool and moving then return end
             local was_moving = moving
             shown, moving = bool, true
+            paused_layouts[screen] = paused_layouts[screen] or {}
             stop_window_input()
             stop_geometry(true)
             cancel_window_motion()
@@ -1840,6 +1842,10 @@ end
                 animate_window(home_position, 1, TweenInfo.new(0.34, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), function()
                     moving = false
                     items.main.Position = home_position
+                    visual_scale.Scale = 1
+                    local pending = paused_layouts[screen]
+                    paused_layouts[screen] = nil
+                    for refresh in pairs(pending) do task.defer(refresh) end
                     items.main.Interactable = true
                 end)
             else
@@ -2380,7 +2386,9 @@ end
         round_panel(items.section_alert, 5)
         local bell = create_bell(items.section_alert, dim2(0.5, 0, 0.5, 0), palette.muted)
         local toolbar_width
+        local screen = library.items
         local function fit_toolbar()
+            if defer_window_layout(screen, fit_toolbar) then return end
             local width = items.outline.AbsoluteSize.X
             if width == toolbar_width then return end
             toolbar_width = width
@@ -2425,6 +2433,7 @@ end
             items.outline.Size = dim2(1, 0, 0, closed_height + height)
         end)
         local function fit_section()
+            if defer_window_layout(screen, fit_section) then return end
             set_detail_height(items.elements.AbsoluteSize.Y + 11)
         end
 
@@ -3392,7 +3401,9 @@ end
         local set_reveal, set_dropdown_height = reveal(items.dropdown_reveal, items.dropdown_holder, dim_offset(0, dropdown_gap), function(height)
             items.dropdown_reveal.Size = dim2(1, -8, 0, height)
         end, dropdown_close)
+        local screen = library.items
         local function fit_dropdown()
+            if defer_window_layout(screen, fit_dropdown) then return end
             set_dropdown_height(items.dropdown_holder.AbsoluteSize.Y + dropdown_gap)
         end
         library:connection(items.dropdown_holder:GetPropertyChangedSignal("AbsoluteSize"), fit_dropdown)
@@ -5440,8 +5451,9 @@ local name_padding = name:FindFirstChildOfClass("UIPadding")
 local row_height = uis.TouchEnabled and 42 or 32
 local measured_width, measured_text, measured_font, measured_size, measured_height
 local busy = false
+local screen = library.items
 local function refresh()
-    if busy or not root.Parent then return end
+    if busy or not root.Parent or defer_window_layout(screen, refresh) then return end
     busy = true
     local reserve = list and list.AbsoluteContentSize.X + 12 or 0
     local bottom
@@ -5486,6 +5498,10 @@ local function refresh()
             if width ~= measured_width or text ~= measured_text or font ~= measured_font or size ~= measured_size then
                 local bounds = measure_text(text, font, size, width)
                     or text_service:GetTextSize(text, size, Enum.Font.GothamMedium, vec2(width, 10000))
+                if defer_window_layout(screen, refresh) then
+                    busy = false
+                    return
+                end
                 measured_width, measured_text, measured_font, measured_size = width, text, font, size
                 measured_height = math.ceil(bounds.Y)
             end
