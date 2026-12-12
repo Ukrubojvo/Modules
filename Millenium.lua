@@ -2,7 +2,7 @@
 
     Milenium Library
 	-> Made by @antiiua
-    -> IpadOS is now the default theme, with a frosted window and flush sidebar edges
+    -> IpadOS uses UIBlur and aligns the logo and profile in the top tab bar
 ]]
 
 -- Variables 
@@ -486,9 +486,6 @@ local keys = {
 }
     
 library.__index = library
-
-local _acrylic_dof = nil
-local _acrylic_root = nil
 
 for _, path in next, library.folders do 
     makefolder(library.directory .. path)
@@ -1109,10 +1106,6 @@ end
             connection = nil 
         end
 
-        if _acrylic_dof then
-            _acrylic_dof.Enabled = false
-        end
-
         for _, record in pairs(tracked_colors) do
             record.destroy_connection:Disconnect()
         end
@@ -1236,7 +1229,7 @@ end
         end
     end
 
-    -- Keep the backdrop local to this surface. No Lighting or camera effects.
+    -- Create optional UI effects only when supported by the client.
     function ipad.effect(parent, kind, props)
         local effect
         local ok = pcall(function()
@@ -1263,11 +1256,44 @@ end
         })
     end
 
+    local function modal_shadow(panel)
+        local opacity = 0.20
+        local shadow = ipad.shadow(panel, 8, 3, opacity)
+        if not shadow then return end
+        set_ui_property(shadow, "Color", palette.shadow)
+
+        -- Dropdowns fade with their parent. Settings animates the panel itself.
+        if panel:IsA("CanvasGroup") then
+            local function sync_fade()
+                shadow.Transparency = 1 - opacity * (1 - panel.GroupTransparency)
+            end
+            panel:GetPropertyChangedSignal("GroupTransparency"):Connect(sync_fade)
+            sync_fade()
+        end
+    end
+
+    -- Only blend controls behind this overlay in our own ScreenGui. A dropdown
+    -- can sit over an open settings panel, which must not sample it in return.
+    local function modal_tint(screen, modal, x, y)
+        local behind = false
+        for _, item in ipairs(screen:GetGuiObjectsAtPosition(x, y)) do
+            if item == modal then
+                behind = true
+            elseif behind then
+                if menu_screens[item] then break end
+                if item.BackgroundTransparency < 0.8 then return item.BackgroundColor3 end
+                if item:IsA("TextLabel") and item.Text ~= "" and item.TextTransparency < 0.5 then
+                    return colors.card:Lerp(item.TextColor3, 0.22)
+                end
+            end
+        end
+    end
+
     -- During the UIBlur Studio beta the player can create a blur without rendering it.
     -- Approximate the backdrop with a small, bilinearly scaled grid of surface colors.
-    local function window_frost(frame)
-        local screen = menu_screens[frame]
-        local size = vec2(14, 9)
+    local function surface_frost(frame, modal)
+        local screen = modal and modal.Parent or menu_screens[frame]
+        local size = modal and vec2(9, 6) or vec2(10, 6)
         local image
         local layer = Instance.new("ImageLabel")
         local ok = pcall(function()
@@ -1281,13 +1307,13 @@ end
             return
         end
 
-        layer.Name = "WindowFrost"
+        layer.Name = modal and "ModalFrost" or "WindowFrost"
         layer.Size = dim2(1, 0, 1, 0)
         layer.ZIndex = 0
         layer.BackgroundTransparency = 1
         layer.ImageTransparency = 0.035
         layer.Visible = false
-        round_panel(layer, menu_corner_radius)
+        round_panel(layer, frame:FindFirstChildOfClass("UICorner").CornerRadius.Offset)
         layer.Destroying:Once(function() image:Destroy() end)
         layer.Parent = frame
 
@@ -1297,9 +1323,19 @@ end
         local sky = hex("98C6F0")
         local function paint(cam, position, bounds)
             local step = bounds / size
+            local inset = modal and gui_service:GetGuiInset()
             for y = 0, size.Y - 1 do
                 for x = 0, size.X - 1 do
-                    local ray = cam:ScreenPointToRay(position.X + (x + 0.5) * step.X, position.Y + (y + 0.5) * step.Y)
+                    local px, py = position.X + (x + 0.5) * step.X, position.Y + (y + 0.5) * step.Y
+                    local index = y * size.X + x + 1
+                    if modal then
+                        local ui = modal_tint(screen, modal, px + inset.X, py + inset.Y)
+                        if ui then
+                            samples[index] = ui
+                            continue
+                        end
+                    end
+                    local ray = cam:ScreenPointToRay(px, py)
                     local hit = ws:Raycast(ray.Origin, ray.Direction * 512)
                     local part = hit and hit.Instance
                     local tint = sky
@@ -1308,7 +1344,7 @@ end
                     elseif part and part:IsA("BasePart") then
                         tint = part.Color:Lerp(sky, part.Transparency)
                     end
-                    samples[y * size.X + x + 1] = tint
+                    samples[index] = tint
                 end
             end
             local base = frame.BackgroundColor3
@@ -1318,7 +1354,7 @@ end
                 local right = x < size.X - 1 and samples[i + 1] or tint
                 local vertical = (samples[i - size.X] or tint):Lerp(samples[i + size.X] or tint, 0.5)
                 local average = left:Lerp(right, 0.5):Lerp(vertical, 0.5)
-                local c = tint:Lerp(average, 0.65):Lerp(base, 0.65)
+                local c = tint:Lerp(average, 0.65):Lerp(base, modal and 0.55 or 0.65)
                 local offset = (i - 1) * 4
                 buffer.writeu8(pixels, offset, math.round(c.R * 255))
                 buffer.writeu8(pixels, offset + 1, math.round(c.G * 255))
@@ -1328,23 +1364,27 @@ end
             layer.Visible = true
         end
 
-        -- Freeze through window motion. Only refresh a stationary view twice a second.
-        local lastCamera, lastPosition, lastSize, nextRefresh
+        -- Limit sampling cost on low graphics settings. Modals also sample UI
+        -- controls, which are not part of the camera's glass pass.
+        local period = modal and 1 / 30 or 1 / 60
+        local lastCamera, lastPosition, lastSize, lastFov, lastViewport, nextRefresh
         local function update()
             if not layer.Parent or not frame.Parent or not screen.Parent then return end
             local cam = ws.CurrentCamera
             if cam and screen.Enabled and frame.Visible and frame.Interactable and not paused_layouts[screen] then
                 local position, bounds = frame.AbsolutePosition, frame.AbsoluteSize
-                if cam.CFrame ~= lastCamera or position ~= lastPosition or bounds ~= lastSize or os.clock() >= nextRefresh then
+                if cam.CFrame ~= lastCamera or position ~= lastPosition or bounds ~= lastSize
+                    or cam.FieldOfView ~= lastFov or cam.ViewportSize ~= lastViewport or os.clock() >= nextRefresh then
                     if not pcall(paint, cam, position, bounds) then
                         layer:Destroy()
                         frame.BackgroundTransparency = 0.06
                         return
                     end
-                    lastCamera, lastPosition, lastSize, nextRefresh = cam.CFrame, position, bounds, os.clock() + 0.5
+                    lastCamera, lastPosition, lastSize = cam.CFrame, position, bounds
+                    lastFov, lastViewport, nextRefresh = cam.FieldOfView, cam.ViewportSize, os.clock() + (modal and 0.1 or 1 / 30)
                 end
             end
-            task.delay(0.1, update)
+            task.delay(screen.Enabled and period or 0.1, update)
         end
         task.defer(update)
         return layer
@@ -1356,11 +1396,19 @@ end
         local radius = corner and corner.CornerRadius
         local alpha = object.BackgroundTransparency
         local created, blur, shadow, stroke, frost = false
-        ipad.bind(object, function(enabled)
+        local function refresh(enabled)
+            if style.modal then enabled = enabled and style.modal.Visible and object.Visible end
             if enabled and not created then
                 created = true
-                if style.blur then blur = ipad.blur(object, style.blur) end
+                if style.blur then blur = ipad.blur(style.backdrop or object, style.blur) end
                 if style.frost and blur then blur.Transparency = 0 end
+                if blur and style.fade then
+                    local function sync_fade()
+                        blur.Transparency = style.fade.GroupTransparency
+                    end
+                    style.fade:GetPropertyChangedSignal("GroupTransparency"):Connect(sync_fade)
+                    sync_fade()
+                end
                 if style.shadow then shadow = ipad.shadow(object, unpack(style.shadow)) end
                 if style.thumb then
                     stroke = library:create("UIStroke", {
@@ -1379,15 +1427,24 @@ end
                 object.BackgroundTransparency = enabled and (blur and style.alpha or min(style.alpha, 0.06)) or alpha
             end
             if style.frost and not (blur and run:IsStudio()) then
-                if enabled then
-                    frost = window_frost(object)
+                if enabled and not frost then
+                    frost = surface_frost(object, style.modal)
                     if not frost then object.BackgroundTransparency = 0.06 end
-                elseif frost then
+                elseif not enabled and frost then
                     frost:Destroy()
                     frost = nil
                 end
             end
-        end)
+        end
+        ipad.bind(object, refresh)
+        if style.modal then
+            -- The View / Window bar can be hidden independently of its menu.
+            local function sync_visibility()
+                refresh(active_theme == "IpadOS")
+            end
+            style.modal:GetPropertyChangedSignal("Visible"):Connect(sync_visibility)
+            object:GetPropertyChangedSignal("Visible"):Connect(sync_visibility)
+        end
     end
 
     local function create_search_icon(parent, compact)
@@ -1754,7 +1811,7 @@ end
             BackgroundColor3 = hex("FAFCFF"), BackgroundTransparency = 0.04,
         })
         round_panel(panel, 19, hex("FFFFFF"), 0.18)
-        if ipad.blur(panel, "Heavy") then panel.BackgroundTransparency = 0.23 end
+        ipad.surface(panel, {blur = "Heavy", alpha = 0.42, frost = true, modal = layer})
         ipad.shadow(panel, 14, 4, 0.24)
         local scale = library:create("UIScale", {Parent = panel})
         local tiles, labels = {}, {}
@@ -1817,7 +1874,7 @@ end
             Size = dim_offset(width, 40), BackgroundColor3 = hex("F9FBFF"), BackgroundTransparency = 0.08,
         })
         round_panel(bar, 20, hex("FFFFFF"), 0.12)
-        if ipad.blur(bar, "Medium") then bar.BackgroundTransparency = 0.22 end
+        ipad.surface(bar, {blur = "Heavy", alpha = 0.42, frost = true, modal = layer})
         ipad.shadow(bar, 8, 2, 0.18)
         local indicator = library:create("Frame", {
             Parent = bar, Name = "Highlight", BackgroundColor3 = hex("DCE6F3"), BorderSizePixel = 0,
@@ -1871,12 +1928,12 @@ end
             if show == menu.open then return end
             if show then library:close_element(menu) end
             menu.open, actions.menu_open = show, show
+            bar.Visible = show and from_edge == true
             layer.Visible = show
             if not show then
                 expand(false)
                 return
             end
-            bar.Visible = from_edge == true
             select_page(bar.Visible)
             expand(not bar.Visible)
             local bounds = screen.AbsoluteSize
@@ -2143,15 +2200,18 @@ end
         items.content = library:create("Frame", {
             Parent = items.main, Name = "Content", BackgroundTransparency = 1, BorderSizePixel = 0,
         })
-        local controls_right_inset = 14
+        local controls_right_inset, controls_gap = 14, 11
+        local function position_profile()
+            items.profile.Position = dim2(1, -controls_right_inset - pill.Size.X.Offset - controls_gap, 0, 5)
+        end
         local function position_search(compact, navigation_height)
             local reserve = compact and 0 or pill.Size.X.Offset
-            local right_inset = compact and 15 or controls_right_inset + 11
+            local right_inset = compact and 15 or controls_right_inset + controls_gap
             search_box.Position = dim2(1, -right_inset - reserve, 0, navigation_height + (compact and 6 or 12))
         end
 
         library:connection(pill:GetPropertyChangedSignal("Size"), function()
-            if state.compact == false then position_search(false, 0) end
+            if state.compact then position_profile() else position_search(false, 0) end
         end)
 
         local function layout()
@@ -2174,14 +2234,22 @@ end
             end
             sidebar_divider.Position = compact and dim2(0, 0, 1, -1) or dim2(1, -1, 0, 0)
             sidebar_divider.Size = compact and dim2(1, 0, 0, 1) or dim2(0, 1, 1, 0)
-            local profile_width = compact and min(compact_profile_width, max(68, floor(size.X * 0.30))) or compact_profile_width
-            local brand_area = compact and size.X - profile_width - controls_width - 18 or navigation_width
-            local label_width = min(brand_text_width, max(0, brand_area - logo_size - logo_gap - 12))
-            local brand_left = max(0, (brand_area - logo_size - logo_gap - label_width - logo_left_space + title_right_space) / 2)
+            local brand_left, label_left, label_width, profile_width
+            if compact then
+                -- Line up the logo and title with the first tab's icon and text.
+                brand_left, label_left = 12, 48
+                local room = size.X - controls_right_inset - controls_gap - controls_width - label_left
+                profile_width = clamp(floor(room - brand_text_width), 68, compact_profile_width)
+                label_width = min(brand_text_width, max(0, room - profile_width))
+            else
+                label_width = min(brand_text_width, max(0, navigation_width - logo_size - logo_gap - 12))
+                brand_left = max(0, (navigation_width - logo_size - logo_gap - label_width - logo_left_space + title_right_space) / 2)
+                label_left = brand_left + logo_size + logo_gap
+            end
             local brand_top = compact and 5 or 10
             items.title.Position = dim_offset(brand_left, brand_top)
             items.title.Size = dim_offset(logo_size, logo_size)
-            brand_label.Position = dim_offset(brand_left + logo_size + logo_gap, brand_top)
+            brand_label.Position = dim_offset(label_left, brand_top)
             brand_label.Size = dim_offset(label_width, logo_size)
 
             items.button_holder.Position = dim_offset(0, compact and 45 or header_height + 5)
@@ -2191,7 +2259,7 @@ end
             nav_layout.FillDirection = compact and Enum.FillDirection.Horizontal or Enum.FillDirection.Vertical
 
             items.profile.AnchorPoint = compact and vec2(1, 0) or vec2(0, 1)
-            items.profile.Position = compact and dim2(1, -controls_width - 17, 0, 5) or dim2(0, 10, 1, -12)
+            if compact then position_profile() else items.profile.Position = dim2(0, 10, 1, -12) end
             items.profile.Size = compact and dim_offset(profile_width, 36) or dim2(1, -21, 0, 55)
             items.ProfileImage.Position = compact and dim_offset(5, 5) or dim_offset(9, 10)
             items.ProfileImage.Size = compact and dim_offset(26, 26) or dim_offset(35, 35)
@@ -2356,7 +2424,6 @@ end
             cancel_window_motion()
             expand_controls(false)
             items.main.Interactable = false
-            if _acrylic_dof then _acrylic_dof.Enabled = bool end
             local dock = dim2(0.5, 0, 1, max(38, screen.AbsoluteSize.Y * 0.08))
             if bool then
                 restore_target.Interactable = false
@@ -2566,11 +2633,17 @@ end
         insert(state.tabs, layout_button)
         layout_button()
 
+        -- Extend the clip bounds around the shadow without moving the tab buttons.
+        local selection_shadow
         items.multi_section_button_holder = library:create("ScrollingFrame", {
             Name = "SubTabButtons", Visible = false, BackgroundTransparency = 1, BorderSizePixel = 0,
-            Position = dim2(0, 0, 0.5, -18), Size = dim2(1, 0, 0, 38), CanvasSize = dim2(),
+            Position = dim2(0, -6, 0.5, -23), Size = dim2(1, 12, 0, 49), CanvasSize = dim2(),
             ScrollBarThickness = 0, AutomaticCanvasSize = Enum.AutomaticSize.X,
             ScrollingDirection = Enum.ScrollingDirection.X,
+        })
+        library:create("UIPadding", {
+            Parent = items.multi_section_button_holder, PaddingTop = dim(0, 5),
+            PaddingLeft = dim(0, 6), PaddingRight = dim(0, 6),
         })
         library:create("UIListLayout", {
             Parent = items.multi_section_button_holder, FillDirection = Enum.FillDirection.Horizontal,
@@ -2624,6 +2697,7 @@ end
                 end
                 set_ui_property(data.text, "TextColor3", palette.selected_nav_text)
                 data.button.BackgroundTransparency = 0
+                if selection_shadow then selection_shadow.Parent = data.button end
                 data.page.Parent = items.tab_holder
                 data.page.Visible = true
                 cfg.current_multi = data
@@ -2638,6 +2712,12 @@ end
         end
 
         if cfg.pages[1] then cfg.pages[1].open_page() end
+        ipad.bind(items.multi_section_button_holder, function(enabled)
+            if enabled and not selection_shadow and cfg.current_multi then
+                selection_shadow = ipad.shadow(cfg.current_multi.button, 5, 2, 0.14)
+            end
+            if selection_shadow then selection_shadow.Enabled = enabled end
+        end)
 
         function cfg.open_tab()
             local previous = self.selected_tab
@@ -3767,7 +3847,7 @@ end
         local option_height = uis.TouchEnabled and 36 or 23
         local search_height = uis.TouchEnabled and 36 or 29
         local list_top = cfg.searchable and search_height + 11 or 6
-        local outside, layer, viewport
+        local outside, layer, viewport, backdrop
 
         local items = cfg.items; do 
             items["dropdown_object"] = library:create("Frame", {
@@ -3905,28 +3985,28 @@ end
                 Parent = layer, Name = "Dismiss", Text = "", AutoButtonColor = false,
                 Size = dim2(1, 0, 1, 0), BackgroundTransparency = 1, Modal = true,
             })
+            -- Native UIBlur cannot render inside the reveal CanvasGroup. Match
+            -- the panel itself, leaving the shadow padding outside the blur.
+            backdrop = library:create("Frame", {
+                Parent = layer, Name = "DropdownBackdrop", BackgroundTransparency = 1, Interactable = false,
+            })
+            round_panel(backdrop, 16)
             viewport = library:create("CanvasGroup", {
                 Parent = layer, Name = "DropdownReveal", ZIndex = 2,
                 BackgroundTransparency = 1, GroupTransparency = 1,
             })
             items.dropdown_reveal = viewport
-            for i = 4, 1, -1 do
-                local spread = i * 2
-                local shadow = library:create("Frame", {
-                    Parent = viewport, Name = "Shadow", BorderSizePixel = 0,
-                    Position = dim_offset(9 - spread, 12 - spread),
-                    Size = dim2(1, 2 * spread - 18, 1, 2 * spread - 22),
-                    BackgroundColor3 = palette.shadow, BackgroundTransparency = 0.945,
-                })
-                round_panel(shadow, control_corner_radius + spread)
-            end
             items.dropdown_holder = library:create("Frame", {
                 Parent = viewport, Name = "DropdownPanel", ZIndex = 2, Active = true,
                 Position = dim_offset(9, 9), Size = dim2(1, -18, 1, -22),
                 BorderSizePixel = 0, BackgroundColor3 = palette.surface,
             })
+            modal_shadow(items.dropdown_holder)
             round_panel(items.dropdown_holder, control_corner_radius, palette.border, 0.18)
-            ipad.surface(items.dropdown_holder, {blur = "Medium", alpha = 0.16, radius = 16})
+            ipad.surface(items.dropdown_holder, {
+                blur = "Heavy", alpha = 0.42, radius = 16, frost = true,
+                modal = layer, backdrop = backdrop, fade = viewport,
+            })
 
             if cfg.searchable then
                 items.search_holder = library:create("Frame", {
@@ -4015,6 +4095,8 @@ end
             local height = min(desired, room, max(1, bounds.Y - 16))
             local x = clamp(origin.X, 8, max(8, bounds.X - width - 8))
             local y = clamp(above and origin.Y - height - 6 or below, 8, max(8, bounds.Y - height - 8))
+            backdrop.Size = dim_offset(width, height)
+            backdrop.Position = dim_offset(x, y)
             viewport.Size = dim_offset(width + 18, height + 22)
             viewport.Position = dim_offset(x - 9, y - 9)
         end
@@ -5540,21 +5622,13 @@ end
             Parent = viewport, Name = "SettingsSurface", BackgroundTransparency = 1,
             Size = dim_offset(184, 0),
         })
-        for spread = 8, 1, -1 do
-            local shadow = library:create("Frame", {
-                Parent = surface, Name = "Shadow", BorderSizePixel = 0,
-                Position = dim_offset(-spread, -spread * 0.22),
-                Size = dim2(1, 2 * spread, 1, 2 * spread),
-                BackgroundColor3 = palette.shadow, BackgroundTransparency = 0.95,
-            })
-            round_panel(shadow, 11 + spread)
-        end
         items.outline = library:create("CanvasGroup", {
             Parent = surface, Name = "SettingsPanel", BackgroundColor3 = palette.window, ZIndex = 2,
             Size = dim2(1, 0, 1, 0), GroupTransparency = 1, BorderSizePixel = 0, Active = true,
         })
+        modal_shadow(items.outline)
         round_panel(items.outline, 11, palette.border, 0.2)
-        ipad.surface(items.outline, {blur = "Medium", alpha = 0.16, radius = 16})
+        ipad.surface(items.outline, {blur = "Heavy", alpha = 0.42, radius = 16, frost = true, modal = layer})
         items.inline = library:create("ScrollingFrame", {
             Parent = items.outline, Name = "SettingsContent", BorderSizePixel = 0, BackgroundTransparency = 1,
             Position = dim_offset(2, 2), Size = dim2(1, -4, 1, -4), CanvasSize = dim2(),
