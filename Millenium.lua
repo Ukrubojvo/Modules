@@ -2,7 +2,7 @@
 
     Milenium Library
 	-> Made by @antiiua
-    -> IPadOS?
+    -> IpadOS is now the default theme, with a frosted window and flush sidebar edges
 ]]
 
 -- Variables 
@@ -143,144 +143,207 @@ local theme_colors = {
         slider_value = hex("B9B9B9"),
         accent = hex("FF6363"),
         on_accent = hex("101010"),
+        shadow = hex("000000"),
+        control_divider = hex("1F222C"),
+        list_hover = hex("C8C8C8"),
+        confirm_text = hex("FF3C3C"),
         logo_material = Enum.Material.Neon,
     },
     ["ChatGPT Dark"] = {
         window = hex("212121"),
         sidebar = hex("171717"),
-        window_border = hex("424242"),
-        card = hex("212121"),
-        surface = hex("262626"),
-        raised = hex("2F2F2F"),
-        border = hex("424242"),
-        line = hex("424242"),
-        selected_tab = hex("2F2F2F"),
-        text = hex("ECECEC"),
+        window_border = hex("454545"),
+        card = hex("2A2A2A"),
+        surface = hex("303030"),
+        raised = hex("383838"),
+        border = hex("505050"),
+        line = hex("404040"),
+        selected_tab = hex("414141"),
+        text = hex("F1F1F1"),
         heading_text = hex("FFFFFF"),
-        brand_text = hex("ECECEC"),
-        profile_text = hex("ECECEC"),
-        profile_handle = hex("B4B4B4"),
-        nav_text = hex("B4B4B4"),
-        selected_nav_text = hex("ECECEC"),
-        muted = hex("B4B4B4"),
-        description = hex("B4B4B4"),
-        search_placeholder = hex("9B9B9B"),
-        search_icon = hex("CDCDCD"),
+        brand_text = hex("F5F5F5"),
+        profile_text = hex("F1F1F1"),
+        profile_handle = hex("BABABA"),
+        nav_text = hex("BDBDBD"),
+        selected_nav_text = hex("FFFFFF"),
+        muted = hex("BABABA"),
+        description = hex("B8B8B8"),
+        search_placeholder = hex("ABABAB"),
+        search_icon = hex("C9C9C9"),
         switch_on = hex("ECECEC"),
-        switch_off = hex("424242"),
-        knob_off = hex("9B9B9B"),
-        checkbox_off = hex("424242"),
-        slider_track = hex("676767"),
-        slider_fill = hex("ECECEC"),
+        switch_off = hex("505050"),
+        knob_off = hex("C0C0C0"),
+        checkbox_off = hex("525252"),
+        slider_track = hex("797979"),
+        slider_fill = hex("E2E2E2"),
         slider_thumb = hex("FFFFFF"),
-        slider_value = hex("CDCDCD"),
+        slider_value = hex("D1D1D1"),
         accent = hex("ECECEC"),
         on_accent = hex("171717"),
+        shadow = hex("000000"),
+        control_divider = hex("565656"),
+        list_hover = hex("DDDDDD"),
+        confirm_text = hex("FFB2AB"),
         logo_material = Enum.Material.Neon,
     },
     ["ChatGPT Light"] = {
         window = hex("FFFFFF"),
-        sidebar = hex("F9F9F9"),
-        window_border = hex("E5E5E5"),
-        card = hex("FCFCFC"),
-        surface = hex("F7F7F8"),
-        raised = hex("FFFFFF"),
-        border = hex("D9D9E3"),
-        line = hex("E5E5E5"),
-        selected_tab = hex("ECECEC"),
-        text = hex("0D0D0D"),
-        heading_text = hex("0D0D0D"),
-        brand_text = hex("0D0D0D"),
-        profile_text = hex("0D0D0D"),
+        sidebar = hex("F7F7F7"),
+        window_border = hex("DADADA"),
+        card = hex("F3F3F3"),
+        surface = hex("FDFDFD"),
+        raised = hex("E6E6E6"),
+        border = hex("D1D1D1"),
+        line = hex("DADADA"),
+        selected_tab = hex("DEDEDE"),
+        text = hex("222222"),
+        heading_text = hex("141414"),
+        brand_text = hex("161616"),
+        profile_text = hex("222222"),
         profile_handle = hex("5D5D5D"),
-        nav_text = hex("5D5D5D"),
-        selected_nav_text = hex("0D0D0D"),
-        muted = hex("5D5D5D"),
-        description = hex("5D5D5D"),
-        search_placeholder = hex("676767"),
-        search_icon = hex("5D5D5D"),
-        switch_on = hex("0D0D0D"),
-        switch_off = hex("D9D9E3"),
-        knob_off = hex("676767"),
-        checkbox_off = hex("E3E3E3"),
-        slider_track = hex("9B9B9B"),
-        slider_fill = hex("0D0D0D"),
-        slider_thumb = hex("0D0D0D"),
-        slider_value = hex("5D5D5D"),
-        accent = hex("0D0D0D"),
+        nav_text = hex("555555"),
+        selected_nav_text = hex("141414"),
+        muted = hex("585858"),
+        description = hex("616161"),
+        search_placeholder = hex("626262"),
+        search_icon = hex("525252"),
+        switch_on = hex("202020"),
+        switch_off = hex("D0D0D0"),
+        knob_off = hex("606060"),
+        checkbox_off = hex("CDCDCD"),
+        slider_track = hex("8B8B8B"),
+        slider_fill = hex("262626"),
+        slider_thumb = hex("101010"),
+        slider_value = hex("444444"),
+        accent = hex("202020"),
         on_accent = hex("FFFFFF"),
+        shadow = hex("777777"),
+        control_divider = hex("C1C1C1"),
+        list_hover = hex("333333"),
+        confirm_text = hex("A91C25"),
         logo_material = Enum.Material.SmoothPlastic,
     },
     ["VS Code Dark"] = {
         window = hex("1F1F1F"),
         sidebar = hex("181818"),
-        window_border = hex("2B2B2B"),
-        card = hex("202020"),
-        surface = hex("252526"),
-        raised = hex("313131"),
-        border = hex("3C3C3C"),
-        line = hex("2B2B2B"),
-        selected_tab = hex("2B2B2B"),
-        text = hex("CCCCCC"),
+        window_border = hex("3B3C40"),
+        card = hex("26272A"),
+        surface = hex("2C2E32"),
+        raised = hex("35373C"),
+        border = hex("494D53"),
+        line = hex("3B3E43"),
+        selected_tab = hex("233F58"),
+        text = hex("E3E5E8"),
         heading_text = hex("FFFFFF"),
-        brand_text = hex("CCCCCC"),
-        profile_text = hex("CCCCCC"),
-        profile_handle = hex("9D9D9D"),
-        nav_text = hex("9D9D9D"),
-        selected_nav_text = hex("FFFFFF"),
-        muted = hex("9D9D9D"),
-        description = hex("9D9D9D"),
-        search_placeholder = hex("989898"),
-        search_icon = hex("CCCCCC"),
-        switch_on = hex("0078D4"),
-        switch_off = hex("313131"),
-        knob_off = hex("989898"),
-        checkbox_off = hex("313131"),
-        slider_track = hex("616161"),
-        slider_fill = hex("0078D4"),
+        brand_text = hex("F0F1F3"),
+        profile_text = hex("E3E5E8"),
+        profile_handle = hex("AEB4BD"),
+        nav_text = hex("B5BBC4"),
+        selected_nav_text = hex("E3F2FF"),
+        muted = hex("B4BAC3"),
+        description = hex("AFB5BF"),
+        search_placeholder = hex("A8AFBA"),
+        search_icon = hex("CDD2DB"),
+        switch_on = hex("158BE0"),
+        switch_off = hex("484C53"),
+        knob_off = hex("BCC2CC"),
+        checkbox_off = hex("4A4F57"),
+        slider_track = hex("69727E"),
+        slider_fill = hex("55B6FF"),
         slider_thumb = hex("FFFFFF"),
-        slider_value = hex("CCCCCC"),
-        accent = hex("0078D4"),
+        slider_value = hex("C6E5FF"),
+        accent = hex("158BE0"),
         on_accent = hex("FFFFFF"),
+        shadow = hex("000000"),
+        control_divider = hex("50555C"),
+        list_hover = hex("ADD9FF"),
+        confirm_text = hex("FFB3AB"),
         logo_material = Enum.Material.Neon,
     },
     ["VS Code Light"] = {
         window = hex("FFFFFF"),
-        sidebar = hex("F8F8F8"),
-        window_border = hex("CECECE"),
-        card = hex("F8F8F8"),
-        surface = hex("E5EBF1"),
-        raised = hex("FFFFFF"),
-        border = hex("CECECE"),
-        line = hex("CECECE"),
-        selected_tab = hex("E8E8E8"),
-        text = hex("3B3B3B"),
-        heading_text = hex("1F1F1F"),
-        brand_text = hex("1F1F1F"),
-        profile_text = hex("3B3B3B"),
-        profile_handle = hex("616161"),
-        nav_text = hex("616161"),
-        selected_nav_text = hex("005FB8"),
-        muted = hex("616161"),
-        description = hex("616161"),
-        search_placeholder = hex("767676"),
-        search_icon = hex("616161"),
+        sidebar = hex("F6F7F9"),
+        window_border = hex("CAD0D7"),
+        card = hex("F0F3F6"),
+        surface = hex("FCFDFF"),
+        raised = hex("E1E7EE"),
+        border = hex("C5CFDA"),
+        line = hex("D4DAE2"),
+        selected_tab = hex("D4E7FA"),
+        text = hex("303640"),
+        heading_text = hex("1D232B"),
+        brand_text = hex("1D232B"),
+        profile_text = hex("303640"),
+        profile_handle = hex("58616C"),
+        nav_text = hex("525C68"),
+        selected_nav_text = hex("004F9E"),
+        muted = hex("505D6B"),
+        description = hex("576372"),
+        search_placeholder = hex("56626F"),
+        search_icon = hex("4C5969"),
         switch_on = hex("005FB8"),
-        switch_off = hex("CECECE"),
-        knob_off = hex("616161"),
-        checkbox_off = hex("E5E5E5"),
-        slider_track = hex("8B949E"),
-        slider_fill = hex("005FB8"),
-        slider_thumb = hex("005FB8"),
-        slider_value = hex("3B3B3B"),
+        switch_off = hex("C7D0DB"),
+        knob_off = hex("4E6074"),
+        checkbox_off = hex("C2CDD9"),
+        slider_track = hex("808D9B"),
+        slider_fill = hex("0056A8"),
+        slider_thumb = hex("004B92"),
+        slider_value = hex("224A70"),
         accent = hex("005FB8"),
         on_accent = hex("FFFFFF"),
+        shadow = hex("687584"),
+        control_divider = hex("B8C1CE"),
+        list_hover = hex("004F9E"),
+        confirm_text = hex("9E1E25"),
+        logo_material = Enum.Material.SmoothPlastic,
+    },
+    ["IpadOS"] = {
+        window = hex("F1F3F8"),
+        sidebar = hex("E2E8F1"),
+        window_border = hex("FFFFFF"),
+        card = hex("FFFFFF"),
+        surface = hex("F9FBFF"),
+        raised = hex("E9EDF3"),
+        border = hex("D0D7E2"),
+        line = hex("DFE3EB"),
+        selected_tab = hex("D5E5FA"),
+        text = hex("1C1C1E"),
+        heading_text = hex("121216"),
+        brand_text = hex("17181B"),
+        profile_text = hex("1C1C1E"),
+        profile_handle = hex("555D6D"),
+        nav_text = hex("363B45"),
+        selected_nav_text = hex("0054B7"),
+        muted = hex("515D70"),
+        description = hex("626A78"),
+        search_placeholder = hex("606878"),
+        search_icon = hex("525D70"),
+        switch_on = hex("34C759"),
+        switch_off = hex("C8CDD6"),
+        knob_off = hex("FFFFFF"),
+        checkbox_off = hex("D9DFE9"),
+        slider_track = hex("C4CBD6"),
+        slider_fill = hex("007AFF"),
+        slider_thumb = hex("FFFFFF"),
+        slider_value = hex("465166"),
+        accent = hex("006FE8"),
+        on_accent = hex("FFFFFF"),
+        shadow = hex("8594AC"),
+        control_divider = hex("BCC6D4"),
+        list_hover = hex("0054B7"),
+        confirm_text = hex("AD2121"),
         logo_material = Enum.Material.SmoothPlastic,
     },
 }
 
-local theme_names = {"Raycast Dark", "ChatGPT Dark", "ChatGPT Light", "VS Code Dark", "VS Code Light"}
-local active_theme = "Raycast Dark"
+local theme_names = {"Raycast Dark", "ChatGPT Dark", "ChatGPT Light", "VS Code Dark", "VS Code Light", "IpadOS"}
+local active_theme = "IpadOS"
+local ipad = {styles = {}}
+function ipad.bind(object, render)
+    ipad.styles[object] = render
+    object.Destroying:Once(function() ipad.styles[object] = nil end)
+    if active_theme == "IpadOS" then render(true) end
+end
 local colors = theme_colors[active_theme]
 local palette, accent_palette = {}, {}
 -- Roblox can collect an Instance's Luau handle while its UI is still parented.
@@ -356,9 +419,15 @@ end
 local function select_theme(name)
     local next_colors = theme_colors[name]
     if not next_colors or active_theme == name then return end
+    local was_ipad = active_theme == "IpadOS"
     active_theme, colors = name, next_colors
     library:update_theme("accent", colors.accent)
     refresh_palette()
+    if was_ipad or name == "IpadOS" then
+        for _, render in pairs(ipad.styles) do
+            render(name == "IpadOS")
+        end
+    end
 end
 
 local keys = {
@@ -634,8 +703,9 @@ end
                     viewport_y = max(frame.AbsoluteSize.Y, viewport_y)
                 end
 
-                local min_width = uis.TouchEnabled and min(original_size.X.Offset, 340) or original_size.X.Offset
-                local min_height = uis.TouchEnabled and min(original_size.Y.Offset, 320) or original_size.Y.Offset
+                local compact_resize = uis.TouchEnabled or (screen and active_theme == "IpadOS")
+                local min_width = compact_resize and min(original_size.X.Offset, 340) or original_size.X.Offset
+                local min_height = compact_resize and min(original_size.Y.Offset, 320) or original_size.Y.Offset
                 local current_size = dim2(
                     start_size.X.Scale,
                     math.clamp(
@@ -1047,6 +1117,7 @@ end
             record.destroy_connection:Disconnect()
         end
         table.clear(tracked_colors)
+        table.clear(ipad.styles)
         library = nil 
     end
 --
@@ -1163,6 +1234,160 @@ end
                 Transparency = stroke_transparency or 0,
             })
         end
+    end
+
+    -- Keep the backdrop local to this surface. No Lighting or camera effects.
+    function ipad.effect(parent, kind, props)
+        local effect
+        local ok = pcall(function()
+            effect = Instance.new(kind)
+            for key, value in pairs(props) do effect[key] = value end
+            effect.Parent = parent
+        end)
+        if ok then return effect end
+        if effect then effect:Destroy() end
+    end
+
+    function ipad.blur(parent, strength)
+        local ok, level = pcall(function() return Enum.UIBlurStrength[strength] end)
+        if not ok then return end
+        return ipad.effect(parent, "UIBlur", {
+            Name = "Backdrop", Strength = level, Color = hex("F7FAFF"), Transparency = 0.74,
+        })
+    end
+
+    function ipad.shadow(parent, size, y, opacity, tint)
+        return ipad.effect(parent, "UIShadow", {
+            Name = "SoftShadow", BlurRadius = dim(0, size), Offset = dim_offset(0, y),
+            Transparency = 1 - opacity, Color = tint or hex("243654"),
+        })
+    end
+
+    -- During the UIBlur Studio beta the player can create a blur without rendering it.
+    -- Approximate the backdrop with a small, bilinearly scaled grid of surface colors.
+    local function window_frost(frame)
+        local screen = menu_screens[frame]
+        local size = vec2(14, 9)
+        local image
+        local layer = Instance.new("ImageLabel")
+        local ok = pcall(function()
+            image = game:GetService("AssetService"):CreateEditableImage({Size = size})
+            assert(image)
+            layer.ImageContent = Content.fromObject(image)
+        end)
+        if not ok then
+            if image then image:Destroy() end
+            layer:Destroy()
+            return
+        end
+
+        layer.Name = "WindowFrost"
+        layer.Size = dim2(1, 0, 1, 0)
+        layer.ZIndex = 0
+        layer.BackgroundTransparency = 1
+        layer.ImageTransparency = 0.035
+        layer.Visible = false
+        round_panel(layer, menu_corner_radius)
+        layer.Destroying:Once(function() image:Destroy() end)
+        layer.Parent = frame
+
+        local pixels = buffer.create(size.X * size.Y * 4)
+        buffer.fill(pixels, 0, 255)
+        local samples = table.create(size.X * size.Y)
+        local sky = hex("98C6F0")
+        local function paint(cam, position, bounds)
+            local step = bounds / size
+            for y = 0, size.Y - 1 do
+                for x = 0, size.X - 1 do
+                    local ray = cam:ScreenPointToRay(position.X + (x + 0.5) * step.X, position.Y + (y + 0.5) * step.Y)
+                    local hit = ws:Raycast(ray.Origin, ray.Direction * 512)
+                    local part = hit and hit.Instance
+                    local tint = sky
+                    if part and part:IsA("Terrain") then
+                        tint = part:GetMaterialColor(hit.Material)
+                    elseif part and part:IsA("BasePart") then
+                        tint = part.Color:Lerp(sky, part.Transparency)
+                    end
+                    samples[y * size.X + x + 1] = tint
+                end
+            end
+            local base = frame.BackgroundColor3
+            for i, tint in ipairs(samples) do
+                local x = (i - 1) % size.X
+                local left = x > 0 and samples[i - 1] or tint
+                local right = x < size.X - 1 and samples[i + 1] or tint
+                local vertical = (samples[i - size.X] or tint):Lerp(samples[i + size.X] or tint, 0.5)
+                local average = left:Lerp(right, 0.5):Lerp(vertical, 0.5)
+                local c = tint:Lerp(average, 0.65):Lerp(base, 0.65)
+                local offset = (i - 1) * 4
+                buffer.writeu8(pixels, offset, math.round(c.R * 255))
+                buffer.writeu8(pixels, offset + 1, math.round(c.G * 255))
+                buffer.writeu8(pixels, offset + 2, math.round(c.B * 255))
+            end
+            image:WritePixelsBuffer(Vector2.zero, size, pixels)
+            layer.Visible = true
+        end
+
+        -- Freeze through window motion. Only refresh a stationary view twice a second.
+        local lastCamera, lastPosition, lastSize, nextRefresh
+        local function update()
+            if not layer.Parent or not frame.Parent or not screen.Parent then return end
+            local cam = ws.CurrentCamera
+            if cam and screen.Enabled and frame.Visible and frame.Interactable and not paused_layouts[screen] then
+                local position, bounds = frame.AbsolutePosition, frame.AbsoluteSize
+                if cam.CFrame ~= lastCamera or position ~= lastPosition or bounds ~= lastSize or os.clock() >= nextRefresh then
+                    if not pcall(paint, cam, position, bounds) then
+                        layer:Destroy()
+                        frame.BackgroundTransparency = 0.06
+                        return
+                    end
+                    lastCamera, lastPosition, lastSize, nextRefresh = cam.CFrame, position, bounds, os.clock() + 0.5
+                end
+            end
+            task.delay(0.1, update)
+        end
+        task.defer(update)
+        return layer
+    end
+
+    -- Create decorations only on first use, including for controls added after a theme change.
+    function ipad.surface(object, style)
+        local corner = object:FindFirstChildOfClass("UICorner")
+        local radius = corner and corner.CornerRadius
+        local alpha = object.BackgroundTransparency
+        local created, blur, shadow, stroke, frost = false
+        ipad.bind(object, function(enabled)
+            if enabled and not created then
+                created = true
+                if style.blur then blur = ipad.blur(object, style.blur) end
+                if style.frost and blur then blur.Transparency = 0 end
+                if style.shadow then shadow = ipad.shadow(object, unpack(style.shadow)) end
+                if style.thumb then
+                    stroke = library:create("UIStroke", {
+                        Parent = object, Color = hex("8292AA"), Transparency = shadow and 0.63 or 0.22,
+                        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+                    })
+                end
+            end
+            if blur then blur.Enabled = enabled end
+            if shadow then shadow.Enabled = enabled end
+            if stroke then stroke.Enabled = enabled end
+            if corner and style.radius then
+                corner.CornerRadius = enabled and dim(0, style.radius) or radius
+            end
+            if style.alpha then
+                object.BackgroundTransparency = enabled and (blur and style.alpha or min(style.alpha, 0.06)) or alpha
+            end
+            if style.frost and not (blur and run:IsStudio()) then
+                if enabled then
+                    frost = window_frost(object)
+                    if not frost then object.BackgroundTransparency = 0.06 end
+                elseif frost then
+                    frost:Destroy()
+                    frost = nil
+                end
+            end
+        end)
     end
 
     local function create_search_icon(parent, compact)
@@ -1294,44 +1519,85 @@ end
             {"Minimize", rgb(230, 170, 49), rgb(255, 184, 1), rgb(104, 55, 2)},
             {"Maximize", rgb(80, 174, 69), rgb(13, 193, 61), rgb(4, 82, 20)},
         }
+        local glass_colors = {
+            {idle = hex("EF5B51"), face = hex("FF0F16"), glyph = hex("550500")},
+            {idle = hex("F3B83B"), face = hex("FAB805"), glyph = hex("5D2300")},
+            {idle = hex("57BC50"), face = hex("09B63A"), glyph = hex("0C5D08")},
+        }
         local pill = library:create("TextButton", {
             Parent = parent, Name = "WindowControls", Text = "", AutoButtonColor = false, ZIndex = 4,
             AnchorPoint = vec2(1, 0.5), Size = dim_offset(idle_width, idle_height), BorderSizePixel = 0,
             BackgroundColor3 = palette.heading_text, BackgroundTransparency = 0.87,
         })
         round_panel(pill, 99)
-        library:create("UIStroke", {
+        local rim = library:create("UIStroke", {
             Parent = pill, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Color = palette.heading_text, Transparency = 0.77,
         })
 
-        local expanded, version = false, 0
-        local function set_expanded(value)
-            if expanded == value then return end
+        local glass, expanded, version = false, false, 0
+        local hover, held, consumed
+        local glass_width = touch and 104 or 96
+        local transitions = {}
+        local function set_expanded(value, reset)
+            if expanded == value and not reset then return end
             expanded = value
             version += 1
-            motion(pill, {Size = value and dim_offset(open_width, open_height) or dim_offset(idle_width, idle_height)}, 0.19)
-            for index, action in ipairs(actions) do
-                local diameter = value and open_diameter or idle_diameter
-                local hit_size = value and open_hit_size or idle_hit_size
-                local center_x = 0.5 + (index - 2) * (value and open_spacing or idle_spacing)
-                motion(action.button, {
-                    Size = dim_offset(hit_size, hit_size),
-                    Position = dim2(center_x, 0, 0.5, 0),
-                }, 0.19)
-                motion(action.face, {
-                    Size = dim_offset(diameter, diameter),
-                    BackgroundColor3 = value and action[3] or action[2],
-                }, 0.19)
-                for _, stroke in ipairs(action.glyph) do
-                    motion(stroke, {BackgroundTransparency = value and 0 or 1}, 0.16)
+            if hover then motion(hover, {BackgroundTransparency = 1}, 0.09) end
+            local width = glass and glass_width or open_width
+            local height = glass and math.round(width * 0.415) or open_height
+            local duration = glass and (value and 0.38 or 0.27) or 0.19
+            local function transition(object, props, seconds)
+                if transitions[object] then transitions[object]:Cancel() end
+                if reset then
+                    for property, target in pairs(props) do object[property] = target end
+                else
+                    local info = TweenInfo.new(seconds or duration, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+                    transitions[object] = tween_service:Create(object, info, props)
+                    transitions[object]:Play()
                 end
             end
+            transition(pill, {Size = value and dim_offset(width, height) or dim_offset(idle_width, idle_height)})
+            for index, action in ipairs(actions) do
+                local diameter = value and math.round(width * 156 / 696) or idle_diameter
+                local hit_size = value and (glass and floor(width * 0.30) or open_hit_size) or idle_hit_size
+                local center_x = 0.5 + (index - 2) * (value and open_spacing or idle_spacing)
+                transition(action.button, {
+                    Size = dim_offset(hit_size, hit_size),
+                    Position = dim2(center_x, 0, 0.5, 0),
+                })
+                local tint = glass_colors[index]
+                transition(action.face, {
+                    Size = dim_offset(diameter, diameter),
+                    BackgroundColor3 = glass and (value and tint.face or tint.idle) or (value and action[3] or action[2]),
+                })
+                if action.bloom and (glass or reset) then
+                    transition(action.bloom, {Transparency = value and 0.62 or 0.94})
+                end
+                for _, stroke in ipairs(action.glyph) do
+                    if reset then stroke.BackgroundColor3 = glass and tint.glyph or action[4] end
+                    transition(stroke, {BackgroundTransparency = value and 0 or 1}, glass and 0.24 or 0.16)
+                end
+            end
+            if reset then table.clear(transitions) end
             if value then
                 local current = version
                 task.delay(3, function()
-                    if pill.Parent and version == current then set_expanded(false) end
+                    if pill.Parent and version == current and not actions.menu_open then set_expanded(false) end
                 end)
             end
+        end
+
+        local function begin_hold(input)
+            if not glass or held or (input.UserInputType ~= Enum.UserInputType.Touch
+                and input.UserInputType ~= Enum.UserInputType.MouseButton1) then return end
+            held, consumed = input, nil
+            local start = input.Position
+            task.delay(0.48, function()
+                if held ~= input or not glass or not pill.Parent or not parent.Interactable
+                    or (input.Position - start).Magnitude > 12 then return end
+                consumed = input
+                actions.show_menu()
+            end)
         end
 
         for index, action in ipairs(actions) do
@@ -1373,7 +1639,15 @@ end
                     })
                 end
             end
-            button.Activated:Connect(function()
+            button.InputBegan:Connect(begin_hold)
+            button.MouseEnter:Connect(function()
+                if glass and expanded and hover then
+                    motion(hover, {Position = dim2(0.5 + (index - 2) * open_spacing, 0, 0.5, 0),
+                        BackgroundTransparency = 0.89}, 0.13)
+                end
+            end)
+            button.Activated:Connect(function(input)
+                if actions.menu_open or (consumed and input == consumed) then return end
                 if expanded then
                     set_expanded(false)
                     if action.run then action.run() end
@@ -1383,17 +1657,250 @@ end
             end)
         end
 
-        pill.Activated:Connect(function()
+        pill.InputBegan:Connect(begin_hold)
+        pill.MouseLeave:Connect(function()
+            if held and held.UserInputType == Enum.UserInputType.MouseButton1 then held = nil end
+            if hover then motion(hover, {BackgroundTransparency = 1}, 0.14) end
+        end)
+        library:connection(uis.InputChanged, function(input)
+            if held and held.UserInputType == Enum.UserInputType.MouseButton1
+                and input.UserInputType == Enum.UserInputType.MouseMovement
+                and (input.Position - held.Position).Magnitude > 12 then
+                held = nil
+            end
+        end)
+        library:connection(uis.InputEnded, function(input)
+            if input == held or (held and input.UserInputType == Enum.UserInputType.MouseButton1
+                and held.UserInputType == input.UserInputType) then held = nil end
+        end)
+        library:connection(uis.WindowFocusReleased, function()
+            held = nil
+            if actions.menu_open then library:close_element() end
+        end)
+        pill.Activated:Connect(function(input)
+            if actions.menu_open or (consumed and input == consumed) then return end
             if not expanded then set_expanded(true) end
         end)
         library:connection(uis.InputBegan, function(input)
             local kind = input.UserInputType
+            if actions.menu_open then
+                if input.KeyCode == Enum.KeyCode.Escape then library:close_element() end
+                return
+            end
             if expanded and ((kind == Enum.UserInputType.MouseButton1 or kind == Enum.UserInputType.Touch)
                 and not pointer_inside(pill, input.Position) or kind == Enum.UserInputType.Keyboard) then
                 set_expanded(false)
             end
         end)
-        return pill, actions, set_expanded, reserved_width
+        local blur, shade, reflection, edge
+        ipad.bind(pill, function(enabled)
+            glass, held, consumed = enabled, nil, nil
+            if enabled and not hover then
+                blur = ipad.blur(pill, "Heavy")
+                shade = ipad.shadow(pill, 8, 3, 0.19, hex("42638A"))
+                reflection = library:create("UIGradient", {
+                    Parent = pill, Rotation = 68, Color = rgbseq({
+                        rgbkey(0, hex("C4DBFF")), rgbkey(0.30, hex("FFFFFF")),
+                        rgbkey(0.70, hex("FAFCFF")), rgbkey(1, hex("D5F0FF")),
+                    }),
+                })
+                edge = library:create("UIGradient", {
+                    Parent = rim, Rotation = 78, Color = rgbseq({
+                        rgbkey(0, hex("B5D5FF")), rgbkey(0.42, hex("FFFFFF")),
+                        rgbkey(0.83, hex("FFFFFF")), rgbkey(1, hex("C0E6FF")),
+                    }),
+                })
+                hover = library:create("Frame", {
+                    Parent = pill, Name = "Highlight", BackgroundColor3 = hex("23354A"),
+                    BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 0,
+                    AnchorPoint = vec2(0.5, 0.5), Position = dim2(0.5, 0, 0.5, 0), Size = dim2(0.31, 0, 0.8, 0),
+                })
+                round_panel(hover, 99)
+                for index, action in ipairs(actions) do
+                    action.bloom = ipad.shadow(action.face, 6, 3, 0.06, glass_colors[index].face)
+                end
+            end
+            if blur then blur.Enabled = enabled end
+            if shade then shade.Enabled = enabled end
+            if hover then reflection.Enabled, edge.Enabled, hover.Visible = enabled, enabled, enabled end
+            for _, action in ipairs(actions) do
+                if action.bloom then action.bloom.Enabled = enabled end
+            end
+            set_ui_property(pill, "BackgroundColor3", enabled and hex("FFFFFF") or palette.heading_text)
+            set_ui_property(rim, "Color", enabled and hex("FFFFFF") or palette.heading_text)
+            rim.Transparency = enabled and 0.1 or 0.77
+            pill.BackgroundTransparency = enabled and (blur and 0.46 or 0.18) or 0.87
+            set_expanded(false, true)
+        end)
+        return pill, actions, set_expanded, reserved_width, glass_width + 8
+    end
+
+    -- Only arrange this window. Keep the same targets on small screens, dimming
+    -- layouts that cannot fit a usable set of controls.
+    function ipad.layout_menu(screen, pill, actions, expand, views)
+        local menu = {open = false}
+        local layer = library:create("Frame", {
+            Parent = screen, Name = "WindowLayouts", ZIndex = 30, Size = dim2(1, 0, 1, 0),
+            BackgroundTransparency = 1, Visible = false,
+        })
+        local outside = library:create("TextButton", {
+            Parent = layer, Name = "Dismiss", Size = dim2(1, 0, 1, 0), Text = "",
+            BackgroundTransparency = 1, AutoButtonColor = false, Modal = true,
+        })
+        local width, height = 216, 208
+        local panel = library:create("Frame", {
+            Parent = layer, Name = "Arrange", Size = dim_offset(width, height), ZIndex = 2,
+            AnchorPoint = vec2(1, 0), BorderSizePixel = 0, Active = true,
+            BackgroundColor3 = hex("FAFCFF"), BackgroundTransparency = 0.04,
+        })
+        round_panel(panel, 19, hex("FFFFFF"), 0.18)
+        if ipad.blur(panel, "Heavy") then panel.BackgroundTransparency = 0.23 end
+        ipad.shadow(panel, 14, 4, 0.24)
+        local scale = library:create("UIScale", {Parent = panel})
+        local tiles, labels = {}, {}
+        local function label(text, y)
+            labels[#labels+1] = library:create("TextLabel", {
+                Parent = panel, BackgroundTransparency = 1, Text = text, FontFace = fonts.font,
+                Position = dim_offset(15, y), Size = dim_offset(width - 30, 16), TextSize = 12,
+                TextColor3 = hex("545E70"), TextXAlignment = Enum.TextXAlignment.Left,
+            })
+            labels[#labels+1] = library:create("Frame", {
+                Parent = panel, BackgroundColor3 = hex("5E6471"), BackgroundTransparency = 0.82,
+                Position = dim_offset(14, y + 63), Size = dim_offset(width - 28, 1), BorderSizePixel = 0,
+            })
+        end
+        label("Move & Resize", 10)
+        label("Fill & Arrange", 83)
+        local function tile(name, x, y, wide, sx, sy, ax, ay)
+            local button = library:create("TextButton", {
+                Parent = panel, Name = name, Text = "", TextSize = 14, TextColor3 = hex("17181B"),
+                Position = dim_offset(x, y), Size = dim_offset(wide and 192 or 48, 42),
+                BackgroundTransparency = 1, BackgroundColor3 = hex("7891AD"), AutoButtonColor = false,
+                BorderSizePixel = 0, FontFace = fonts.small,
+            })
+            round_panel(button, 13)
+            local icon = library:create("Frame", {
+                Parent = button, Name = "Layout", BackgroundTransparency = 1,
+                Position = dim_offset(12, 12), Size = dim_offset(24, 18), BorderSizePixel = 0,
+            })
+            round_panel(icon, 4, hex("20242B"))
+            local fill = library:create("Frame", {
+                Parent = icon, Name = "Fill", Size = dim_offset(math.round(20 * sx), math.round(14 * sy)),
+                Position = dim2(ax, 2 - ax * 4, ay, 2 - ay * 4), AnchorPoint = vec2(ax, ay),
+                BackgroundColor3 = hex("20242B"), BorderSizePixel = 0,
+            })
+            round_panel(fill, 2)
+            tiles[name] = button
+            button:GetPropertyChangedSignal("GuiState"):Connect(function()
+                local state = button.GuiState
+                motion(button, {BackgroundTransparency = state == Enum.GuiState.Press and 0.65
+                    or (state == Enum.GuiState.Hover and 0.81 or 1)}, 0.12)
+            end)
+            button.Activated:Connect(function()
+                if not menu.open or not button.Interactable then return end
+                library:close_element()
+                actions.arrange(name)
+            end)
+        end
+        tile("Left", 12, 28, false, 0.5, 1, 0, 0)
+        tile("Right", 60, 28, false, 0.5, 1, 1, 0)
+        tile("Top", 108, 28, false, 1, 0.5, 0, 0)
+        tile("Bottom", 156, 28, false, 1, 0.5, 0, 1)
+        tile("Fill", 12, 101, false, 1, 1, 0, 0)
+        tile("Center", 60, 101, false, 0.63, 0.66, 0.5, 0.5)
+        tile("WideLeft", 108, 101, false, 0.67, 1, 0, 0)
+        tile("WideRight", 156, 101, false, 0.67, 1, 1, 0)
+        tile("Navigation", 12, 155, true, 0.3, 1, 0, 0)
+
+        local bar = library:create("Frame", {
+            Parent = panel, Name = "MenuBar", BorderSizePixel = 0, Position = dim_offset(0, -46),
+            Size = dim_offset(width, 40), BackgroundColor3 = hex("F9FBFF"), BackgroundTransparency = 0.08,
+        })
+        round_panel(bar, 20, hex("FFFFFF"), 0.12)
+        if ipad.blur(bar, "Medium") then bar.BackgroundTransparency = 0.22 end
+        ipad.shadow(bar, 8, 2, 0.18)
+        local indicator = library:create("Frame", {
+            Parent = bar, Name = "Highlight", BackgroundColor3 = hex("DCE6F3"), BorderSizePixel = 0,
+            Position = dim_offset(4, 4), Size = dim_offset(104, 32),
+        })
+        round_panel(indicator, 16)
+        local list = library:create("ScrollingFrame", {
+            Parent = panel, Name = "Views", BackgroundTransparency = 1, BorderSizePixel = 0,
+            Size = dim_offset(196, 139), Position = dim_offset(10, 10), ScrollBarThickness = 2,
+            ScrollBarImageColor3 = hex("8892A4"), CanvasSize = dim2(), ScrollingDirection = Enum.ScrollingDirection.Y,
+        })
+        local function select_page(view)
+            list.Visible = view
+            for _, item in ipairs(labels) do item.Visible = not view end
+            for name, item in pairs(tiles) do item.Visible = not view or name == "Navigation" end
+            motion(indicator, {Position = dim_offset(view and 4 or 108, 4)}, 0.16)
+            if not view then return end
+            list:ClearAllChildren()
+            local y = 0
+            for _, tab in ipairs(views) do
+                local source = tab.items.button
+                if not source.Parent or not source.Visible then continue end
+                local selected = source.BackgroundTransparency == 0
+                local row = library:create("TextButton", {
+                    Parent = list, Name = "Tab", Text = tab.items.name.Text, FontFace = fonts.small,
+                    TextSize = 14, TextTruncate = Enum.TextTruncate.AtEnd,
+                    TextColor3 = selected and hex("0054B7") or hex("1C1C1E"),
+                    BackgroundColor3 = hex("D5E5FA"), BackgroundTransparency = selected and 0 or 1,
+                    BorderSizePixel = 0, Size = dim_offset(190, 34), Position = dim_offset(2, y),
+                })
+                round_panel(row, 12)
+                row.Activated:Connect(function()
+                    library:close_element()
+                    tab.open_tab()
+                end)
+                y += 36
+            end
+            list.CanvasSize = dim_offset(0, y)
+            list.CanvasPosition = vec2()
+        end
+        for i, name in ipairs({"View", "Window"}) do
+            local command = library:create("TextButton", {
+                Parent = bar, Name = name, Text = name, FontFace = fonts.font, TextSize = 14,
+                TextColor3 = hex("17181B"), BackgroundTransparency = 1, ZIndex = 2,
+                Position = dim_offset(4 + (i-1) * 104, 0), Size = dim_offset(104, 40),
+            })
+            command.Activated:Connect(function() select_page(i == 1) end)
+        end
+        outside.Activated:Connect(function() if menu.open then library:close_element() end end)
+        function menu.set_visible(show, from_edge)
+            if show == menu.open then return end
+            if show then library:close_element(menu) end
+            menu.open, actions.menu_open = show, show
+            layer.Visible = show
+            if not show then
+                expand(false)
+                return
+            end
+            bar.Visible = from_edge == true
+            select_page(bar.Visible)
+            expand(not bar.Visible)
+            local bounds = screen.AbsoluteSize
+            local pos = pill.AbsolutePosition - screen.AbsolutePosition
+            local extra = bar.Visible and 46 or 0
+            local factor = min(1, max(0.1, (bounds.X-16)/width), max(0.1, (bounds.Y-16)/(height+extra)))
+            local main = pill.Parent
+            local anchor = main.AbsolutePosition - screen.AbsolutePosition
+            local x = bar.Visible and anchor.X + (main.AbsoluteSize.X + width * factor)/2 or pos.X + pill.AbsoluteSize.X
+            local y = bar.Visible and anchor.Y + 8 or pos.Y + pill.AbsoluteSize.Y / 2 + 28
+            local right = clamp(x, width * factor + 8, max(width * factor + 8, bounds.X - 8))
+            local top = clamp(y, 8, max(8, bounds.Y - (height+extra) * factor - 8)) + extra * factor
+            panel.Position = dim_offset(right, top)
+            for name, button in pairs(tiles) do
+                local available, title = actions.can_arrange(name)
+                button.Interactable = available
+                button.Layout.UIStroke.Transparency = available and 0 or 0.72
+                button.Layout.Fill.BackgroundTransparency = available and 0 or 0.72
+                if title then button.Text, button.TextTransparency = title, available and 0 or 0.55 end
+            end
+            scale.Scale = factor * 0.82
+            motion(scale, {Scale = factor}, 0.21)
+        end
+        return menu
     end
 
     local function create_restore_control(screen, restore)
@@ -1474,7 +1981,7 @@ end
         })
         parent_menu(library.items)
         local screen = library.items
-        local state = {single_column = false, pages = {}, touch = uis.TouchEnabled}
+        local state = {single_column = false, pages = {}, views = {}, touch = uis.TouchEnabled}
         window_layouts[cfg] = state
 
         library.other = library:create("ScreenGui", {
@@ -1494,9 +2001,10 @@ end
         })
         menu_screens[items.main] = screen
         round_panel(items.main, menu_corner_radius, palette.window_border)
+        ipad.surface(items.main, {blur = "Heavy", alpha = 0.42, frost = true, shadow = {18, 6, 0.22}})
         library:apply_acrylic(items.main)
         local visual_scale = library:create("UIScale", {Parent = items.main, Scale = 1})
-        local pill, actions, expand_controls, controls_width = create_window_controls(items.main)
+        local pill, actions, expand_controls, normal_controls_width, glass_controls_width = create_window_controls(items.main)
         items.window_controls = pill
         local center = dim2(0.5, 0, 0.5, 0)
         local home_position = center
@@ -1508,6 +2016,8 @@ end
             return shown and not moving and not maximized and not geometry_tween
         end
         function input_state.can_drag(point)
+            if state.touch and (active_theme ~= "IpadOS" or point.Y > items.main.AbsolutePosition.Y + 45) then return false end
+            if active_theme == "IpadOS" and pointer_inside(items.menu_edge, point) then return false end
             local resize = input_state.resize_handle
             return input_state.can_move() and not pointer_inside(pill, point)
                 and not (resize and resize.Visible and pointer_inside(resize, point))
@@ -1521,11 +2031,11 @@ end
             Parent = items.main, Name = "Sidebar", Size = dim2(0, sidebar_width, 1, 0),
             BorderSizePixel = 0, BackgroundColor3 = palette.sidebar,
         })
-        round_panel(items.side_frame, 13)
-        local sidebar_fill = library:create("Frame", {
-            Parent = items.side_frame, Position = dim2(1, -13, 0, 0),
-            Size = dim2(0, 13, 1, 0), BackgroundColor3 = palette.sidebar, BorderSizePixel = 0,
+        local outer_radius, square = dim(0, menu_corner_radius), dim(0, 0)
+        local sidebar_corner = library:create("UICorner", {
+            Parent = items.side_frame, TopLeftRadius = outer_radius, BottomRightRadius = square,
         })
+        ipad.surface(items.side_frame, {blur = "Medium", alpha = 0.38})
         local sidebar_divider = library:create("Frame", {
             Parent = items.side_frame, Position = dim2(1, -1, 0, 0),
             Size = dim2(0, 1, 1, 0), BackgroundColor3 = palette.line, BorderSizePixel = 0,
@@ -1571,6 +2081,7 @@ end
             BorderSizePixel = 0, BackgroundColor3 = palette.surface,
         })
         round_panel(items.profile, 9)
+        ipad.surface(items.profile, {radius = 15, shadow = {5, 2, 0.07}})
         items.ProfileImage = library:create("ImageLabel", {
             Parent = items.profile, Name = "Avatar", Position = dim2(0, 9, 0, 10),
             Size = dim2(0, 35, 0, 35), BorderSizePixel = 0, BackgroundColor3 = palette.line,
@@ -1600,6 +2111,7 @@ end
             Size = dim2(0.43, -(sidebar_width + 26) * 0.43, 0, 35),
         })
         round_panel(search_box, 9, palette.border, 1)
+        ipad.surface(search_box, {radius = 20, shadow = {5, 2, 0.09}})
         create_search_icon(search_box, false)
         items.search = library:create("TextBox", {
             Parent = search_box, Name = "Search", FontFace = fonts.small,
@@ -1645,15 +2157,21 @@ end
         local function layout()
             local bounds, size_spec = screen.AbsoluteSize, items.main.Size
             local size = vec2(bounds.X * size_spec.X.Scale + size_spec.X.Offset, bounds.Y * size_spec.Y.Scale + size_spec.Y.Offset)
+            local glass = active_theme == "IpadOS"
+            local controls_width = glass and glass_controls_width or normal_controls_width
             local compact = size.X < 515 or (state.touch and size.Y < 360)
+                or (glass and (size.X < 620 or state.tab_bar == true))
             local navigation_width = compact and 0 or (state.touch and size.X < 800 and 150 or sidebar_width)
             local navigation_height = compact and 92 or 0
             local top = navigation_height + (compact and 48 or header_height)
             local footer = items.info and 25 or 8
 
             items.side_frame.Size = compact and dim2(1, 0, 0, navigation_height) or dim2(0, navigation_width, 1, 0)
-            sidebar_fill.Position = compact and dim2(0, 0, 1, -13) or dim2(1, -13, 0, 0)
-            sidebar_fill.Size = compact and dim2(1, 0, 0, 13) or dim2(0, 13, 1, 0)
+            -- Only round corners on the window perimeter, including in top tab bar mode.
+            if state.compact ~= compact then
+                sidebar_corner.TopRightRadius = compact and outer_radius or square
+                sidebar_corner.BottomLeftRadius = compact and square or outer_radius
+            end
             sidebar_divider.Position = compact and dim2(0, 0, 1, -1) or dim2(1, -1, 0, 0)
             sidebar_divider.Size = compact and dim2(1, 0, 0, 1) or dim2(0, 1, 1, 0)
             local profile_width = compact and min(compact_profile_width, max(68, floor(size.X * 0.30))) or compact_profile_width
@@ -1751,15 +2269,17 @@ end
         library:connection(screen:GetPropertyChangedSignal("AbsoluteSize"), fit_window)
         library:connection(items.main:GetPropertyChangedSignal("Size"), layout)
         fit_window()
+        ipad.bind(sidebar_corner, function()
+            if actions.menu_open then library:close_element() end
+            layout()
+        end)
         task.spawn(load_logo, items.title, screen)
 
         library:connection(items.search:GetPropertyChangedSignal("Text"), function()
             library:close_element()
             refresh_search(cfg)
         end)
-        if not state.touch then
-            library:draggify(items.main)
-        end
+        library:draggify(items.main)
         items.resize_handle = library:resizify(items.main)
 
         local restore_gui, restore_target, restore_bar = create_restore_control(screen, function() cfg.toggle_menu(true) end)
@@ -1879,6 +2399,16 @@ end
 
         actions[1].run = function() library:unload_menu() end
         actions[2].run = function() cfg.toggle_menu(false) end
+        local function animate_geometry(size, position)
+            items.resize_handle.Visible = not maximized
+            geometry_target = {Size = size, Position = position}
+            local animation = tween_service:Create(items.main, TweenInfo.new(0.29, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), geometry_target)
+            geometry_tween = animation
+            animation.Completed:Once(function()
+                if geometry_tween == animation then geometry_tween = nil end
+            end)
+            animation:Play()
+        end
         actions[3].run = function()
             if moving then return end
             stop_window_input()
@@ -1888,18 +2418,101 @@ end
                 normal_size, normal_position = items.main.Size, items.main.Position
             end
             maximized = not maximized
-            items.resize_handle.Visible = not maximized
-            geometry_target = {
-                Size = maximized and maximized_size() or normal_size,
-                Position = maximized and center or normal_position,
-            }
-            local animation = tween_service:Create(items.main, TweenInfo.new(0.29, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), geometry_target)
-            geometry_tween = animation
-            animation.Completed:Once(function()
-                if geometry_tween == animation then geometry_tween = nil end
-            end)
-            animation:Play()
+            animate_geometry(maximized and maximized_size() or normal_size, maximized and center or normal_position)
         end
+
+        local layouts = {
+            Left = {0.5, 1, 0, 0}, Right = {0.5, 1, 1, 0},
+            Top = {1, 0.5, 0, 0}, Bottom = {1, 0.5, 0, 1},
+            WideLeft = {2/3, 1, 0, 0}, WideRight = {2/3, 1, 1, 0},
+        }
+        local function tile_bounds(mode)
+            local bounds, spec = screen.AbsoluteSize, layouts[mode]
+            local w = floor((bounds.X - 8) * spec[1]) - 8
+            local h = floor((bounds.Y - 8) * spec[2]) - 8
+            local x = 8 + w/2 + spec[3] * (bounds.X - 16 - w)
+            local y = 8 + h/2 + spec[4] * (bounds.Y - 16 - h)
+            return w, h, x, y
+        end
+        function actions.can_arrange(mode)
+            if mode == "Navigation" then
+                local forced = items.main.AbsoluteSize.X < 620 or (state.touch and items.main.AbsoluteSize.Y < 360)
+                return not forced, state.compact and "Use Sidebar" or "Use Tab Bar"
+            elseif mode == "Fill" then
+                return not maximized
+            elseif mode == "Center" then
+                return true
+            end
+            local w, h = tile_bounds(mode)
+            return w >= 340 and h >= 320
+        end
+        function actions.arrange(mode)
+            if moving or active_theme ~= "IpadOS" or not actions.can_arrange(mode) then return end
+            stop_window_input()
+            stop_geometry(true)
+            if mode == "Navigation" then
+                state.tab_bar = not state.tab_bar
+                layout()
+            elseif mode == "Fill" then
+                actions[3].run()
+            elseif mode == "Center" then
+                maximized = false
+                local bounds = screen.AbsoluteSize
+                animate_geometry(dim_offset(max(1, min(cfg.size.X.Offset, bounds.X - 24)),
+                    max(1, min(cfg.size.Y.Offset, bounds.Y - 24))), center)
+            else
+                maximized = false
+                local w, h, x, y = tile_bounds(mode)
+                animate_geometry(dim_offset(w, h), dim_offset(x, y))
+            end
+        end
+        local layout_menu
+        function actions.show_menu(from_edge)
+            if moving or not shown or active_theme ~= "IpadOS" then return end
+            stop_window_input()
+            stop_geometry(true)
+            if not layout_menu then layout_menu = ipad.layout_menu(screen, pill, actions, expand_controls, state.views) end
+            layout_menu.set_visible(true, from_edge)
+        end
+
+        -- The edge gesture belongs to the window, never to the game screen.
+        local edge = library:create("Frame", {
+            Parent = items.main, Name = "MenuEdge", BackgroundTransparency = 1,
+            Size = dim2(0.6, 0, 0, 8), Position = dim2(0.2, 0, 0, 0), ZIndex = 3, Visible = false,
+        })
+        items.menu_edge = edge
+        local edge_version = 0
+        ipad.bind(edge, function(enabled)
+            edge_version += 1
+            edge.Visible = enabled
+        end)
+        edge.MouseEnter:Connect(function()
+            if not edge.Visible or uis:GetLastInputType() ~= Enum.UserInputType.MouseMovement then return end
+            edge_version += 1
+            local version = edge_version
+            task.delay(0.32, function()
+                if edge.Parent and edge.Visible and edge_version == version and not library.current_open
+                    and not active_dropdown and not uis:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) then
+                    actions.show_menu(true)
+                end
+            end)
+        end)
+        edge.MouseLeave:Connect(function() edge_version += 1 end)
+        edge.InputBegan:Connect(function(input)
+            if input.UserInputType ~= Enum.UserInputType.Touch then return end
+            local start = input.Position
+            local follow
+            follow = input.Changed:Connect(function()
+                local delta = input.Position - start
+                if input.UserInputState == Enum.UserInputState.End or input.UserInputState == Enum.UserInputState.Cancel
+                    or not edge.Parent or not edge.Visible or abs(delta.X) > 28 then
+                    follow:Disconnect()
+                elseif delta.Y >= 16 then
+                    follow:Disconnect()
+                    actions.show_menu(true)
+                end
+            end)
+        end)
 
         local owner = library
         setmetatable(cfg, owner)
@@ -1931,6 +2544,7 @@ end
             BorderSizePixel = 0, Size = dim2(1, 0, 0, 39),
         })
         round_panel(items.button, 13)
+        ipad.surface(items.button, {radius = 24})
 
         items.icon = library:create("ImageLabel", {
             Parent = items.button, ImageColor3 = palette.muted, Image = cfg.icon,
@@ -1973,6 +2587,7 @@ end
                 Size = dim2(0, 0, 0, 37), AutomaticSize = Enum.AutomaticSize.X,
             })
             round_panel(data.button, 12)
+            ipad.surface(data.button, {radius = 20})
             library:create("UIPadding", {
                 Parent = data.button, PaddingLeft = dim(0, 12), PaddingRight = dim(0, 12),
             })
@@ -2053,6 +2668,7 @@ end
             end
         end
         items.button.Activated:Connect(cfg.open_tab)
+        insert(state.views, cfg)
         if not self.selected_tab then cfg.open_tab() end
         return unpack(cfg.pages)
     end
@@ -2328,6 +2944,7 @@ end
             Size = dim2(1, 0, 0, closed_height), BorderSizePixel = 0, BackgroundColor3 = palette.card,
         })
         round_panel(items.outline, 10, palette.border, 1)
+        ipad.surface(items.outline, {radius = 16, shadow = {6, 2, 0.09}})
         items.inline = library:create("Frame", {
             Parent = items.outline, Size = dim2(1, 0, 1, 0), BackgroundTransparency = 1,
         })
@@ -2385,6 +3002,7 @@ end
             Parent = items.toggle_outline, Size = dim_offset(knob_size, knob_size), BorderSizePixel = 0, ZIndex = 4,
         })
         round_panel(items.toggle_circle, knob_size)
+        ipad.surface(items.toggle_circle, {shadow = {3, 1, 0.24}})
         library:apply_theme(items.toggle, "accent", "BackgroundColor3")
 
         items.section_keybind = library:create("TextButton", {
@@ -2794,6 +3412,8 @@ end
             end
         end
 
+        if items.circle then ipad.surface(items.circle, {shadow = {3, 1, 0.24}}) end
+
         function cfg.set(bool)
             cfg.enabled = bool
             
@@ -2838,7 +3458,7 @@ end
                 Size = dim2(1, 1, 0, 1);
                 BorderSizePixel = 0;
                 BackgroundTransparency = 0.5;
-                BackgroundColor3 = rgb(31, 34, 44)  -- NEW: --lift
+                BackgroundColor3 = palette.control_divider
             });
         end
 
@@ -3028,6 +3648,7 @@ end
                 PaddingTop = dim(0, 4)
             });
             
+            ipad.surface(items.circle, {shadow = {4, 1, 0.36}, thumb = true})
             items[ "value" ] = library:create( "TextLabel" , {
                 FontFace = fonts.small;
                 TextColor3 = palette.slider_value;
@@ -3106,7 +3727,7 @@ end
                 Size = dim2(1, 1, 0, 1);
                 BorderSizePixel = 0;
                 BackgroundTransparency = 0.5;
-                BackgroundColor3 = rgb(31, 34, 44)  -- NEW: --lift
+                BackgroundColor3 = palette.control_divider
             });
         end 
 
@@ -3295,7 +3916,7 @@ end
                     Parent = viewport, Name = "Shadow", BorderSizePixel = 0,
                     Position = dim_offset(9 - spread, 12 - spread),
                     Size = dim2(1, 2 * spread - 18, 1, 2 * spread - 22),
-                    BackgroundColor3 = rgb(0, 0, 0), BackgroundTransparency = 0.945,
+                    BackgroundColor3 = palette.shadow, BackgroundTransparency = 0.945,
                 })
                 round_panel(shadow, control_corner_radius + spread)
             end
@@ -3305,6 +3926,7 @@ end
                 BorderSizePixel = 0, BackgroundColor3 = palette.surface,
             })
             round_panel(items.dropdown_holder, control_corner_radius, palette.border, 0.18)
+            ipad.surface(items.dropdown_holder, {blur = "Medium", alpha = 0.16, radius = 16})
 
             if cfg.searchable then
                 items.search_holder = library:create("Frame", {
@@ -3592,7 +4214,7 @@ end
                 Size = dim2(1, 1, 0, 1);
                 BorderSizePixel = 0;
                 BackgroundTransparency = 0.5;
-                BackgroundColor3 = rgb(31, 34, 44);
+                BackgroundColor3 = palette.control_divider;
             });
         end
 
@@ -3765,7 +4387,7 @@ end
                 Size = dim2(1, 1, 0, 1);
                 BorderSizePixel = 0;
                 BackgroundTransparency = 0.5;
-                BackgroundColor3 = rgb(31, 34, 44)  -- NEW: --lift
+                BackgroundColor3 = palette.control_divider
             });
         end 
 
@@ -4858,7 +5480,7 @@ end
                 else
                     confirming = true
                     items[ "name" ].Text = confirm_text
-                    items[ "name" ].TextColor3 = rgb(255, 60, 60)
+                    set_ui_property(items.name, "TextColor3", palette.confirm_text)
 
                     confirm_thread = task.delay(1, function()
                         confirming = false
@@ -4923,7 +5545,7 @@ end
                 Parent = surface, Name = "Shadow", BorderSizePixel = 0,
                 Position = dim_offset(-spread, -spread * 0.22),
                 Size = dim2(1, 2 * spread, 1, 2 * spread),
-                BackgroundColor3 = rgb(0, 0, 0), BackgroundTransparency = 0.95,
+                BackgroundColor3 = palette.shadow, BackgroundTransparency = 0.95,
             })
             round_panel(shadow, 11 + spread)
         end
@@ -4932,6 +5554,7 @@ end
             Size = dim2(1, 0, 1, 0), GroupTransparency = 1, BorderSizePixel = 0, Active = true,
         })
         round_panel(items.outline, 11, palette.border, 0.2)
+        ipad.surface(items.outline, {blur = "Medium", alpha = 0.16, radius = 16})
         items.inline = library:create("ScrollingFrame", {
             Parent = items.outline, Name = "SettingsContent", BorderSizePixel = 0, BackgroundTransparency = 1,
             Position = dim_offset(2, 2), Size = dim2(1, -4, 1, -4), CanvasSize = dim2(),
@@ -5120,7 +5743,7 @@ end
                         return 
                     end 
 
-                    library:tween(name, {TextColor3 = rgb(200, 200, 200)})
+                    library:tween(name, {TextColor3 = palette.list_hover})
                 end)
 
                 name.MouseLeave:Connect(function()
