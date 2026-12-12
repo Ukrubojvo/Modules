@@ -1,10 +1,8 @@
 --[[
 
     Milenium Library
-    -> Made by @finobe
-	-> Edited by @.antilua.
-    -> Kind of got bored idk what to do with life
-    -> Idk who or why this got leaked, ui was VERY popular and high in demand with customers
+	-> Made by @antiiua
+    -> IPadOS?
 ]]
 
 -- Variables 
