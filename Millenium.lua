@@ -2,7 +2,7 @@
 
     Milenium Library
 	-> Made by @antiiua
-    -> IpadOS uses UIBlur and aligns the logo and profile in the top tab bar
+    -> Keep the window visible while applying defaults and loading saved settings
 ]]
 
 -- Variables 
@@ -920,6 +920,18 @@ end
         return http_service:JSONEncode(Config)
     end
 
+    -- Some callbacks toggle the window on every call, including initial setup.
+    -- Keep callbacks working without blocking user input if a setter yields.
+    local applying_settings = setmetatable({}, {__mode = "k"})
+    local function apply_setting(setter, ...)
+        local thread = coroutine.running()
+        if applying_settings[thread] then return setter(...) end
+        applying_settings[thread] = true
+        local ok, err = pcall(setter, ...)
+        applying_settings[thread] = nil
+        if not ok then error(err, 0) end
+    end
+
     function library:load_config(config_json) 
         local success, config = pcall(function() return http_service:JSONDecode(config_json) end)
         if not success then
@@ -942,9 +954,9 @@ end
             if function_set then 
                 if type(v) == "table" and v["Color"] and v["Transparency"] ~= nil then
                     local color_obj = hex(v["Color"])
-                    function_set(color_obj, v["Transparency"])
+                    apply_setting(function_set, color_obj, v["Transparency"])
                 else
-                    function_set(v)
+                    apply_setting(function_set, v)
                 end
             end 
         end 
@@ -2413,6 +2425,7 @@ end
         end
 
         function cfg.toggle_menu(bool)
+            if applying_settings[coroutine.running()] then return end
             bool = not not bool
             if shown == bool and screen.Enabled == bool then return end
             if shown == bool and moving then return end
@@ -3542,7 +3555,7 @@ end
             });
         end
 
-        cfg.set(cfg.default)
+        apply_setting(cfg.set, cfg.default)
 
         if cfg.type ~= "checkbox" then
             add_page_entrance(items.toggle, function()
@@ -3811,7 +3824,7 @@ end
             });
         end 
 
-        cfg.set(cfg.default)
+        apply_setting(cfg.set, cfg.default)
         config_flags[cfg.flag] = cfg.set
 
         return setmetatable(cfg, library)
@@ -4316,7 +4329,7 @@ end
 
         config_flags[cfg.flag] = cfg.set
         cfg.refresh_options(cfg.options)
-        cfg.set(cfg.default)
+        apply_setting(cfg.set, cfg.default)
             
         return setmetatable(cfg, library)
     end
@@ -4995,7 +5008,7 @@ end
             library:tween(items[ "input" ], {TextColor3 = palette.muted})
         end)
         
-        cfg.set(cfg.color, cfg.alpha)
+        apply_setting(cfg.set, cfg.color, cfg.alpha)
         config_flags[cfg.flag] = cfg.set
 
         return setmetatable(cfg, library)
@@ -5106,7 +5119,9 @@ end
         end
         
         items[ "input" ]:GetPropertyChangedSignal("Text"):Connect(function()
-            cfg.set(items[ "input" ].Text) 
+            -- cfg.set records the text before writing it back to the TextBox.
+            local text = items.input.Text
+            if flags[cfg.flag] ~= text then cfg.set(text) end
         end)
 
         items[ "input" ].Focused:Connect(function()
@@ -5118,7 +5133,7 @@ end
         end)
             
         if cfg.default then 
-            cfg.set(cfg.default) 
+            apply_setting(cfg.set, cfg.default)
         end
 
         config_flags[cfg.flag] = cfg.set
@@ -5478,7 +5493,7 @@ end
             end
         end)
         
-        cfg.set({mode = cfg.mode, active = cfg.active, key = cfg.key})           
+        apply_setting(cfg.set, {mode = cfg.mode, active = cfg.active, key = cfg.key})
         config_flags[cfg.flag] = cfg.set
 
         return setmetatable(cfg, library)
