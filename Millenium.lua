@@ -2,7 +2,9 @@
 
     Milenium Library
 	-> Made by @antiiua
-    -> Keep the window visible while applying defaults and loading saved settings
+	-> macOS-style window controls, adaptive sidebar and measured page tabs
+	-> Compact controls, responsive tab navigation and Lucide icons shared across themes
+	-> Keep the window visible while applying defaults and loading saved settings
 ]]
 
 -- Variables 
@@ -134,10 +136,10 @@ local theme_colors = {
         search_placeholder = hex("929292"),
         search_icon = hex("B9B9B9"),
         switch_on = hex("FF6363"),
-        switch_off = hex("353535"),
-        knob_off = hex("A3A3A3"),
-        checkbox_off = hex("2D2D2D"),
-        slider_track = hex("656565"),
+        switch_off = hex("656565"),
+        knob_off = hex("DCDCDC"),
+        checkbox_off = hex("686868"),
+        slider_track = hex("464646"),
         slider_fill = hex("FF6363"),
         slider_thumb = hex("FEFEFE"),
         slider_value = hex("B9B9B9"),
@@ -171,9 +173,9 @@ local theme_colors = {
         search_placeholder = hex("ABABAB"),
         search_icon = hex("C9C9C9"),
         switch_on = hex("ECECEC"),
-        switch_off = hex("505050"),
-        knob_off = hex("C0C0C0"),
-        checkbox_off = hex("525252"),
+        switch_off = hex("707070"),
+        knob_off = hex("E8E8E8"),
+        checkbox_off = hex("777777"),
         slider_track = hex("797979"),
         slider_fill = hex("E2E2E2"),
         slider_thumb = hex("FFFFFF"),
@@ -208,9 +210,9 @@ local theme_colors = {
         search_placeholder = hex("626262"),
         search_icon = hex("525252"),
         switch_on = hex("202020"),
-        switch_off = hex("D0D0D0"),
-        knob_off = hex("606060"),
-        checkbox_off = hex("CDCDCD"),
+        switch_off = hex("8B8B8B"),
+        knob_off = hex("202020"),
+        checkbox_off = hex("919191"),
         slider_track = hex("8B8B8B"),
         slider_fill = hex("262626"),
         slider_thumb = hex("101010"),
@@ -245,14 +247,15 @@ local theme_colors = {
         search_placeholder = hex("A8AFBA"),
         search_icon = hex("CDD2DB"),
         switch_on = hex("158BE0"),
-        switch_off = hex("484C53"),
-        knob_off = hex("BCC2CC"),
-        checkbox_off = hex("4A4F57"),
-        slider_track = hex("69727E"),
+        switch_off = hex("687480"),
+        knob_off = hex("F5F7FA"),
+        checkbox_off = hex("687480"),
+        slider_track = hex("4E5A67"),
         slider_fill = hex("55B6FF"),
         slider_thumb = hex("FFFFFF"),
         slider_value = hex("C6E5FF"),
-        accent = hex("158BE0"),
+        accent = hex("106EBA"),
+        accent_ink = hex("55B6FF"),
         on_accent = hex("FFFFFF"),
         shadow = hex("000000"),
         control_divider = hex("50555C"),
@@ -282,10 +285,10 @@ local theme_colors = {
         search_placeholder = hex("56626F"),
         search_icon = hex("4C5969"),
         switch_on = hex("005FB8"),
-        switch_off = hex("C7D0DB"),
-        knob_off = hex("4E6074"),
-        checkbox_off = hex("C2CDD9"),
-        slider_track = hex("808D9B"),
+        switch_off = hex("838FA1"),
+        knob_off = hex("FFFFFF"),
+        checkbox_off = hex("8490A1"),
+        slider_track = hex("ACB7C3"),
         slider_fill = hex("0056A8"),
         slider_thumb = hex("004B92"),
         slider_value = hex("224A70"),
@@ -298,43 +301,48 @@ local theme_colors = {
         logo_material = Enum.Material.SmoothPlastic,
     },
     ["IpadOS"] = {
-        window = hex("F1F3F8"),
-        sidebar = hex("E2E8F1"),
-        window_border = hex("FFFFFF"),
+        window = hex("FFFFFF"),
+        sidebar = hex("F2F4F6"),
+        window_border = hex("FDFEFF"),
         card = hex("FFFFFF"),
-        surface = hex("F9FBFF"),
-        raised = hex("E9EDF3"),
-        border = hex("D0D7E2"),
-        line = hex("DFE3EB"),
-        selected_tab = hex("D5E5FA"),
-        text = hex("1C1C1E"),
-        heading_text = hex("121216"),
-        brand_text = hex("17181B"),
-        profile_text = hex("1C1C1E"),
-        profile_handle = hex("555D6D"),
-        nav_text = hex("363B45"),
-        selected_nav_text = hex("0054B7"),
-        muted = hex("515D70"),
-        description = hex("626A78"),
-        search_placeholder = hex("606878"),
-        search_icon = hex("525D70"),
-        switch_on = hex("34C759"),
-        switch_off = hex("C8CDD6"),
+        surface = hex("FFFFFF"),
+        raised = hex("F2F4F6"),
+        border = hex("DBE2EC"),
+        line = hex("E3E9F0"),
+        selected_tab = hex("E4EBF6"),
+        text = hex("252E3A"),
+        heading_text = hex("333D4B"),
+        brand_text = hex("191F28"),
+        profile_text = hex("253144"),
+        profile_handle = hex("55647B"),
+        nav_text = hex("3D4A5B"),
+        selected_nav_text = hex("1458BB"),
+        muted = hex("596878"),
+        description = hex("5F6D7E"),
+        search_placeholder = hex("596980"),
+        search_icon = hex("5A6B82"),
+        switch_on = hex("226CD9"),
+        switch_off = hex("8794A4"),
         knob_off = hex("FFFFFF"),
-        checkbox_off = hex("D9DFE9"),
-        slider_track = hex("C4CBD6"),
-        slider_fill = hex("007AFF"),
+        checkbox_off = hex("8593A4"),
+        slider_track = hex("E5E8EB"),
+        slider_fill = hex("286BE1"),
         slider_thumb = hex("FFFFFF"),
-        slider_value = hex("465166"),
-        accent = hex("006FE8"),
+        slider_value = hex("1857BE"),
+        accent = hex("205FCE"),
         on_accent = hex("FFFFFF"),
-        shadow = hex("8594AC"),
-        control_divider = hex("BCC6D4"),
-        list_hover = hex("0054B7"),
-        confirm_text = hex("AD2121"),
+        shadow = hex("465C7C"),
+        control_divider = hex("E3E9F0"),
+        list_hover = hex("174FB3"),
+        confirm_text = hex("BC303D"),
         logo_material = Enum.Material.SmoothPlastic,
     },
 }
+
+-- Small foreground marks may need more contrast than a filled action with white text.
+for _, theme in pairs(theme_colors) do
+    theme.accent_ink = theme.accent_ink or theme.accent
+end
 
 local theme_names = {"Raycast Dark", "ChatGPT Dark", "ChatGPT Light", "VS Code Dark", "VS Code Light", "IpadOS"}
 local active_theme = "IpadOS"
@@ -488,7 +496,7 @@ local keys = {
 library.__index = library
 
 for _, path in next, library.folders do 
-    makefolder(library.directory .. path)
+    if makefolder then pcall(makefolder, library.directory .. path) end
 end
 
 local flags = library.flags 
@@ -500,7 +508,34 @@ local control_order = setmetatable({}, {__mode = "k"})
 local menu_screens = setmetatable({}, {__mode = "k"})
 local window_inputs = setmetatable({}, {__mode = "k"})
 local paused_layouts = setmetatable({}, {__mode = "k"})
-local menu_corner_radius = 13
+-- Shared dimensions are in logical pixels. A touch target can outgrow its artwork.
+local ui = {
+    -- Use even TextSize steps for Inter, including compact controls and CJK labels.
+    type = {
+        title = 20, heading = 18, tab = 18, body = 16, detail = 14, caption = 12,
+    },
+    space = {xs = 4, sm = 8, md = 12, lg = 16, xl = 24, gutter = 32},
+    radius = {window = 16, popover = 14, field = uis.TouchEnabled and 14 or 9, selection = 10, key = 7},
+    row = uis.TouchEnabled and 48 or 36,
+    field = uis.TouchEnabled and 48 or 32,
+    settings = {minWidth = 264, maxWidth = 400, inset = 16},
+    search = {height = uis.TouchEnabled and 44 or 36, radius = 10, inset = 38},
+    menu = {radius = 14, minWidth = 182, maxShare = 0.66, row = uis.TouchEnabled and 44 or 36, inset = 43, edge = 8, line = 1.275},
+    tab = {height = uis.TouchEnabled and 48 or 42, padding = 10, indicator = 2, overflow = uis.TouchEnabled and 38 or 30},
+    navigation = {inset = 12, icon = 16, leading = 40, row = uis.TouchEnabled and 46 or 36, hit = 44, pill = 32},
+    hit = uis.TouchEnabled and 44 or 34,
+    switch = {width = 38, height = 22, on = 16, off = 12, touchWidth = 50},
+    rail = 4,
+    thumb = 18,
+    windowButtons = {diameter = 14, pitch = 23, first = 27, middle = 26},
+    compactAt = 676,
+    pairAt = uis.TouchEnabled and 564 or 528,
+    reduce = false,
+}
+pcall(function()
+    ui.reduce = gui_service.ReducedMotionEnabled
+end)
+local menu_corner_radius = ui.radius.window
 
 local function defer_window_layout(screen, refresh)
     local pending = paused_layouts[screen]
@@ -578,9 +613,69 @@ local fonts = {
     local semibold_bounds = medium_bounds and measure_text("Inter", semibold, 14, 200)
     if medium_bounds and medium_bounds.X > 0 and semibold_bounds and semibold_bounds.X > 0 then
         fonts.small, fonts.font = medium, semibold
+        local bold = Font.fromId(inter_id, Enum.FontWeight.Bold)
+        local normal = Font.fromId(inter_id, Enum.FontWeight.Regular)
+        if measure_text("Inter", bold, ui.type.title, 200) then fonts.bold = bold end
+        if measure_text("Inter", normal, ui.type.body, 200) then fonts.regular = normal end
     end
 end
+fonts.bold = fonts.bold or fonts.font
+fonts.regular = fonts.regular or Font.fromEnum(Enum.Font.Gotham)
 
+-- TextService already includes Roblox's preferred text size. Re-measure rather than
+-- multiplying TextSize again. A single listener handles both active and cached pages.
+ui.measurements = {}
+function ui.on_text_change(owner, callback)
+    ui.measurements[owner] = callback
+    owner.Destroying:Once(function() ui.measurements[owner] = nil end)
+end
+
+function ui.width(text, font, size)
+    local bounds = measure_text(text, font, size, 100000)
+        or text_service:GetTextSize(text, size, Enum.Font.GothamBold, vec2(100000, 10000))
+    return math.ceil(bounds.X)
+end
+
+-- Roblox may report a single automatic line just after a lane changes width.
+-- Measure again only when a label changes or has to break onto multiple lines.
+function ui.text_size(text, size)
+    return text:find("[\234-\237][\128-\191][\128-\191]") and size + 2 or size
+end
+
+function ui.wrap(label, size)
+    local screen = library.items
+    local last_text, last_width, natural, revision
+    label.TextWrapped, label.AutomaticSize = true, Enum.AutomaticSize.None
+    local function fit()
+        if not label.Parent or defer_window_layout(screen, fit) then return end
+        local width, text = floor(label.AbsoluteSize.X), label.Text
+        if width < 8 or (width == last_width and text == last_text) then return end
+        if text ~= last_text then natural = nil end
+        last_width, last_text = width, text
+        local token = {}
+        revision = token
+        local font_size = ui.text_size(text, size)
+        label.TextSize = font_size
+        local function bounds(w)
+            return measure_text(text, label.FontFace, font_size, w)
+                or text_service:GetTextSize(text, font_size, Enum.Font.GothamMedium, vec2(w, 10000))
+        end
+        local intrinsic = natural or bounds(100000)
+        if revision ~= token then return end
+        natural = intrinsic
+        local measured = intrinsic.X <= width and intrinsic or bounds(max(1, width - 1))
+        if revision ~= token or not label.Parent then return end
+        local x = label.Size.X
+        label.Size = dim2(x.Scale, x.Offset, 0, math.ceil(measured.Y))
+    end
+    label:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+    label:GetPropertyChangedSignal("Text"):Connect(fit)
+    ui.on_text_change(label, function()
+        last_text, natural = nil, nil
+        fit()
+    end)
+    task.defer(fit)
+end
 local function print_table(tbl, indent)
     indent = indent or 0
     local prefix = string.rep("  ", indent)
@@ -599,6 +694,10 @@ end
 -- Library functions 
 -- Misc functions
     local function tween_properties(obj, properties, info)
+        if ui.reduce then
+            for property, value in pairs(properties) do set_ui_property(obj, property, value) end
+            return
+        end
         local other = {}
         for property, value in pairs(properties) do
             local resolved, entry = resolve_ui_property(obj, property, value)
@@ -700,7 +799,7 @@ end
                     viewport_y = max(frame.AbsoluteSize.Y, viewport_y)
                 end
 
-                local compact_resize = uis.TouchEnabled or (screen and active_theme == "IpadOS")
+                local compact_resize = uis.TouchEnabled or screen ~= nil
                 local min_width = compact_resize and min(original_size.X.Offset, 340) or original_size.X.Offset
                 local min_height = compact_resize and min(original_size.Y.Offset, 320) or original_size.Y.Offset
                 local current_size = dim2(
@@ -818,7 +917,7 @@ end
                     clamp(y, half_height, max(half_height, viewport.Y - (size.Y - half_height)))
                 )
             end
-            position = position:Lerp(target, 1 - math.exp(-dt * 18))
+            position = ui.reduce and target or position:Lerp(target, 1 - math.exp(-dt * 18))
             if (target - position).Magnitude < 0.5 then
                 position = target
                 stop_following()
@@ -876,27 +975,29 @@ end
             return 
         end
         
-        local list = {}
         local game_config_path = library.directory .. "/configs/" .. library.game_id
-        
-        if not isfolder(game_config_path) then
-            makefolder(game_config_path)
-        end
-        
-        for idx, file in listfiles(game_config_path) do
-            local name = file:match("([^/\\]+)%.cfg$") or file:match("([^/\\]+)$")
-            if name and name ~= "" and not name:find("autoload") then
-                list[#list + 1] = name
+        local ok, list = pcall(function()
+            if not isfolder(game_config_path) then makefolder(game_config_path) end
+            local names = {}
+            for _, file in listfiles(game_config_path) do
+                local name = file:match("([^/\\]+)%.cfg$")
+                if name and name ~= "" then insert(names, name) end
             end
+            table.sort(names, function(a, b) return a:lower() < b:lower() end)
+            return names
+        end)
+        local items = config_holder.items
+        config_holder.read_error = not ok
+        if not ok then
+            config_holder.set_visible(false)
+            config_holder.refresh_options({})
+            items.sub_text.Text = "Couldn’t read configs"
+            return
         end
-
         config_holder.refresh_options(list)
         config_holder.set(flags.config_name_text)
-
-        local items = config_holder.items
         if #list == 0 then
             config_holder.set_visible(false)
-            config_holder.open = false
             items.sub_text.Text = "No saved configs"
         end
     end
@@ -932,11 +1033,11 @@ end
         if not ok then error(err, 0) end
     end
 
-    function library:load_config(config_json) 
+    local function apply_config(config_json)
         local success, config = pcall(function() return http_service:JSONDecode(config_json) end)
-        if not success then
+        if not success or type(config) ~= "table" then
             warn("The config file format is incorrect.")
-            return
+            return false
         end
         
         for flag, v in pairs(config) do 
@@ -960,6 +1061,11 @@ end
                 end
             end 
         end 
+        return true
+    end
+
+    function library:load_config(config_json)
+        apply_config(config_json)
     end
 
     function library:get_auto_load_config()
@@ -983,25 +1089,23 @@ end
     end
 
     function library:auto_load_config()
-        local config_name = library:get_auto_load_config()
-        
-        if config_name then
-            local config_path = library.directory .. "/configs/" .. library.game_id .. "/" .. config_name .. ".cfg"
-            
-            if isfile(config_path) then
+        local ok, name = pcall(library.get_auto_load_config, library)
+        if ok and not name then return end
+        local applied = false
+        if ok then
+            local path = library.directory .. "/configs/" .. library.game_id .. "/" .. name .. ".cfg"
+            ok, applied = pcall(function()
+                if not isfile(path) then return false end
                 task.wait(1)
-                library:load_config(readfile(config_path))
-                notifications:create_notification({
-                    name = "Auto Load", 
-                    info = "Loaded config:\n" .. config_name
-                })
-            else
-                notifications:create_notification({
-                    name = "Auto Load Error", 
-                    info = "Config not found:\n" .. config_name
-                })
-            end
+                if not library then return false end
+                return apply_config(readfile(path))
+            end)
         end
+        if not library then return end
+        notifications:create_notification({
+            name = ok and applied and "Config loaded" or "Couldn’t auto-load",
+            info = ok and name or "Check the config file and try again.",
+        })
     end
     
     function library:round(number, float)
@@ -1038,8 +1142,20 @@ end
         return connection 
     end
 
+    pcall(function()
+        library:connection(gui_service:GetPropertyChangedSignal("ReducedMotionEnabled"), function()
+            ui.reduce = gui_service.ReducedMotionEnabled
+        end)
+        library:connection(gui_service:GetPropertyChangedSignal("PreferredTextSize"), function()
+            for owner, refresh in pairs(ui.measurements) do
+                if owner.Parent then task.defer(refresh) end
+            end
+        end)
+    end)
+
     local active_dropdown
     function library:close_element(new_path)
+        if ui.cancel_config_action then ui.cancel_config_action() end
         if active_dropdown then active_dropdown.set_visible(false) end
         local open_element = library.current_open
         library.current_open = new_path or nil
@@ -1128,8 +1244,8 @@ end
 --
 
 -- Library element functions
-    local sidebar_width = 174
-    local header_height = 58
+    local sidebar_width = 192
+    local header_height = uis.TouchEnabled and 60 or 52
     local page_search = setmetatable({}, {__mode = "k"})
     local window_layouts = setmetatable({}, {__mode = "k"})
     local page_windows = setmetatable({}, {__mode = "k"})
@@ -1156,6 +1272,10 @@ end
     end
 
     local function play_page_entrance(holder, page)
+        if ui.reduce then
+            holder.GroupTransparency, page.Position = 0, dim2()
+            return
+        end
         local entrances = page_entrances[page]
         holder.GroupTransparency = 0.38
         page.Position = dim_offset(0, 9)
@@ -1190,7 +1310,7 @@ end
             if value then viewport.Visible = true end
             viewport.ClipsDescendants = true
             local target = value and 1 or 0
-            if not animate then
+            if not animate or ui.reduce then
                 progress.Value = target
                 render()
                 viewport.Visible = value
@@ -1229,7 +1349,7 @@ end
         gui.Parent = lp:WaitForChild("PlayerGui")
     end
 
-    local control_corner_radius = 12
+    local control_corner_radius = ui.radius.field
 
     local function round_panel(parent, radius, stroke, stroke_transparency)
         library:create("UICorner", {Parent = parent, CornerRadius = dim(0, radius)})
@@ -1323,7 +1443,7 @@ end
         layer.Size = dim2(1, 0, 1, 0)
         layer.ZIndex = 0
         layer.BackgroundTransparency = 1
-        layer.ImageTransparency = 0.035
+        layer.ImageTransparency = 0.02
         layer.Visible = false
         round_panel(layer, frame:FindFirstChildOfClass("UICorner").CornerRadius.Offset)
         layer.Destroying:Once(function() image:Destroy() end)
@@ -1366,7 +1486,7 @@ end
                 local right = x < size.X - 1 and samples[i + 1] or tint
                 local vertical = (samples[i - size.X] or tint):Lerp(samples[i + size.X] or tint, 0.5)
                 local average = left:Lerp(right, 0.5):Lerp(vertical, 0.5)
-                local c = tint:Lerp(average, 0.65):Lerp(base, modal and 0.55 or 0.65)
+                local c = tint:Lerp(average, 0.65):Lerp(base, modal and 0.9 or 0.96)
                 local offset = (i - 1) * 4
                 buffer.writeu8(pixels, offset, math.round(c.R * 255))
                 buffer.writeu8(pixels, offset + 1, math.round(c.G * 255))
@@ -1424,7 +1544,7 @@ end
                 if style.shadow then shadow = ipad.shadow(object, unpack(style.shadow)) end
                 if style.thumb then
                     stroke = library:create("UIStroke", {
-                        Parent = object, Color = hex("8292AA"), Transparency = shadow and 0.63 or 0.22,
+                        Parent = object, Color = hex("71849F"), Transparency = shadow and 0.5 or 0.16,
                         ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
                     })
                 end
@@ -1459,50 +1579,163 @@ end
         end
     end
 
-    local function create_search_icon(parent, compact)
-        local icon = library:create("Frame", {
-            Parent = parent, Name = "SearchIcon", BackgroundTransparency = 1,
-            AnchorPoint = vec2(0, 0.5), Size = compact and dim_offset(12, 12) or dim_offset(18, 18),
-            Position = dim2(0, compact and 8 or 12, 0.5, 0),
+    -- Lucide image IDs from github.com/dawid-scripts/Fluent/blob/master/src/Icons.lua.
+    -- Keep these local so opening the window never needs a remote icon script.
+    ui.icons = {
+        chevron = "rbxassetid://10709790948",
+        chevronUp = "rbxassetid://10709791523",
+        chevronLeft = "rbxassetid://10709791281",
+        chevronRight = "rbxassetid://10709791437",
+        check = "rbxassetid://10709790644",
+        search = "rbxassetid://10734943674",
+        refresh = "rbxassetid://10734933222",
+        clear = "rbxassetid://10747383819",
+        bell = "rbxassetid://10709775704",
+        more = "rbxassetid://10734897250",
+        settings = "rbxassetid://10734950309",
+        sidebar = "rbxassetid://10734954301",
+        overview = "rbxassetid://10723424838",
+        appearance = "rbxassetid://10734963191",
+        profile = "rbxassetid://10747373176",
+        home = "rbxassetid://10723407389",
+        audio = "rbxassetid://10747375679",
+        music = "rbxassetid://10734905958",
+        interface = "rbxassetid://10734896881",
+        themes = "rbxassetid://10734910430",
+        shortcuts = "rbxassetid://10723416765",
+        players = "rbxassetid://10747373426",
+        visuals = "rbxassetid://10723346959",
+        configs = "rbxassetid://10723387563",
+        about = "rbxassetid://10723415903",
+        tools = "rbxassetid://10747383470",
+        help = "rbxassetid://10723406988",
+        favorites = "rbxassetid://10734966248",
+    }
+
+    function ui.icon(parent, name, image, size, tint, position)
+        return library:create("ImageLabel", {
+            Parent = parent, Name = name, BackgroundTransparency = 1, BorderSizePixel = 0,
+            AnchorPoint = vec2(0.5, 0.5), Position = position or dim2(0.5, 0, 0.5, 0),
+            Size = dim_offset(size, size), Image = image, ImageColor3 = tint,
         })
-        local lens_size = compact and 8 or 12
-        local lens = library:create("Frame", {
-            Parent = icon, Name = "Lens", BackgroundTransparency = 1,
-            Position = compact and dim_offset(1, 1) or dim2(1 / 12, 0, 1 / 12, 0),
-            Size = dim_offset(lens_size, lens_size),
-        })
-        round_panel(lens, 7)
-        library:create("UIStroke", {
-            Parent = lens, ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-            Color = palette.search_icon, Thickness = compact and 1 or 1.5,
-        })
-        local handle = library:create("Frame", {
-            Parent = icon, Name = "Handle", BackgroundColor3 = palette.search_icon, BorderSizePixel = 0,
-            AnchorPoint = vec2(0.5, 0.5), Position = compact and dim_offset(9, 9) or dim_offset(14, 14),
-            Size = compact and dim_offset(5, 1) or dim_offset(7, 2), Rotation = 45,
-        })
-        round_panel(handle, 2)
     end
 
-    local function create_bell(parent, position, tint)
-        local icon = library:create("Frame", {
-            Parent = parent, Name = "Bell", Position = position, AnchorPoint = vec2(0.5, 0.5),
-            Size = dim_offset(16, 16), BackgroundTransparency = 1, ZIndex = parent.ZIndex + 1,
+    local function create_search_icon(parent)
+        return ui.icon(parent, "SearchIcon", ui.icons.search, 18, palette.search_icon, dim2(0, 20, 0.5, 0))
+    end
+    function ui.focus_ring(surface, input)
+        local ring = library:create("UIStroke", {
+            Parent = surface, ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+            Color = accent_color(palette.accent_ink), Thickness = 1.5, Transparency = 1,
         })
-        local pieces = {
-            {name = "Body", x = 3, y = 2, width = 10, height = 10, radius = 5},
-            {name = "Rim", x = 2, y = 10, width = 12, height = 2, radius = 1},
-            {name = "Clapper", x = 6, y = 13, width = 4, height = 2, radius = 1},
-        }
-        for _, piece in ipairs(pieces) do
-            local part = library:create("Frame", {
-                Parent = icon, Name = piece.name, Position = dim_offset(piece.x, piece.y),
-                Size = dim_offset(piece.width, piece.height), BackgroundColor3 = tint,
-                BorderSizePixel = 0, ZIndex = icon.ZIndex,
-            })
-            round_panel(part, piece.radius)
+        input.Focused:Connect(function() motion(ring, {Transparency = 0.12}, 0.12) end)
+        input.FocusLost:Connect(function() motion(ring, {Transparency = 1}, 0.14) end)
+    end
+
+    function ui.search_field(surface, input, inset)
+        ui.focus_ring(surface, input)
+        local clear = library:create("TextButton", {
+            Parent = surface, Name = "ClearSearch", BackgroundTransparency = 1, Text = "",
+            AnchorPoint = vec2(1, 0), Position = dim2(1, 0, 0, 0),
+            Size = dim2(0, ui.hit, 1, 0), Visible = false, AutoButtonColor = false,
+        })
+        ui.icon(clear, "Clear", ui.icons.clear, 16, palette.muted)
+        local function fit()
+            clear.Visible = input.Text ~= ""
+            input.Size = dim2(1, -inset - (clear.Visible and ui.hit or 10), 1, 0)
         end
-        return icon
+        input:GetPropertyChangedSignal("Text"):Connect(fit)
+        clear.Activated:Connect(function()
+            input.Text = ""
+            if surface:GetAttribute("CompactSearch") then
+                input:ReleaseFocus()
+            elseif not uis.TouchEnabled then
+                input:CaptureFocus()
+            end
+        end)
+        fit()
+        return clear
+    end
+
+    function ui.chevron(parent)
+        return ui.icon(parent, "Chevron", ui.icons.chevron, 16, palette.muted)
+    end
+
+    -- Each resting state uses an unrotated texture. Carry over the current angle on reversal.
+    function ui.face_chevron(icon, open, animate)
+        local image = open and ui.icons.chevronUp or ui.icons.chevron
+        local angle = icon.Rotation
+        if icon.Image ~= image then
+            angle += open and -180 or 180
+            icon.Image = image
+        end
+        if animate and not ui.reduce then
+            icon.Rotation = angle
+            motion(icon, {Rotation = 0}, 0.18)
+        else
+            icon.Rotation = 0
+        end
+    end
+
+    -- Extend the touch area into the gap on the left, keeping the right edge aligned.
+    function ui.switch_target(button, activate)
+        button.Activated:Connect(activate)
+        if not uis.TouchEnabled or button.Size.Y.Offset >= ui.hit then return end
+        local target = library:create("TextButton", {
+            Parent = button, Name = "TouchArea", Text = "", AutoButtonColor = false, Selectable = false,
+            AnchorPoint = vec2(1, 0.5), Position = dim2(1, 0, 0.5, 0),
+            Size = dim_offset(max(button.Size.X.Offset, ui.switch.touchWidth), ui.hit),
+            BackgroundTransparency = 1,
+        })
+        target.Activated:Connect(activate)
+    end
+
+    -- Section and control switches share the same travel, inset and theme roles.
+    function ui.switch_art(button)
+        local size = ui.switch
+        button.Size = dim_offset(size.width, size.height)
+        round_panel(button, size.height)
+        local inner = library:create("Frame", {
+            Parent = button, Name = "Track", Size = dim2(1, 0, 1, 0), BackgroundTransparency = 1,
+        })
+        local diameter = size.on
+        local knob = library:create("Frame", {
+            Parent = inner, Name = "Thumb", Size = dim_offset(diameter, diameter), BorderSizePixel = 0,
+        })
+        round_panel(knob, diameter)
+        ipad.surface(knob, {shadow = {2, 1, 0.18}})
+        local function render(on, duration)
+            local track = on and accent_color(palette.switch_on) or palette.switch_off
+            local tint = on and palette.on_accent or palette.knob_off
+            local d = on and size.on or size.off
+            local inset = (size.height - d) / 2
+            local pos = on and dim2(1, -d - inset, 0, inset) or dim_offset(inset, inset)
+            if duration then
+                motion(button, {BackgroundColor3 = track}, duration)
+                motion(knob, {BackgroundColor3 = tint, Position = pos, Size = dim_offset(d, d)}, duration)
+            else
+                set_ui_property(button, "BackgroundColor3", track)
+                set_ui_property(knob, "BackgroundColor3", tint)
+                knob.Position, knob.Size = pos, dim_offset(d, d)
+            end
+        end
+        return inner, knob, render
+    end
+
+    function ui.hover(button, is_selected, highlight)
+        local function render(inside)
+            if is_selected and is_selected() then return end
+            motion(highlight or button, {BackgroundTransparency = inside and 0.45 or 1}, 0.12)
+        end
+        button.MouseEnter:Connect(function() render(true) end)
+        button.MouseLeave:Connect(function() render(false) end)
+        button.SelectionGained:Connect(function() render(true) end)
+        button.SelectionLost:Connect(function() render(false) end)
+    end
+    local function create_bell(parent, position, tint)
+        local bell = ui.icon(parent, "Bell", ui.icons.bell, 18, tint, position)
+        bell.ZIndex = parent.ZIndex + 1
+        return bell
     end
 
     local function refresh_search(window)
@@ -1554,15 +1787,22 @@ end
         viewport.CurrentCamera = logo_camera
         local center = model:IsA("BasePart") and model.Position or model:GetPivot().Position
         local orbit_radius = 4.5
-        local phase = 0
+        -- The logo faces along Z. Keep the readable face still between short turns.
+        local phase = math.pi / 2
+        local elapsed = 0
         local function update()
             logo_camera.CFrame = CFrame.lookAt(center + vec3(math.cos(phase) * orbit_radius, 0, math.sin(phase) * orbit_radius), center)
         end
         update()
         library:connection(run.RenderStepped, function(dt)
-            if screen.Enabled then
-                phase += dt
-                update()
+            if screen.Enabled and viewport.Visible and not ui.reduce then
+                elapsed = (elapsed + dt) % 7
+                local t = clamp((elapsed - 4.8) / 2, 0, 1)
+                local angle = math.pi / 2 + 2 * math.pi * (t * t * (3 - 2 * t))
+                if phase ~= angle then
+                    phase = angle
+                    update()
+                end
             end
         end)
     end
@@ -1574,239 +1814,132 @@ end
             and point.Y >= top.Y and point.Y <= top.Y + size.Y
     end
 
+    -- The visible circles are fixed. Only their symbols change on hover.
+    -- Hit regions meet halfway between adjacent centers and never overlap.
     local function create_window_controls(parent)
-        local touch = uis.TouchEnabled
-        local reserved_width = touch and 104 or 84
-        local open_width = reserved_width - 8
-        local idle_height, open_height = touch and 26 or 22, math.round(open_width * 289 / 696)
-        local idle_width = math.round(idle_height * 102 / 54)
-        local idle_diameter, open_diameter = math.round(idle_height * 16 / 54), math.round(open_width * 156 / 696)
-        local idle_spacing, open_spacing = 0.238, 0.302
-        local idle_hit_size, open_hit_size = 9, touch and 26 or 18
+        local spec = ui.windowButtons
+        local diameter, pitch = spec.diameter, spec.pitch
+        local half = floor(pitch / 2)
+        local target_height = uis.TouchEnabled and 44 or 28
+        local group = library:create("Frame", {
+            Parent = parent, Name = "WindowControls", BackgroundTransparency = 1, ZIndex = 4,
+            Position = dim_offset(spec.first - half, spec.middle - target_height / 2),
+            Size = dim_offset(pitch * 3, target_height),
+        })
         local actions = {
-            {"Close", rgb(218, 87, 77), rgb(255, 38, 43), rgb(102, 20, 13)},
-            {"Minimize", rgb(230, 170, 49), rgb(255, 184, 1), rgb(104, 55, 2)},
-            {"Maximize", rgb(80, 174, 69), rgb(13, 193, 61), rgb(4, 82, 20)},
+            {name = "Close", fill = hex("FF5C60"), ink = hex("8A272A")},
+            {name = "Minimize", fill = hex("FAC800"), ink = hex("8A6600")},
+            {name = "Maximize", fill = hex("35C759"), ink = hex("166C2E")},
         }
-        local glass_colors = {
-            {idle = hex("EF5B51"), face = hex("FF0F16"), glyph = hex("550500")},
-            {idle = hex("F3B83B"), face = hex("FAB805"), glyph = hex("5D2300")},
-            {idle = hex("57BC50"), face = hex("09B63A"), glyph = hex("0C5D08")},
-        }
-        local pill = library:create("TextButton", {
-            Parent = parent, Name = "WindowControls", Text = "", AutoButtonColor = false, ZIndex = 4,
-            AnchorPoint = vec2(1, 0.5), Size = dim_offset(idle_width, idle_height), BorderSizePixel = 0,
-            BackgroundColor3 = palette.heading_text, BackgroundTransparency = 0.87,
-        })
-        round_panel(pill, 99)
-        local rim = library:create("UIStroke", {
-            Parent = pill, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Color = palette.heading_text, Transparency = 0.77,
-        })
-
-        local glass, expanded, version = false, false, 0
-        local hover, held, consumed
-        local glass_width = touch and 104 or 96
-        local transitions = {}
-        local function set_expanded(value, reset)
-            if expanded == value and not reset then return end
-            expanded = value
-            version += 1
-            if hover then motion(hover, {BackgroundTransparency = 1}, 0.09) end
-            local width = glass and glass_width or open_width
-            local height = glass and math.round(width * 0.415) or open_height
-            local duration = glass and (value and 0.38 or 0.27) or 0.19
-            local function transition(object, props, seconds)
-                if transitions[object] then transitions[object]:Cancel() end
-                if reset then
-                    for property, target in pairs(props) do object[property] = target end
-                else
-                    local info = TweenInfo.new(seconds or duration, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-                    transitions[object] = tween_service:Create(object, info, props)
-                    transitions[object]:Play()
+        local held, consumed, hover_id
+        local function symbols(visible)
+            for i, action in ipairs(actions) do
+                local origin = group.AbsolutePosition
+                for _, line in ipairs(action.glyph) do
+                    -- Rotated lines are rasterized at subpixel origins, unlike the round faces.
+                    if visible and i == 1 then
+                        line.Position = dim2(0.5 + (math.round(origin.X) - origin.X) / diameter, 0,
+                            0.5 + (math.round(origin.Y) - origin.Y) / diameter, 0)
+                    end
+                    line.Visible = visible
                 end
-            end
-            transition(pill, {Size = value and dim_offset(width, height) or dim_offset(idle_width, idle_height)})
-            for index, action in ipairs(actions) do
-                local diameter = value and math.round(width * 156 / 696) or idle_diameter
-                local hit_size = value and (glass and floor(width * 0.30) or open_hit_size) or idle_hit_size
-                local center_x = 0.5 + (index - 2) * (value and open_spacing or idle_spacing)
-                transition(action.button, {
-                    Size = dim_offset(hit_size, hit_size),
-                    Position = dim2(center_x, 0, 0.5, 0),
-                })
-                local tint = glass_colors[index]
-                transition(action.face, {
-                    Size = dim_offset(diameter, diameter),
-                    BackgroundColor3 = glass and (value and tint.face or tint.idle) or (value and action[3] or action[2]),
-                })
-                if action.bloom and (glass or reset) then
-                    transition(action.bloom, {Transparency = value and 0.62 or 0.94})
-                end
-                for _, stroke in ipairs(action.glyph) do
-                    if reset then stroke.BackgroundColor3 = glass and tint.glyph or action[4] end
-                    transition(stroke, {BackgroundTransparency = value and 0 or 1}, glass and 0.24 or 0.16)
-                end
-            end
-            if reset then table.clear(transitions) end
-            if value then
-                local current = version
-                task.delay(3, function()
-                    if pill.Parent and version == current and not actions.menu_open then set_expanded(false) end
-                end)
             end
         end
-
-        local function begin_hold(input)
-            if not glass or held or (input.UserInputType ~= Enum.UserInputType.Touch
-                and input.UserInputType ~= Enum.UserInputType.MouseButton1) then return end
-            held, consumed = input, nil
-            local start = input.Position
-            task.delay(0.48, function()
-                if held ~= input or not glass or not pill.Parent or not parent.Interactable
-                    or (input.Position - start).Magnitude > 12 then return end
-                consumed = input
-                actions.show_menu()
-            end)
+        local function cancel_hover()
+            hover_id = nil
+            if not actions.menu_open then symbols(false) end
         end
-
         for index, action in ipairs(actions) do
             local button = library:create("TextButton", {
-                Parent = pill, Name = action[1], Text = "", AutoButtonColor = false, BorderSizePixel = 0,
-                AnchorPoint = vec2(0.5, 0.5), Position = dim2(0.5 + (index - 2) * idle_spacing, 0, 0.5, 0),
-                Size = dim_offset(idle_hit_size, idle_hit_size), BackgroundTransparency = 1,
+                Parent = group, Name = action.name, Text = "", AutoButtonColor = false,
+                Position = dim_offset((index - 1) * pitch, 0),
+                Size = dim_offset(pitch, target_height), BackgroundTransparency = 1,
             })
             local face = library:create("Frame", {
-                Parent = button, Name = "Face", BorderSizePixel = 0,
-                AnchorPoint = vec2(0.5, 0.5), Position = dim2(0.5, 0, 0.5, 0),
-                Size = dim_offset(idle_diameter, idle_diameter), BackgroundColor3 = action[2],
+                Parent = button, Name = "Face", BorderSizePixel = 0, BackgroundColor3 = action.fill,
+                Position = dim_offset(half - diameter / 2, (target_height - diameter) / 2),
+                Size = dim_offset(diameter, diameter),
             })
-            round_panel(face, 99)
-            action.button, action.face, action.glyph = button, face, {}
-            local glyph_center_x = 0.5 + (index == 3 and -0.5 or 0.5) / open_diameter
-            local glyph_center_y = 0.5 + (index == 3 and 0.6 or 0.5) / open_diameter
-            local function mark(x, y, width, height, angle, radius)
-                local stroke = library:create("Frame", {
-                    Parent = face, BackgroundColor3 = action[4], BackgroundTransparency = 1,
-                    BorderSizePixel = 0, Size = dim2(width, 0, height, 0), Rotation = angle,
-                    AnchorPoint = vec2(0.5, 0.5), Position = dim2(glyph_center_x + x, 0, glyph_center_y + y, 0),
+            round_panel(face, diameter)
+            action.glyph = {}
+            local function mark(dx, dy, w, h, angle)
+                local line = library:create("Frame", {
+                    Parent = face, Name = "Symbol", BackgroundColor3 = action.ink, BorderSizePixel = 0,
+                    AnchorPoint = vec2(0.5, 0.5), Position = dim2(0.5, dx, 0.5, dy),
+                    Size = dim_offset(w, h), Rotation = angle, Visible = false,
                 })
-                library:create("UICorner", {Parent = stroke, CornerRadius = dim(radius or 0.5, 0)})
-                insert(action.glyph, stroke)
-                return stroke
+                round_panel(line, 1)
+                insert(action.glyph, line)
+                return line
             end
             if index == 1 then
-                mark(0, 0, 0.5, 0.09, 45)
-                mark(0, 0, 0.5, 0.09, -45)
+                mark(0, 0, 9, 2, 45)
+                mark(0, 0, 9, 2, -45)
             elseif index == 2 then
-                mark(0, 0, 0.4, 0.09, 0)
+                mark(0, 0, 8, 2, 0)
             else
                 for _, side in ipairs({-1, 1}) do
-                    local triangle = mark(side * 0.064, side * 0.064, 0.3, 0.3, side == -1 and 0 or 180, 0.21)
+                    local triangle = mark(side, side, 6, 6, side == -1 and 0 or 180)
                     library:create("UIGradient", {
                         Parent = triangle, Rotation = 45,
-                        Transparency = numseq({numkey(0, 0), numkey(0.48, 0), numkey(0.52, 1), numkey(1, 1)}),
+                        Transparency = numseq({numkey(0, 0), numkey(0.46, 0), numkey(0.54, 1), numkey(1, 1)}),
                     })
                 end
             end
-            button.InputBegan:Connect(begin_hold)
             button.MouseEnter:Connect(function()
-                if glass and expanded and hover then
-                    motion(hover, {Position = dim2(0.5 + (index - 2) * open_spacing, 0, 0.5, 0),
-                        BackgroundTransparency = 0.89}, 0.13)
-                end
+                if uis:GetLastInputType() == Enum.UserInputType.Touch then return end
+                symbols(true)
+                if index ~= 3 or active_theme ~= "IpadOS" then return end
+                local ticket = {}
+                hover_id = ticket
+                task.delay(0.62, function()
+                    if hover_id == ticket and group.Parent and parent.Interactable and not held
+                        and not library.current_open and not active_dropdown and not actions.menu_open then
+                        actions.show_menu()
+                    end
+                end)
+            end)
+            button.MouseLeave:Connect(function()
+                if index == 3 then hover_id = nil end
+            end)
+            button.SelectionGained:Connect(function() symbols(true) end)
+            button.SelectionLost:Connect(cancel_hover)
+            button:GetPropertyChangedSignal("GuiState"):Connect(function()
+                local pressed = button.GuiState == Enum.GuiState.Press
+                face.BackgroundColor3 = pressed and action.fill:Lerp(action.ink, 0.28) or action.fill
+            end)
+            button.InputBegan:Connect(function(input)
+                if input.UserInputType ~= Enum.UserInputType.Touch and input.UserInputType ~= Enum.UserInputType.MouseButton1 then return end
+                hover_id, held, consumed = nil, input, nil
+                if index ~= 3 or active_theme ~= "IpadOS" then return end
+                local start = input.Position
+                task.delay(0.48, function()
+                    if held ~= input or not group.Parent or not parent.Interactable or (input.Position - start).Magnitude > 12 then return end
+                    consumed = input
+                    actions.show_menu()
+                end)
             end)
             button.Activated:Connect(function(input)
-                if actions.menu_open or (consumed and input == consumed) then return end
-                if expanded then
-                    set_expanded(false)
-                    if action.run then action.run() end
-                else
-                    set_expanded(true)
-                end
+                if actions.menu_open or (consumed and consumed == input) then return end
+                cancel_hover()
+                if action.run then action.run() end
             end)
         end
-
-        pill.InputBegan:Connect(begin_hold)
-        pill.MouseLeave:Connect(function()
-            if held and held.UserInputType == Enum.UserInputType.MouseButton1 then held = nil end
-            if hover then motion(hover, {BackgroundTransparency = 1}, 0.14) end
-        end)
-        library:connection(uis.InputChanged, function(input)
-            if held and held.UserInputType == Enum.UserInputType.MouseButton1
-                and input.UserInputType == Enum.UserInputType.MouseMovement
-                and (input.Position - held.Position).Magnitude > 12 then
-                held = nil
-            end
-        end)
+        group.MouseLeave:Connect(cancel_hover)
         library:connection(uis.InputEnded, function(input)
-            if input == held or (held and input.UserInputType == Enum.UserInputType.MouseButton1
-                and held.UserInputType == input.UserInputType) then held = nil end
+            if held == input then held = nil end
         end)
         library:connection(uis.WindowFocusReleased, function()
             held = nil
+            cancel_hover()
             if actions.menu_open then library:close_element() end
         end)
-        pill.Activated:Connect(function(input)
-            if actions.menu_open or (consumed and input == consumed) then return end
-            if not expanded then set_expanded(true) end
-        end)
-        library:connection(uis.InputBegan, function(input)
-            local kind = input.UserInputType
-            if actions.menu_open then
-                if input.KeyCode == Enum.KeyCode.Escape then library:close_element() end
-                return
-            end
-            if expanded and ((kind == Enum.UserInputType.MouseButton1 or kind == Enum.UserInputType.Touch)
-                and not pointer_inside(pill, input.Position) or kind == Enum.UserInputType.Keyboard) then
-                set_expanded(false)
-            end
-        end)
-        local blur, shade, reflection, edge
-        ipad.bind(pill, function(enabled)
-            glass, held, consumed = enabled, nil, nil
-            if enabled and not hover then
-                blur = ipad.blur(pill, "Heavy")
-                shade = ipad.shadow(pill, 8, 3, 0.19, hex("42638A"))
-                reflection = library:create("UIGradient", {
-                    Parent = pill, Rotation = 68, Color = rgbseq({
-                        rgbkey(0, hex("C4DBFF")), rgbkey(0.30, hex("FFFFFF")),
-                        rgbkey(0.70, hex("FAFCFF")), rgbkey(1, hex("D5F0FF")),
-                    }),
-                })
-                edge = library:create("UIGradient", {
-                    Parent = rim, Rotation = 78, Color = rgbseq({
-                        rgbkey(0, hex("B5D5FF")), rgbkey(0.42, hex("FFFFFF")),
-                        rgbkey(0.83, hex("FFFFFF")), rgbkey(1, hex("C0E6FF")),
-                    }),
-                })
-                hover = library:create("Frame", {
-                    Parent = pill, Name = "Highlight", BackgroundColor3 = hex("23354A"),
-                    BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 0,
-                    AnchorPoint = vec2(0.5, 0.5), Position = dim2(0.5, 0, 0.5, 0), Size = dim2(0.31, 0, 0.8, 0),
-                })
-                round_panel(hover, 99)
-                for index, action in ipairs(actions) do
-                    action.bloom = ipad.shadow(action.face, 6, 3, 0.06, glass_colors[index].face)
-                end
-            end
-            if blur then blur.Enabled = enabled end
-            if shade then shade.Enabled = enabled end
-            if hover then reflection.Enabled, edge.Enabled, hover.Visible = enabled, enabled, enabled end
-            for _, action in ipairs(actions) do
-                if action.bloom then action.bloom.Enabled = enabled end
-            end
-            set_ui_property(pill, "BackgroundColor3", enabled and hex("FFFFFF") or palette.heading_text)
-            set_ui_property(rim, "Color", enabled and hex("FFFFFF") or palette.heading_text)
-            rim.Transparency = enabled and 0.1 or 0.77
-            pill.BackgroundTransparency = enabled and (blur and 0.46 or 0.18) or 0.87
-            set_expanded(false, true)
-        end)
-        return pill, actions, set_expanded, reserved_width, glass_width + 8
+        return group, actions, symbols
     end
 
     -- Only arrange this window. Keep the same targets on small screens, dimming
     -- layouts that cannot fit a usable set of controls.
-    function ipad.layout_menu(screen, pill, actions, expand, views)
+    function ipad.layout_menu(screen, controls, actions, symbols, views)
         local menu = {open = false}
         local layer = library:create("Frame", {
             Parent = screen, Name = "WindowLayouts", ZIndex = 30, Size = dim2(1, 0, 1, 0),
@@ -1842,23 +1975,29 @@ end
         label("Fill & Arrange", 83)
         local function tile(name, x, y, wide, sx, sy, ax, ay)
             local button = library:create("TextButton", {
-                Parent = panel, Name = name, Text = "", TextSize = 14, TextColor3 = hex("17181B"),
+                Parent = panel, Name = name, Text = "", TextSize = ui.type.body, TextColor3 = palette.heading_text,
                 Position = dim_offset(x, y), Size = dim_offset(wide and 192 or 48, 42),
                 BackgroundTransparency = 1, BackgroundColor3 = hex("7891AD"), AutoButtonColor = false,
                 BorderSizePixel = 0, FontFace = fonts.small,
             })
             round_panel(button, 13)
-            local icon = library:create("Frame", {
-                Parent = button, Name = "Layout", BackgroundTransparency = 1,
-                Position = dim_offset(12, 12), Size = dim_offset(24, 18), BorderSizePixel = 0,
-            })
-            round_panel(icon, 4, hex("20242B"))
-            local fill = library:create("Frame", {
-                Parent = icon, Name = "Fill", Size = dim_offset(math.round(20 * sx), math.round(14 * sy)),
-                Position = dim2(ax, 2 - ax * 4, ay, 2 - ay * 4), AnchorPoint = vec2(ax, ay),
-                BackgroundColor3 = hex("20242B"), BorderSizePixel = 0,
-            })
-            round_panel(fill, 2)
+            if wide then
+                button.TextXAlignment = Enum.TextXAlignment.Left
+                library:create("UIPadding", {Parent = button, PaddingLeft = dim(0, 31)})
+                ui.icon(button, "Layout", ui.icons.sidebar, 18, palette.heading_text, dim2(0, -18, 0.5, 0))
+            else
+                local icon = library:create("Frame", {
+                    Parent = button, Name = "Layout", BackgroundTransparency = 1,
+                    Position = dim_offset(12, 12), Size = dim_offset(24, 18), BorderSizePixel = 0,
+                })
+                round_panel(icon, 4, hex("20242B"))
+                local fill = library:create("Frame", {
+                    Parent = icon, Name = "Fill", Size = dim_offset(math.round(20 * sx), math.round(14 * sy)),
+                    Position = dim2(ax, 2 - ax * 4, ay, 2 - ay * 4), AnchorPoint = vec2(ax, ay),
+                    BackgroundColor3 = hex("20242B"), BorderSizePixel = 0,
+                })
+                round_panel(fill, 2)
+            end
             tiles[name] = button
             button:GetPropertyChangedSignal("GuiState"):Connect(function()
                 local state = button.GuiState
@@ -1895,47 +2034,83 @@ end
         round_panel(indicator, 16)
         local list = library:create("ScrollingFrame", {
             Parent = panel, Name = "Views", BackgroundTransparency = 1, BorderSizePixel = 0,
-            Size = dim_offset(196, 139), Position = dim_offset(10, 10), ScrollBarThickness = 2,
-            ScrollBarImageColor3 = hex("8892A4"), CanvasSize = dim2(), ScrollingDirection = Enum.ScrollingDirection.Y,
+            Position = dim_offset(8, 8), ScrollBarThickness = 0, ScrollingDirection = Enum.ScrollingDirection.Y,
+            ScrollBarImageColor3 = palette.muted, ElasticBehavior = Enum.ElasticBehavior.WhenScrollable,
+            CanvasSize = dim2(), VerticalScrollBarInset = Enum.ScrollBarInset.None,
         })
-        local function select_page(view)
-            list.Visible = view
-            for _, item in ipairs(labels) do item.Visible = not view end
-            for name, item in pairs(tiles) do item.Visible = not view or name == "Navigation" end
-            motion(indicator, {Position = dim_offset(view and 4 or 108, 4)}, 0.16)
-            if not view then return end
+        local divider = library:create("Frame", {
+            Parent = panel, Name = "ViewDivider", BackgroundColor3 = palette.border, BorderSizePixel = 0,
+            Position = dim2(0, 14, 1, -58), Size = dim2(1, -28, 0, 1),
+        })
+        -- Measure each destination. Only a menu that actually overflows needs a scroll bar.
+        local view_height, scroll = height, 0
+        local function prepare_views(room)
             list:ClearAllChildren()
-            local y = 0
+            local chrome = 72
+            local limit = math.max(ui.menu.row, room - chrome)
+            local y, focus, offsets = 0, 1, {0}
             for _, tab in ipairs(views) do
                 local source = tab.items.button
                 if not source.Parent or not source.Visible then continue end
-                local selected = source.BackgroundTransparency == 0
-                local row = library:create("TextButton", {
-                    Parent = list, Name = "Tab", Text = tab.items.name.Text, FontFace = fonts.small,
-                    TextSize = 14, TextTruncate = Enum.TextTruncate.AtEnd,
-                    TextColor3 = selected and hex("0054B7") or hex("1C1C1E"),
-                    BackgroundColor3 = hex("D5E5FA"), BackgroundTransparency = selected and 0 or 1,
-                    BorderSizePixel = 0, Size = dim_offset(190, 34), Position = dim_offset(2, y),
-                })
-                round_panel(row, 12)
+                local selected = tab.items.tab_holder.Visible
+                local row = ui.option(list, tab.items.name.Text, ui.type.body)
+                local h = ui.option_height(row, width - 66)
+                row.Name = "Tab"
+                row.Size = dim2(1, -3, 0, h)
+                row.Position = dim_offset(0, y)
+                ui.paint_option(row, selected)
+                if selected then focus = #offsets end
                 row.Activated:Connect(function()
                     library:close_element()
                     tab.open_tab()
                 end)
-                y += 36
+                y += h
+                offsets[#offsets + 1] = y
             end
+            -- Start on complete rows around the selected item, including wrapped labels.
+            local count = #offsets - 1
+            local span = min(count, 6)
+            local first = clamp(focus - floor(span / 2), 1, count - span + 1)
+            local last = first + span - 1
+            while last > first and offsets[last + 1] - offsets[first] > limit do
+                if focus - first > last - focus then first += 1 else last -= 1 end
+            end
+            scroll = offsets[first]
+            local visible = min(limit, offsets[last + 1] - scroll)
+            list.Size = dim_offset(width - 16, visible)
             list.CanvasSize = dim_offset(0, y)
-            list.CanvasPosition = vec2()
+            list.ScrollBarThickness = y > visible and 2 or 0
+            view_height = visible + chrome
+        end
+        local function select_page(view)
+            local h = view and view_height or height
+            panel.Size = dim_offset(width, h)
+            tiles.Navigation.Position = dim_offset(12, h - 53)
+            list.Visible, divider.Visible = view, view
+            if view then list.CanvasPosition = vec2(0, math.round(scroll * scale.Scale)) end
+            for _, item in ipairs(labels) do item.Visible = not view end
+            for name, item in pairs(tiles) do item.Visible = not view or name == "Navigation" end
+            motion(indicator, {Position = dim_offset(view and 4 or 108, 4)}, 0.16)
         end
         for i, name in ipairs({"View", "Window"}) do
             local command = library:create("TextButton", {
-                Parent = bar, Name = name, Text = name, FontFace = fonts.font, TextSize = 14,
+                Parent = bar, Name = name, Text = name, FontFace = fonts.font, TextSize = ui.type.body,
                 TextColor3 = hex("17181B"), BackgroundTransparency = 1, ZIndex = 2,
                 Position = dim_offset(4 + (i-1) * 104, 0), Size = dim_offset(104, 40),
             })
             command.Activated:Connect(function() select_page(i == 1) end)
         end
-        outside.Activated:Connect(function() if menu.open then library:close_element() end end)
+        outside.Activated:Connect(function(input)
+            if not menu.open then return end
+            library:close_element()
+            if not input then return end
+            for _, action in ipairs(actions) do
+                if pointer_inside(controls[action.name], input.Position) and action.run then
+                    action.run()
+                    return
+                end
+            end
+        end)
         function menu.set_visible(show, from_edge)
             if show == menu.open then return end
             if show then library:close_element(menu) end
@@ -1943,31 +2118,40 @@ end
             bar.Visible = show and from_edge == true
             layer.Visible = show
             if not show then
-                expand(false)
+                symbols(false)
                 return
             end
-            select_page(bar.Visible)
-            expand(not bar.Visible)
+            symbols(not bar.Visible)
             local bounds = screen.AbsoluteSize
-            local pos = pill.AbsolutePosition - screen.AbsolutePosition
+            local pos = controls.AbsolutePosition - screen.AbsolutePosition
             local extra = bar.Visible and 46 or 0
-            local factor = min(1, max(0.1, (bounds.X-16)/width), max(0.1, (bounds.Y-16)/(height+extra)))
-            local main = pill.Parent
+            if bar.Visible then prepare_views(bounds.Y - extra - 16) end
+            local maximum = bar.Visible and max(height, view_height) + extra or height
+            local factor = min(1, max(0.1, (bounds.X - 16) / width), max(0.1, (bounds.Y - 16) / maximum))
+            scale.Scale = factor
+            select_page(bar.Visible)
+            local main = controls.Parent
             local anchor = main.AbsolutePosition - screen.AbsolutePosition
-            local x = bar.Visible and anchor.X + (main.AbsoluteSize.X + width * factor)/2 or pos.X + pill.AbsoluteSize.X
-            local y = bar.Visible and anchor.Y + 8 or pos.Y + pill.AbsoluteSize.Y / 2 + 28
+            local x = bar.Visible and anchor.X + (main.AbsoluteSize.X + width * factor)/2 or pos.X + width * factor
+            local y = bar.Visible and anchor.Y + 8 or pos.Y + controls.AbsoluteSize.Y / 2 + 20
             local right = clamp(x, width * factor + 8, max(width * factor + 8, bounds.X - 8))
-            local top = clamp(y, 8, max(8, bounds.Y - (height+extra) * factor - 8)) + extra * factor
-            panel.Position = dim_offset(right, top)
+            local top = clamp(y, 8, max(8, bounds.Y - maximum * factor - 8)) + extra * factor
+            panel.Position = dim_offset(right, top - 7)
             for name, button in pairs(tiles) do
                 local available, title = actions.can_arrange(name)
                 button.Interactable = available
-                button.Layout.UIStroke.Transparency = available and 0 or 0.72
-                button.Layout.Fill.BackgroundTransparency = available and 0 or 0.72
-                if title then button.Text, button.TextTransparency = title, available and 0 or 0.55 end
+                if name == "Navigation" then
+                    button.Text = title
+                    button.TextTransparency = available and 0 or 0.55
+                    button.Layout.ImageTransparency = button.TextTransparency
+                    button.Layout.Rotation = title == "Use Tab Bar" and 90 or 0
+                else
+                    button.Layout.UIStroke.Transparency = available and 0 or 0.72
+                    button.Layout.Fill.BackgroundTransparency = available and 0 or 0.72
+                end
             end
-            scale.Scale = factor * 0.82
-            motion(scale, {Scale = factor}, 0.21)
+            -- Animate the origin so a scale change never clamps the selected row out of view.
+            motion(panel, {Position = dim_offset(right, top)}, 0.2)
         end
         return menu
     end
@@ -2070,11 +2254,11 @@ end
         })
         menu_screens[items.main] = screen
         round_panel(items.main, menu_corner_radius, palette.window_border)
-        ipad.surface(items.main, {blur = "Heavy", alpha = 0.42, frost = true, shadow = {18, 6, 0.22}})
+        ipad.surface(items.main, {blur = "Heavy", alpha = 0.08, frost = true, shadow = {20, 6, 0.18}})
         library:apply_acrylic(items.main)
         local visual_scale = library:create("UIScale", {Parent = items.main, Scale = 1})
-        local pill, actions, expand_controls, normal_controls_width, glass_controls_width = create_window_controls(items.main)
-        items.window_controls = pill
+        local controls, actions, show_symbols = create_window_controls(items.main)
+        items.window_controls = controls
         local center = dim2(0.5, 0, 0.5, 0)
         local home_position = center
         local shown, moving, maximized = true, false, false
@@ -2085,10 +2269,12 @@ end
             return shown and not moving and not maximized and not geometry_tween
         end
         function input_state.can_drag(point)
-            if state.touch and (active_theme ~= "IpadOS" or point.Y > items.main.AbsolutePosition.Y + 45) then return false end
+            if point.Y > items.main.AbsolutePosition.Y + (state.compact and 44 or header_height) then return false end
+            if pointer_inside(items.multi_holder, point) or pointer_inside(items.search.Parent, point) then return false end
             if active_theme == "IpadOS" and pointer_inside(items.menu_edge, point) then return false end
             local resize = input_state.resize_handle
-            return input_state.can_move() and not pointer_inside(pill, point)
+            return input_state.can_move() and not pointer_inside(controls, point)
+                and not (state.compact and pointer_inside(items.profile, point))
                 and not (resize and resize.Visible and pointer_inside(resize, point))
         end
         local function stop_window_input()
@@ -2104,7 +2290,7 @@ end
         local sidebar_corner = library:create("UICorner", {
             Parent = items.side_frame, TopLeftRadius = outer_radius, BottomRightRadius = square,
         })
-        ipad.surface(items.side_frame, {blur = "Medium", alpha = 0.38})
+        ipad.surface(items.side_frame, {blur = "Medium", alpha = 0.18})
         local sidebar_divider = library:create("Frame", {
             Parent = items.side_frame, Position = dim2(1, -1, 0, 0),
             Size = dim2(0, 1, 1, 0), BackgroundColor3 = palette.line, BorderSizePixel = 0,
@@ -2115,19 +2301,25 @@ end
             BackgroundTransparency = 1, Ambient = rgb(180, 180, 180), LightDirection = vec3(-1, -2, -1),
         })
         items.title_label = library:create("TextLabel", {
-            Parent = items.side_frame, Name = "Title", FontFace = fonts.font,
+            Parent = items.side_frame, Name = "Title", FontFace = fonts.bold,
             Text = "AntiLua", TextColor3 = palette.brand_text,
-            TextSize = 19, TextXAlignment = Enum.TextXAlignment.Left,
+            TextSize = 20, TextXAlignment = Enum.TextXAlignment.Left,
             TextTruncate = Enum.TextTruncate.AtEnd, BackgroundTransparency = 1,
         })
-        local logo_size, logo_gap = 35, 6
-        -- Align the visible artwork and lettering using their inset from the frame edges.
-        local logo_left_space, title_right_space = 13, 2
+        local logo_size, logo_gap = 38, 2
+        -- A 38px viewport frames 22px of artwork at the resting angle.
+        local logo_inset = 8
         local brand_label = items.title_label
-        local brand_text_size = measure_text(brand_label.Text, brand_label.FontFace, brand_label.TextSize, 200)
-            or text_service:GetTextSize(brand_label.Text, brand_label.TextSize, Enum.Font.GothamBold, vec2(200, 40))
-        local brand_text_width = math.ceil(brand_text_size.X)
-        local compact_profile_width = 113
+        local brand_text_width = ui.width(brand_label.Text, brand_label.FontFace, brand_label.TextSize)
+        local function profile_text_width()
+            return min(216, 44 + max(ui.width(lp.DisplayName, fonts.font, 16), ui.width("@" .. lp.Name, fonts.regular, 12)))
+        end
+        local compact_profile_width = profile_text_width()
+        local function extra_text()
+            local box = measure_text("Mg", fonts.small, ui.type.body, 200)
+            return max(0, (box and box.Y or ui.type.body) - ui.type.body)
+        end
+        local extra = extra_text()
 
         items.button_holder = library:create("ScrollingFrame", {
             Parent = items.side_frame, Name = "Tabs", BackgroundTransparency = 1,
@@ -2138,58 +2330,134 @@ end
         })
         cfg.button_holder = items.button_holder
         local nav_layout = library:create("UIListLayout", {
-            Parent = items.button_holder, Padding = dim(0, 6), SortOrder = Enum.SortOrder.LayoutOrder,
+            Parent = items.button_holder, Padding = dim(0, 5), SortOrder = Enum.SortOrder.LayoutOrder,
         })
         library:create("UIPadding", {
             Parent = items.button_holder, PaddingLeft = dim(0, 10), PaddingRight = dim(0, 10),
         })
+        state.tabs = {}
+        state.sections = {}
+        local function layout_navigation()
+            local compact, width = state.compact, state.nav_width
+            local count = #state.tabs
+            local gap = compact and 4 or 3
+            local space = max(0, width - 20 - gap * max(0, count - 1))
+            local wide, small = 0, 0
+            for _, tab in ipairs(state.tabs) do
+                wide += tab.width
+                small += tab.dense_width
+            end
+            -- Use spare horizontal padding before dropping the default icons.
+            local sides = max(1, 2 * count)
+            local trim = compact and max(0, math.ceil((wide - space) / sides)) or 0
+            local dense = compact and (width < 480 or trim > 6)
+            local pad = dense and clamp(floor((space - small) / sides), 6, 12) or -trim
+            local length = (dense and small or wide) + 2 * pad * count
+            length += 20 + gap * max(0, count - 1)
+            local horizontal = compact and min(width, length) or width
+            nav_layout.Padding = dim(0, gap)
+            items.button_holder.Position = dim_offset(floor((width - horizontal) / 2), compact and 50 or 102)
+            items.button_holder.Size = compact and dim_offset(horizontal, ui.navigation.hit) or dim2(1, -1, 1, -182)
+            for _, heading in ipairs(state.sections) do heading.Visible = not compact end
+            for _, tab in ipairs(state.tabs) do tab.update(dense, pad) end
+            if cfg.selected_tab then
+                task.defer(ui.reveal_tab, items.button_holder, cfg.selected_tab[1])
+            end
+        end
+        state.fit_tabs = layout_navigation
+        local nav_edges = ui.strip_edges(items.side_frame, palette.sidebar)
+        nav_edges(items.button_holder)
 
-        items.profile = library:create("Frame", {
+        items.profile = library:create("TextButton", {
+            Text = "", AutoButtonColor = false,
             Parent = items.side_frame, Name = "Profile", AnchorPoint = vec2(0, 1),
             Position = dim2(0, 10, 1, -12), Size = dim2(1, -21, 0, 55),
-            BorderSizePixel = 0, BackgroundColor3 = palette.surface,
+            BorderSizePixel = 0, BackgroundTransparency = 1,
         })
-        round_panel(items.profile, 9)
-        ipad.surface(items.profile, {radius = 15, shadow = {5, 2, 0.07}})
+        local profile_rule = library:create("Frame", {
+            Parent = items.profile, Name = "Divider", BackgroundColor3 = palette.line,
+            Position = dim_offset(8, -4), Size = dim2(1, -16, 0, 1), BorderSizePixel = 0,
+        })
         items.ProfileImage = library:create("ImageLabel", {
             Parent = items.profile, Name = "Avatar", Position = dim2(0, 9, 0, 10),
             Size = dim2(0, 35, 0, 35), BorderSizePixel = 0, BackgroundColor3 = palette.line,
             Image = ("rbxthumb://type=AvatarHeadShot&id=%d&w=150&h=150"):format(lp.UserId),
         })
-        round_panel(items.ProfileImage, 8)
+        round_panel(items.ProfileImage, 24)
         for index, value in ipairs({lp.DisplayName, "@" .. lp.Name}) do
             library:create("TextLabel", {
                 Name = index == 1 and "DisplayName" or "Username",
-                Parent = items.profile, BackgroundTransparency = 1, FontFace = index == 1 and fonts.font or fonts.small,
-                Text = value, TextSize = index == 1 and 13 or 11, TextColor3 = index == 1 and palette.profile_text or palette.profile_handle,
-                Position = dim2(0, 53, 0, 7 + (index - 1) * 19), Size = dim2(1, -61, 0, 21),
+                Parent = items.profile, BackgroundTransparency = 1, FontFace = index == 1 and fonts.font or fonts.regular,
+                Text = value, TextSize = index == 1 and 16 or 12, TextColor3 = index == 1 and palette.profile_text or palette.profile_handle,
+                Position = dim2(0, 53, 0, 7 + (index - 1) * 19), Size = dim2(1, -55, 0, 21),
                 TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
             })
         end
-
+        -- Full account details are available when a narrow layout hides part of the name.
+        local account
+        local function set_profile_action()
+            local profile = items.profile
+            local needs_detail = not profile.Username.Visible or not profile.Username.TextFits or not profile.DisplayName.TextFits
+            profile.Interactable, profile.Selectable = needs_detail, needs_detail
+            if not needs_detail and account and account.open then account.set_visible(false) end
+        end
+        for _, label in ipairs({items.profile.Username, items.profile.DisplayName}) do
+            label:GetPropertyChangedSignal("TextFits"):Connect(set_profile_action)
+            label:GetPropertyChangedSignal("Visible"):Connect(set_profile_action)
+        end
+        set_profile_action()
+        items.profile.Activated:Connect(function()
+            if not account then
+                account = {}
+                local detail = library:create("Frame", {
+                    Name = "AccountDetails", BackgroundColor3 = palette.surface, BorderSizePixel = 0,
+                })
+                round_panel(detail, ui.radius.popover, palette.border, 0.3)
+                local name = library:create("TextLabel", {
+                    Parent = detail, BackgroundTransparency = 1, Text = lp.DisplayName,
+                    TextSize = ui.type.body, FontFace = fonts.font, TextColor3 = palette.text,
+                    Position = dim_offset(16, 11), Size = dim2(1, -32, 0, 24),
+                    TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
+                })
+                library:create("TextLabel", {
+                    Parent = detail, BackgroundTransparency = 1, Text = "@" .. lp.Name,
+                    TextSize = ui.type.detail, FontFace = fonts.regular, TextColor3 = palette.muted,
+                    Position = dim_offset(16, 36), Size = dim2(1, -32, 0, 22),
+                    TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
+                })
+                local width = max(206, ui.width(name.Text, fonts.font, ui.type.body) + 32,
+                    ui.width("@" .. lp.Name, fonts.regular, ui.type.detail) + 32)
+                account.set_visible = ui.popup(cfg, account, items.profile, detail, width, 72)
+            end
+            account.set_visible(not account.open)
+        end)
         items.multi_holder = library:create("Frame", {
             Parent = items.main, Name = "SubTabs", BackgroundTransparency = 1,
             Position = dim2(0, sidebar_width + 13, 0, 0),
             Size = dim2(0.57, -(sidebar_width + 26) * 0.57, 0, header_height),
         })
         cfg.multi_holder = items.multi_holder
+        state.page_edges = ui.strip_edges(items.multi_holder, palette.window)
 
         local search_box = library:create("Frame", {
             Parent = items.main, Name = "SearchBox", BackgroundColor3 = palette.raised,
             BorderSizePixel = 0, AnchorPoint = vec2(1, 0), Position = dim2(1, -15, 0, 12),
             Size = dim2(0.43, -(sidebar_width + 26) * 0.43, 0, 35),
         })
-        round_panel(search_box, 9, palette.border, 1)
-        ipad.surface(search_box, {radius = 20, shadow = {5, 2, 0.09}})
-        create_search_icon(search_box, false)
+        round_panel(search_box, ui.search.radius)
+        create_search_icon(search_box)
         items.search = library:create("TextBox", {
-            Parent = search_box, Name = "Search", FontFace = fonts.small,
-            BackgroundTransparency = 1, Text = "", PlaceholderText = "Search functions",
+            Parent = search_box, Name = "Search", FontFace = fonts.regular,
+            BackgroundTransparency = 1, Text = "", PlaceholderText = "Search",
             PlaceholderColor3 = palette.search_placeholder, TextColor3 = palette.text, ClearTextOnFocus = false,
-            TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left,
-            Position = dim2(0, 39, 0, 0), Size = dim2(1, -48, 1, 0),
+            TextSize = ui.type.body, TextXAlignment = Enum.TextXAlignment.Left,
+            Position = dim2(0, ui.search.inset, 0, 0), Size = dim2(1, -52, 1, 0),
         })
-
+        items.clear_search = ui.search_field(search_box, items.search, ui.search.inset)
+        local search_target = library:create("TextButton", {
+            Parent = search_box, Name = "OpenSearch", Text = "", Size = dim2(1, 0, 1, 0),
+            BackgroundTransparency = 1, Visible = false, AutoButtonColor = false,
+        })
         items.global_fade = library:create("Frame", {
             Parent = items.main, Visible = false, BackgroundTransparency = 1,
             Position = dim2(0, sidebar_width, 0, header_height),
@@ -2204,7 +2472,7 @@ end
             })
             items.game = library:create("TextLabel", {
                 Parent = items.info, FontFace = fonts.small, BackgroundTransparency = 1,
-                Text = game_info, TextColor3 = palette.muted, TextSize = 11, Size = dim2(1, 0, 1, 0),
+                Text = game_info, TextColor3 = palette.muted, TextSize = ui.type.caption, Size = dim2(1, 0, 1, 0),
                 TextXAlignment = Enum.TextXAlignment.Right, TextTruncate = Enum.TextTruncate.AtEnd,
             })
         end
@@ -2212,31 +2480,18 @@ end
         items.content = library:create("Frame", {
             Parent = items.main, Name = "Content", BackgroundTransparency = 1, BorderSizePixel = 0,
         })
-        local controls_right_inset, controls_gap = 14, 11
-        local function position_profile()
-            items.profile.Position = dim2(1, -controls_right_inset - pill.Size.X.Offset - controls_gap, 0, 5)
-        end
-        local function position_search(compact, navigation_height)
-            local reserve = compact and 0 or pill.Size.X.Offset
-            local right_inset = compact and 15 or controls_right_inset + controls_gap
-            search_box.Position = dim2(1, -right_inset - reserve, 0, navigation_height + (compact and 6 or 12))
-        end
-
-        library:connection(pill:GetPropertyChangedSignal("Size"), function()
-            if state.compact then position_profile() else position_search(false, 0) end
-        end)
 
         local function layout()
             local bounds, size_spec = screen.AbsoluteSize, items.main.Size
             local size = vec2(bounds.X * size_spec.X.Scale + size_spec.X.Offset, bounds.Y * size_spec.Y.Scale + size_spec.Y.Offset)
             local glass = active_theme == "IpadOS"
-            local controls_width = glass and glass_controls_width or normal_controls_width
-            local compact = size.X < 515 or (state.touch and size.Y < 360)
-                or (glass and (size.X < 620 or state.tab_bar == true))
-            local navigation_width = compact and 0 or (state.touch and size.X < 800 and 150 or sidebar_width)
-            local navigation_height = compact and 92 or 0
-            local top = navigation_height + (compact and 48 or header_height)
-            local footer = items.info and 25 or 8
+            local compact = size.X < ui.compactAt or (glass and state.tab_bar == true)
+            local navigation_width = compact and 0 or clamp(floor(size.X * 0.2), sidebar_width + min(60, extra * 5), 248)
+            local navigation_height = compact and 96 or 0
+            local top = navigation_height + header_height
+            local footer = items.info and 25 or 10
+            local margin = max(compact and ui.space.lg or ui.space.xl,
+                floor((size.X - navigation_width - 1064) / 2))
 
             items.side_frame.Size = compact and dim2(1, 0, 0, navigation_height) or dim2(0, navigation_width, 1, 0)
             -- Only round corners on the window perimeter, including in top tab bar mode.
@@ -2246,71 +2501,94 @@ end
             end
             sidebar_divider.Position = compact and dim2(0, 0, 1, -1) or dim2(1, -1, 0, 0)
             sidebar_divider.Size = compact and dim2(1, 0, 0, 1) or dim2(0, 1, 1, 0)
-            local brand_left, label_left, label_width, profile_width
-            if compact then
-                -- Line up the logo and title with the first tab's icon and text.
-                brand_left, label_left = 12, 48
-                local room = size.X - controls_right_inset - controls_gap - controls_width - label_left
-                profile_width = clamp(floor(room - brand_text_width), 68, compact_profile_width)
-                label_width = min(brand_text_width, max(0, room - profile_width))
-            else
-                label_width = min(brand_text_width, max(0, navigation_width - logo_size - logo_gap - 12))
-                brand_left = max(0, (navigation_width - logo_size - logo_gap - label_width - logo_left_space + title_right_space) / 2)
-                label_left = brand_left + logo_size + logo_gap
-            end
-            local brand_top = compact and 5 or 10
+            local avatar_only = compact and size.X < 470
+            local strip = compact and size.X or navigation_width
+            local label_width = min(brand_text_width, max(0, strip - (compact and 168 or 48)))
+            local visual_width = logo_size - logo_inset + logo_gap + label_width
+            local brand_left = floor((strip - visual_width) / 2) - logo_inset
+            if compact then brand_left = max(85, brand_left) end
+            local label_left = brand_left + logo_size + logo_gap
+            local profile_width = avatar_only and 36 or min(compact_profile_width, max(36, size.X - label_left - label_width - 26))
+            local brand_top = compact and 7 or 47
             items.title.Position = dim_offset(brand_left, brand_top)
             items.title.Size = dim_offset(logo_size, logo_size)
             brand_label.Position = dim_offset(label_left, brand_top)
             brand_label.Size = dim_offset(label_width, logo_size)
 
-            items.button_holder.Position = dim_offset(0, compact and 45 or header_height + 5)
-            items.button_holder.Size = compact and dim2(1, 0, 0, 44) or dim2(1, -1, 1, -145)
+            local nav_width = compact and floor(size.X) or navigation_width
             items.button_holder.ScrollingDirection = compact and Enum.ScrollingDirection.X or Enum.ScrollingDirection.Y
             items.button_holder.AutomaticCanvasSize = compact and Enum.AutomaticSize.X or Enum.AutomaticSize.Y
             nav_layout.FillDirection = compact and Enum.FillDirection.Horizontal or Enum.FillDirection.Vertical
+            items.button_holder.ScrollBarThickness = compact and 0 or 2
 
+            profile_rule.Visible = not compact
             items.profile.AnchorPoint = compact and vec2(1, 0) or vec2(0, 1)
-            if compact then position_profile() else items.profile.Position = dim2(0, 10, 1, -12) end
+            items.profile.Position = compact and dim2(1, -14, 0, 8) or dim2(0, 10, 1, -12)
             items.profile.Size = compact and dim_offset(profile_width, 36) or dim2(1, -21, 0, 55)
-            items.ProfileImage.Position = compact and dim_offset(5, 5) or dim_offset(9, 10)
-            items.ProfileImage.Size = compact and dim_offset(26, 26) or dim_offset(35, 35)
+            items.ProfileImage.Position = compact and dim_offset(3, 3) or dim_offset(6, 11)
+            items.ProfileImage.Size = compact and dim_offset(30, 30) or dim_offset(32, 32)
             for _, label in ipairs(items.profile:GetChildren()) do
                 if label:IsA("TextLabel") then
+                    label.Visible = not avatar_only
                     local handle = label.Name == "Username"
-                    label.Position = dim_offset(compact and 36 or 53, compact and (handle and 17 or 2) or (handle and 26 or 7))
-                    label.Size = dim2(1, compact and -41 or -61, 0, compact and 17 or 21)
+                    label.Position = dim_offset(compact and 40 or 46, compact and (handle and 17 or 2) or (handle and 26 or 7))
+                    label.Size = avatar_only and dim2() or dim2(1, compact and -42 or -46, 0, compact and 18 or 22)
                 end
             end
 
-            local search_share = compact and 0.54 or 0.43
-            local controls_reserve = compact and 0 or controls_width
-            local split_width = navigation_width + 26 + controls_reserve
-            items.multi_holder.Position = dim_offset(navigation_width + 13, navigation_height)
-            local subtab_gap = compact and 0 or 13
-            items.multi_holder.Size = dim2(1 - search_share, -split_width * (1 - search_share) - subtab_gap, 0, compact and 48 or header_height)
-            position_search(compact, navigation_height)
-            search_box.Size = dim2(search_share, -split_width * search_share, 0, 35)
-            pill.Position = dim2(1, -controls_right_inset, 0, compact and 23 or 29)
-            items.content.Position = dim_offset(navigation_width + 9, top)
-            items.content.Size = dim2(1, -navigation_width - 17, 1, -top - footer)
+            local body_width = size.X - navigation_width
+            local search_width = compact and clamp(floor(size.X * 0.33), 102, 244)
+                or clamp(floor(body_width * 0.39), 148, 288)
+            local full_search = compact and state.same_title
+            local gap = compact and ui.space.sm or ui.space.lg
+            local available = body_width - 2 * margin - gap
+            local tiny = compact and not full_search and (size.X < 388 + extra * 12
+                or available - search_width < (state.tab_minimum or 0))
+            local expanded = tiny and (state.searching or items.search.Text ~= "")
+            search_box:SetAttribute("CompactSearch", tiny)
+            if full_search then search_width = body_width - 2 * margin end
+            if tiny then search_width = expanded and body_width - 2 * margin or ui.search.height end
+            search_target.Visible = tiny and not expanded
+            items.search.Visible = not search_target.Visible
+            items.multi_holder.Visible = not expanded and not full_search
+            search_box.SearchIcon.Position = dim2(0, search_target.Visible and ui.search.height / 2 or 20, 0.5, 0)
+            local tab_width = max(1, available - search_width)
+            local center_y = navigation_height + floor(header_height / 2)
+            items.multi_holder.Position = dim_offset(navigation_width + margin, center_y - floor(ui.tab.height / 2))
+            items.multi_holder.Size = dim_offset(tab_width, ui.tab.height)
+            search_box.Position = dim2(1, -margin, 0, center_y - ui.search.height / 2)
+            search_box.Size = dim_offset(search_width, ui.search.height)
+            -- Page padding leaves 6px around the scroll clip and 3px for the scrollbar.
+            items.content.Position = dim_offset(navigation_width + margin - 6, top)
+            items.content.Size = dim2(1, -navigation_width - margin * 2 + 15, 1, -top - footer)
             if items.info then
-                items.info.Position = dim2(0, navigation_width + 15, 1, -3)
-                items.info.Size = dim2(1, -navigation_width - (state.touch and 61 or 50), 0, 20)
+                items.info.Position = dim2(0, navigation_width + margin, 1, -4)
+                items.info.Size = dim2(1, -navigation_width - margin - (state.touch and 46 or 34), 0, 20)
             end
 
-            local single_column = compact and size.X < 580
+            local single_column = body_width - margin * 2 < ui.pairAt + extra * 16
+            local nav_changed = state.compact ~= compact or state.nav_width ~= nav_width
+            if state.compact ~= compact then items.button_holder.CanvasPosition = vec2() end
             if state.compact ~= compact or state.single_column ~= single_column then
                 state.compact, state.single_column = compact, single_column
-                items.button_holder.CanvasPosition = vec2()
                 for _, refresh in ipairs(state.pages) do refresh() end
-                for _, refresh in ipairs(state.tabs) do refresh() end
+            end
+            if nav_changed then
+                state.nav_width = nav_width
+                layout_navigation()
             end
         end
-
-        local function maximized_size()
+        state.layout = layout
+        -- Leave room for the desktop status overlay above the window controls.
+        -- Preserve the full work area on touch devices and shallow viewports.
+        local function desktop_inset(bounds)
+            if state.touch or bounds.X < 960 then return 0 end
+            return clamp(floor((bounds.Y - 640) / 2), 0, 56)
+        end
+        local function maximized_frame()
             local bounds = screen.AbsoluteSize
-            return dim_offset(max(1, bounds.X - 16), max(1, bounds.Y - 16))
+            local inset = desktop_inset(bounds)
+            return dim_offset(max(1, bounds.X - 16), max(1, bounds.Y - 16 - inset)), dim2(0.5, 0, 0.5, floor(inset / 2))
         end
 
         local function stop_geometry(finish)
@@ -2339,13 +2617,14 @@ end
             end
             normal_size = dim_offset(clamp(desired_width, 1, width), clamp(desired_height, 1, height))
             normal_position, home_position = center, center
-            items.main.Size = maximized and maximized_size() or normal_size
-            if shown and not moving then items.main.Position = center end
+            local next_size = normal_size
+            if maximized then next_size, home_position = maximized_frame() end
+            items.main.Size = next_size
+            if shown and not moving then items.main.Position = home_position end
             layout()
             library:close_element()
         end
 
-        state.tabs = {}
         library:connection(screen:GetPropertyChangedSignal("AbsoluteSize"), fit_window)
         library:connection(items.main:GetPropertyChangedSignal("Size"), layout)
         fit_window()
@@ -2353,10 +2632,38 @@ end
             if actions.menu_open then library:close_element() end
             layout()
         end)
+        ui.on_text_change(brand_label, function()
+            brand_text_width = ui.width(brand_label.Text, brand_label.FontFace, brand_label.TextSize)
+            extra = extra_text()
+            compact_profile_width = profile_text_width()
+            if brand_label.Parent then layout() end
+        end)
         task.spawn(load_logo, items.title, screen)
-
+        search_target.Activated:Connect(function()
+            state.searching = true
+            layout()
+            items.search:CaptureFocus()
+        end)
+        items.search.FocusLost:Connect(function()
+            state.searching = false
+            if state.compact then layout() end
+        end)
+        library:connection(uis.InputBegan, function(input)
+            if input.KeyCode ~= Enum.KeyCode.Escape or section_key_capture or not screen.Enabled then return end
+            if active_dropdown then
+                active_dropdown.set_visible(false)
+            elseif #library.open_popups > 0 then
+                library.open_popups[#library.open_popups].set_visible(false)
+            elseif library.current_open then
+                library:close_element()
+            elseif items.search:IsFocused() then
+                items.search.Text = ""
+                items.search:ReleaseFocus()
+            end
+        end)
         library:connection(items.search:GetPropertyChangedSignal("Text"), function()
             library:close_element()
+            if state.compact and not items.search:IsFocused() then layout() end
             refresh_search(cfg)
         end)
         library:draggify(items.main)
@@ -2381,6 +2688,12 @@ end
         end)
 
         local function animate_window(destination, restoring, finished)
+            if ui.reduce then
+                items.main.Position = destination
+                visual_scale.Scale = restoring and 1 or 0.08
+                finished()
+                return
+            end
             local bounds = screen.AbsoluteSize
             local width, height = max(1, bounds.X), max(1, bounds.Y)
             local origin = items.main.Position
@@ -2435,7 +2748,7 @@ end
             stop_window_input()
             stop_geometry(true)
             cancel_window_motion()
-            expand_controls(false)
+            show_symbols(false)
             items.main.Interactable = false
             local dock = dim2(0.5, 0, 1, max(38, screen.AbsoluteSize.Y * 0.08))
             if bool then
@@ -2482,6 +2795,10 @@ end
         local function animate_geometry(size, position)
             items.resize_handle.Visible = not maximized
             geometry_target = {Size = size, Position = position}
+            if ui.reduce then
+                items.main.Size, items.main.Position = size, position
+                return
+            end
             local animation = tween_service:Create(items.main, TweenInfo.new(0.29, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), geometry_target)
             geometry_tween = animation
             animation.Completed:Once(function()
@@ -2498,7 +2815,11 @@ end
                 normal_size, normal_position = items.main.Size, items.main.Position
             end
             maximized = not maximized
-            animate_geometry(maximized and maximized_size() or normal_size, maximized and center or normal_position)
+            if maximized then
+                animate_geometry(maximized_frame())
+            else
+                animate_geometry(normal_size, normal_position)
+            end
         end
 
         local layouts = {
@@ -2508,15 +2829,16 @@ end
         }
         local function tile_bounds(mode)
             local bounds, spec = screen.AbsoluteSize, layouts[mode]
+            local inset = desktop_inset(bounds)
             local w = floor((bounds.X - 8) * spec[1]) - 8
-            local h = floor((bounds.Y - 8) * spec[2]) - 8
+            local h = floor((bounds.Y - inset - 8) * spec[2]) - 8
             local x = 8 + w/2 + spec[3] * (bounds.X - 16 - w)
-            local y = 8 + h/2 + spec[4] * (bounds.Y - 16 - h)
+            local y = inset + 8 + h/2 + spec[4] * (bounds.Y - inset - 16 - h)
             return w, h, x, y
         end
         function actions.can_arrange(mode)
             if mode == "Navigation" then
-                local forced = items.main.AbsoluteSize.X < 620 or (state.touch and items.main.AbsoluteSize.Y < 360)
+                local forced = items.main.AbsoluteSize.X < ui.compactAt
                 return not forced, state.compact and "Use Sidebar" or "Use Tab Bar"
             elseif mode == "Fill" then
                 return not maximized
@@ -2551,7 +2873,7 @@ end
             if moving or not shown or active_theme ~= "IpadOS" then return end
             stop_window_input()
             stop_geometry(true)
-            if not layout_menu then layout_menu = ipad.layout_menu(screen, pill, actions, expand_controls, state.views) end
+            if not layout_menu then layout_menu = ipad.layout_menu(screen, controls, actions, show_symbols, state.views) end
             layout_menu.set_visible(true, from_edge)
         end
 
@@ -2603,11 +2925,139 @@ end
         end)
         return cfg
     end
+    -- Resizing or turning the device invalidates a tab animation's old destination.
+    local tab_motion = setmetatable({}, {__mode = "k"})
+    function ui.move_tabs(target, properties, seconds)
+        local previous = tab_motion[target]
+        if previous then
+            tab_motion[target] = nil
+            previous:Cancel()
+        end
+        if not properties then return end
+        if not seconds or ui.reduce then
+            for key, value in pairs(properties) do target[key] = value end
+            return
+        end
+        local tween = tween_service:Create(target, TweenInfo.new(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), properties)
+        tab_motion[target] = tween
+        tween.Completed:Once(function()
+            if tab_motion[target] == tween then tab_motion[target] = nil end
+        end)
+        tween:Play()
+    end
 
+    -- Keep the current destination visible when a strip fills up or changes direction.
+    function ui.reveal_tab(strip, button, animate)
+        if not button or not strip.Visible or not button.Visible then return end
+        ui.move_tabs(strip)
+        local is_x = strip.ScrollingDirection == Enum.ScrollingDirection.X
+        local start = button.AbsolutePosition - strip.AbsolutePosition
+        local origin = is_x and start.X or start.Y
+        local length = is_x and button.AbsoluteSize.X or button.AbsoluteSize.Y
+        local extent = is_x and strip.AbsoluteWindowSize.X or strip.AbsoluteWindowSize.Y
+        if extent < 1 then return end
+        local gutter = is_x and min(ui.tab.overflow, max(0, floor((extent - length) / 2))) or 0
+        local delta = origin < gutter and origin - gutter or max(0, origin + length - extent + gutter)
+        if delta ~= 0 then
+            local pos = strip.CanvasPosition
+            local length_max = max(0, (is_x and strip.AbsoluteCanvasSize.X or strip.AbsoluteCanvasSize.Y) - extent)
+            local value = clamp((is_x and pos.X or pos.Y) + delta, 0, length_max)
+            local target = is_x and vec2(value, 0) or vec2(0, value)
+            ui.move_tabs(strip, {CanvasPosition = target}, animate and 0.18)
+        end
+    end
+
+    -- Keep the two edge hints fixed while their tab strip scrolls beneath them.
+    -- One pair is shared by every page in a window.
+    function ui.strip_edges(host, color)
+        local active, links = nil, {}
+        local edge = ui.tab.overflow
+        local function arrow(back)
+            local button = library:create("TextButton", {
+                Parent = host, Name = back and "PreviousTabs" or "NextTabs", Text = "",
+                AutoButtonColor = false, BackgroundColor3 = color, Visible = false, ZIndex = 3,
+                BorderSizePixel = 0, AnchorPoint = vec2(back and 0 or 1, 0),
+            })
+            library:create("UIGradient", {
+                Parent = button, Rotation = back and 0 or 180,
+                Transparency = numseq({numkey(0, 0), numkey(0.74, 0), numkey(1, 1)}),
+            })
+            local image = back and ui.icons.chevronLeft or ui.icons.chevronRight
+            local icon = ui.icon(button, "Chevron", image, 16, palette.muted)
+            local inset = floor(edge / 3)
+            icon.Position = dim2(back and 0 or 1, back and inset or -inset, 0.5, 0)
+            button.Activated:Connect(function()
+                if not active then return end
+                local width, start = active.AbsoluteWindowSize.X, active.AbsolutePosition.X
+                local nearest, distance = nil, math.huge
+                for _, tab in ipairs(active:GetChildren()) do
+                    if tab:IsA("TextButton") and tab.Visible then
+                        local x = tab.AbsolutePosition.X - start
+                        local gap = back and edge - x or x + tab.AbsoluteSize.X - (width - edge)
+                        if gap > 0 and gap < distance then nearest, distance = tab, gap end
+                    end
+                end
+                if nearest and nearest.AbsoluteSize.X <= width - 2 * edge then
+                    ui.reveal_tab(active, nearest, true)
+                else
+                    local step = max(1, width - 2 * edge)
+                    local x = clamp(active.CanvasPosition.X + (back and -step or step), 0, max(0, active.AbsoluteCanvasSize.X - width))
+                    ui.move_tabs(active, {CanvasPosition = vec2(x, 0)}, 0.18)
+                end
+            end)
+            return button
+        end
+        local left, right = arrow(true), arrow(false)
+        local function update()
+            local scrollable = active.ScrollingDirection == Enum.ScrollingDirection.X and active.Visible
+            local x, width = active.CanvasPosition.X, active.AbsoluteWindowSize.X
+            left.Visible = scrollable and x > 1
+            right.Visible = scrollable and x + width < active.AbsoluteCanvasSize.X - 1
+            if not left.Visible and not right.Visible then return end
+            local position = active.Position
+            left.Position = position
+            right.Position = position + dim2(active.Size.X.Scale, active.Size.X.Offset, 0, 0)
+            -- Cover orphaned glyphs when only a sliver of an adjacent tab remains.
+            local before, after = edge, edge
+            local origin = active.AbsolutePosition.X
+            for _, tab in ipairs(active:GetChildren()) do
+                if not tab:IsA("TextButton") or not tab.Visible then continue end
+                local first = tab.AbsolutePosition.X - origin
+                local last = first + tab.AbsoluteSize.X
+                if left.Visible and first < edge and last > edge and last < edge + 30 then before = last end
+                if right.Visible and last > width - edge and first < width - edge and first > width - edge - 30 then
+                    after = width - first
+                end
+            end
+            left.Size = dim2(0, before + 5, active.Size.Y.Scale, active.Size.Y.Offset)
+            right.Size = dim2(0, after + 5, active.Size.Y.Scale, active.Size.Y.Offset)
+        end
+        return function(strip)
+            for _, link in ipairs(links) do link:Disconnect() end
+            table.clear(links)
+            active = strip
+            for _, key in ipairs({"CanvasPosition", "AbsoluteWindowSize", "AbsoluteCanvasSize", "Position", "ScrollingDirection"}) do
+                insert(links, strip:GetPropertyChangedSignal(key):Connect(update))
+            end
+            update()
+        end
+    end
+
+    -- Only supply defaults for recognised destinations. Caller-supplied assets take priority.
+    ui.destinations = {
+        overview = ui.icons.overview, home = ui.icons.home, dashboard = ui.icons.overview,
+        settings = ui.icons.settings, profile = ui.icons.profile, account = ui.icons.profile,
+        appearance = ui.icons.appearance, general = ui.icons.appearance, interface = ui.icons.interface,
+        themes = ui.icons.themes, notifications = ui.icons.bell, shortcuts = ui.icons.shortcuts,
+        players = ui.icons.players, visuals = ui.icons.visuals, audio = ui.icons.audio,
+        music = ui.icons.music, configs = ui.icons.configs, configurations = ui.icons.configs,
+        tools = ui.icons.tools, favorites = ui.icons.favorites, help = ui.icons.help, about = ui.icons.about,
+    }
     function library:tab(properties)
+        local name = properties.name or properties.Name
         local cfg = {
-            name = properties.name or properties.Name or "visuals",
-            icon = properties.icon or properties.Icon or "rbxassetid://101391159909398",
+            name = name or "visuals",
+            icon = properties.icon or properties.Icon or ui.destinations[string.lower(name or "")] or "rbxassetid://101391159909398",
             tabs = properties.tabs or properties.Tabs or {"Main", "Misc.", "Settings"},
             pages = {},
             items = {},
@@ -2620,79 +3070,181 @@ end
 
         items.button = library:create("TextButton", {
             Parent = self.items.button_holder, Name = cfg.name, Text = "",
-            AutoButtonColor = false, BackgroundColor3 = palette.selected_tab, BackgroundTransparency = 1,
+            AutoButtonColor = false, BackgroundTransparency = 1,
             BorderSizePixel = 0, Size = dim2(1, 0, 0, 39),
         })
-        round_panel(items.button, 13)
-        ipad.surface(items.button, {radius = 24})
+        -- Keep the tap target full-height while the selected background stays optically centered.
+        items.highlight = library:create("Frame", {
+            Parent = items.button, Name = "SelectionFill", BackgroundColor3 = palette.selected_tab,
+            AnchorPoint = vec2(0.5, 0.5), Position = dim2(0.5, 0, 0.5, 0),
+            Size = dim2(1, 0, 1, 0), BorderSizePixel = 0, BackgroundTransparency = 1,
+        })
+        local highlight_corner = library:create("UICorner", {Parent = items.highlight})
+        ui.hover(items.button, function() return self.selected_tab and self.selected_tab[1] == items.button end, items.highlight)
 
         items.icon = library:create("ImageLabel", {
             Parent = items.button, ImageColor3 = palette.muted, Image = cfg.icon,
-            Position = dim2(0, 12, 0.5, -8), Size = dim_offset(16, 16), BackgroundTransparency = 1,
+            Position = dim2(0, 14, 0.5, -ui.navigation.icon / 2), Size = dim_offset(ui.navigation.icon, ui.navigation.icon), BackgroundTransparency = 1,
         })
         library:apply_theme(items.icon, "accent", "ImageColor3")
 
         items.name = library:create("TextLabel", {
             Parent = items.button, Text = cfg.name, FontFace = fonts.small, TextColor3 = palette.nav_text,
-            Position = dim2(0, 38, 0, 0), Size = dim2(1, -45, 1, 0), BackgroundTransparency = 1,
-            TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, TextSize = 14,
+            Position = dim2(0, 42, 0, 0), Size = dim2(1, -50, 1, 0), BackgroundTransparency = 1,
+            TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, TextSize = ui.type.body,
         })
-        local text_size = measure_text(cfg.name, items.name.FontFace, items.name.TextSize, 200)
-            or text_service:GetTextSize(cfg.name, items.name.TextSize, Enum.Font.GothamMedium, vec2(200, 40))
-        local function layout_button()
-            items.button.Size = state.compact and dim_offset(clamp(text_size.X + 52, 84, 190), 42)
-                or dim2(1, 0, 0, state.touch and 44 or 39)
+        local normal_size = ui.text_size(cfg.name, ui.type.body)
+        local custom_icon = properties.icon ~= nil or properties.Icon ~= nil
+        local inset = ui.navigation.leading + ui.navigation.inset
+        local tab = {}
+        local function measure()
+            tab.natural = ui.width(cfg.name, fonts.font, normal_size)
+            tab.width = clamp(tab.natural + inset + 1, 64, 324)
+            tab.label_width = nil
+            tab.dense_width = clamp(tab.natural + (custom_icon and 32 or 0) + 1, 34, 228)
         end
-        insert(state.tabs, layout_button)
-        layout_button()
+        measure()
+        function tab.update(dense, pad)
+            items.icon.Visible = not dense or custom_icon
+            items.name.TextXAlignment = state.compact and Enum.TextXAlignment.Center or Enum.TextXAlignment.Left
+            items.highlight.Size = state.compact and dim2(1, 0, 0, ui.navigation.pill) or dim2(1, 0, 1, 0)
+            highlight_corner.CornerRadius = state.compact and dim(0.5, 0) or dim(0, ui.radius.selection)
+            items.icon.Position = dim2(0, (dense and 4 or 14) + pad, 0.5, -ui.navigation.icon / 2)
+            local left = (dense and (custom_icon and 32 or 0) or ui.navigation.leading) + pad
+            local right = dense and pad or ui.navigation.inset + pad
+            items.name.Position = dim_offset(left, 0)
+            items.name.Size = dim2(1, -left - right, 1, 0)
+            local width = (dense and tab.dense_width or tab.width) + 2 * pad
+            items.name.TextWrapped = true
+            if state.compact then
+                items.button.Size = dim_offset(width, ui.navigation.hit)
+                return
+            end
+            -- A long destination can occupy several lines in the sidebar.
+            local usable = max(1, state.nav_width - 21 - left - right)
+            if tab.label_width ~= usable then
+                tab.label_width = usable
+                local bounds = tab.natural > usable and measure_text(cfg.name, fonts.font, normal_size, usable - 1)
+                tab.height = max(ui.navigation.row, bounds and math.ceil(bounds.Y) + 14 or 0)
+            end
+            items.button.Size = dim2(1, 0, 0, tab.height)
+        end
+        insert(state.tabs, tab)
+        state.fit_tabs()
 
-        -- Extend the clip bounds around the shadow without moving the tab buttons.
-        local selection_shadow
-        items.multi_section_button_holder = library:create("ScrollingFrame", {
+        -- Page changes use the fluid tab pattern. A single page is a heading.
+        local single = #cfg.tabs == 1
+        -- The tab content already renders as a group. Fade only clipped content, never the header.
+        local tab_screen = library.items
+        local mask = library:create("UIGradient", {Parent = items.tab_holder, Rotation = 90, Enabled = false})
+        local last_top, last_bottom, last_height
+        local function update_mask(page)
+            if not page.Visible or paused_layouts[tab_screen] then return end
+            local height, y = page.AbsoluteWindowSize.Y, page.CanvasPosition.Y
+            local top = y > 1
+            local bottom = y + height < page.AbsoluteCanvasSize.Y - 1
+            if last_height == height and last_top == top and last_bottom == bottom then return end
+            last_height, last_top, last_bottom = height, top, bottom
+            mask.Enabled = height > 2 and (top or bottom)
+            if not mask.Enabled then return end
+            local edge = min(0.25, 16 / height)
+            mask.Transparency = numseq({
+                numkey(0, top and 1 or 0), numkey(edge, 0),
+                numkey(1 - edge, 0), numkey(1, bottom and 1 or 0),
+            })
+        end
+        local spec = ui.tab
+        local pad = single and 0 or spec.padding
+        local strip = library:create("ScrollingFrame", {
             Name = "SubTabButtons", Visible = false, BackgroundTransparency = 1, BorderSizePixel = 0,
-            Position = dim2(0, -6, 0.5, -23), Size = dim2(1, 12, 0, 49), CanvasSize = dim2(),
-            ScrollBarThickness = 0, AutomaticCanvasSize = Enum.AutomaticSize.X,
-            ScrollingDirection = Enum.ScrollingDirection.X,
+            Position = dim_offset(-pad, 0), Size = dim2(1, pad, 0, spec.height),
+            CanvasSize = dim2(), ScrollBarThickness = 0, ScrollingDirection = Enum.ScrollingDirection.X,
+            ElasticBehavior = Enum.ElasticBehavior.WhenScrollable,
         })
-        library:create("UIPadding", {
-            Parent = items.multi_section_button_holder, PaddingTop = dim(0, 5),
-            PaddingLeft = dim(0, 6), PaddingRight = dim(0, 6),
-        })
-        library:create("UIListLayout", {
-            Parent = items.multi_section_button_holder, FillDirection = Enum.FillDirection.Horizontal,
-            SortOrder = Enum.SortOrder.LayoutOrder, Padding = dim(0, 5),
-        })
+        items.multi_section_button_holder = strip
+        local indicator
+        if not single then
+            indicator = library:create("Frame", {
+                Parent = strip, Name = "ActivePage", BorderSizePixel = 0,
+                BackgroundColor3 = palette.heading_text, Size = dim_offset(0, spec.indicator),
+            })
+            round_panel(indicator, 1)
+        end
+        local mark_x, mark_width
+        local function select_mark(button, animate)
+            if not indicator then return end
+            -- The hit target includes padding and room for both font weights. Underline only the text.
+            local width = button.Size.X.Offset
+            local ink = math.round(button.TextBounds.X)
+            if ink == 0 then ink = width - 2 * pad end
+            ink = clamp(ink, 1, max(1, width))
+            local x = button.Position.X.Offset + math.round((width - ink) / 2)
+            if animate then ui.reveal_tab(strip, button, true) end
+            if mark_x == x and mark_width == ink then return end
+            mark_x, mark_width = x, ink
+            local pos = dim_offset(x, spec.height - spec.indicator)
+            local size = dim_offset(ink, spec.indicator)
+            ui.move_tabs(indicator, {Position = pos, Size = size}, animate and 0.26)
+        end
+        local function text_width(label, size)
+            local active = ui.width(label, single and fonts.bold or fonts.font, size)
+            return max(active, ui.width(label, fonts.small, size)) + pad * 2
+        end
+        local widths = {}
+        local x, widest = 0, 0
 
         for _, name in cfg.tabs do
             local data = setmetatable({items = {}}, library)
             local multi_items = data.items
+            local label = single and name == "Main" and cfg.name or name
+            local font_size = ui.text_size(label, single and ui.type.title or ui.type.tab)
+            local width = text_width(label, font_size)
+            insert(widths, width)
+            widest = max(widest, width)
             data.button = library:create("TextButton", {
-                Parent = items.multi_section_button_holder, Name = name, Text = name, AutoButtonColor = false,
-                FontFace = fonts.small, TextSize = 13, TextColor3 = palette.nav_text,
-                BorderSizePixel = 0, BackgroundColor3 = palette.raised, BackgroundTransparency = 1,
-                Size = dim2(0, 0, 0, 37), AutomaticSize = Enum.AutomaticSize.X,
+                Parent = strip, Name = name, Text = label, AutoButtonColor = false,
+                FontFace = fonts.small, TextSize = font_size, TextColor3 = palette.muted,
+                BorderSizePixel = 0, BackgroundTransparency = 1, Active = not single, Selectable = not single,
+                Position = dim_offset(x, 0), Size = dim_offset(width, single and spec.height or spec.height - 4),
             })
-            round_panel(data.button, 12)
-            ipad.surface(data.button, {radius = 20})
-            library:create("UIPadding", {
-                Parent = data.button, PaddingLeft = dim(0, 12), PaddingRight = dim(0, 12),
-            })
+            x += width
+            strip.CanvasSize = dim_offset(x, 0)
+            if not single then
+                data.button:GetPropertyChangedSignal("TextBounds"):Connect(function()
+                    if strip.Visible and cfg.current_multi == data then
+                        select_mark(data.button, tab_motion[indicator] ~= nil)
+                    end
+                end)
+                local function hover(inside)
+                    if cfg.current_multi ~= data then
+                        motion(data.button, {TextColor3 = inside and palette.heading_text or palette.muted}, 0.12)
+                    end
+                end
+                data.button.MouseEnter:Connect(function() hover(true) end)
+                data.button.MouseLeave:Connect(function() hover(false) end)
+            end
             data.page = library:create("ScrollingFrame", {
                 Name = "Page", Active = true, ClipsDescendants = true, Visible = false,
                 Size = dim2(1, 0, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0,
                 CanvasSize = dim2(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
                 ScrollingDirection = Enum.ScrollingDirection.Y, ScrollBarThickness = 3,
-                ScrollBarImageColor3 = palette.line, VerticalScrollBarInset = Enum.ScrollBarInset.Always,
+                ScrollBarImageColor3 = palette.border, VerticalScrollBarInset = Enum.ScrollBarInset.Always,
                 ElasticBehavior = Enum.ElasticBehavior.WhenScrollable,
             })
             library:create("UIListLayout", {
                 Parent = data.page, Padding = dim(0, 11), SortOrder = Enum.SortOrder.LayoutOrder,
             })
             library:create("UIPadding", {
-                Parent = data.page, PaddingTop = dim(0, 6), PaddingBottom = dim(0, 8),
+                Parent = data.page, PaddingTop = dim(0, ui.space.sm), PaddingBottom = dim(0, 12),
                 PaddingLeft = dim(0, 6), PaddingRight = dim(0, 6),
             })
 
+            local function scroll_changed()
+                update_mask(data.page)
+            end
+            for _, key in ipairs({"CanvasPosition", "AbsoluteWindowSize", "AbsoluteCanvasSize"}) do
+                data.page:GetPropertyChangedSignal(key):Connect(scroll_changed)
+            end
             data.text = data.button
             multi_items.button, multi_items.name, multi_items.tab = data.button, data.text, data.page
             page_windows[data.page] = state
@@ -2703,17 +3255,18 @@ end
                 local previous = cfg.current_multi
                 if previous == data then return end
                 if previous then
-                    set_ui_property(previous.text, "TextColor3", palette.nav_text)
-                    previous.button.BackgroundTransparency = 1
+                    motion(previous.text, {TextColor3 = palette.muted}, 0.14)
+                    previous.button.FontFace = fonts.small
                     previous.page.Visible = false
                     previous.page.Parent = library.cache
                 end
-                set_ui_property(data.text, "TextColor3", palette.selected_nav_text)
-                data.button.BackgroundTransparency = 0
-                if selection_shadow then selection_shadow.Parent = data.button end
+                motion(data.text, {TextColor3 = palette.heading_text}, 0.14)
+                data.button.FontFace = single and fonts.bold or fonts.font
+                select_mark(data.button, previous and strip.Visible)
                 data.page.Parent = items.tab_holder
                 data.page.Visible = true
                 cfg.current_multi = data
+                update_mask(data.page)
                 library:close_element()
                 if items.tab_holder.Visible then
                     refresh_search(self)
@@ -2725,18 +3278,65 @@ end
         end
 
         if cfg.pages[1] then cfg.pages[1].open_page() end
-        ipad.bind(items.multi_section_button_holder, function(enabled)
-            if enabled and not selection_shadow and cfg.current_multi then
-                selection_shadow = ipad.shadow(cfg.current_multi.button, 5, 2, 0.14)
+        local function reveal_selection()
+            if not strip.Visible or not cfg.current_multi then return end
+            ui.reveal_tab(strip, cfg.current_multi.button)
+            ui.reveal_tab(self.items.button_holder, items.button)
+        end
+        -- Keep a selected caption clear of both scroll arrows. Wrap only as a last resort.
+        local function fit_pages()
+            if not strip.Visible or defer_window_layout(tab_screen, fit_pages) then return end
+            local extent = floor(strip.AbsoluteWindowSize.X)
+            if extent < 2 then return end
+            local limit = not single and x > extent and max(1, extent - 2 * spec.overflow) or extent
+            local offset = 0
+            for i, page in ipairs(cfg.pages) do
+                local button = page.button
+                local width = min(limit, widths[i])
+                local wrap = width < widths[i]
+                button.TextWrapped = wrap
+                button.TextTruncate = wrap and Enum.TextTruncate.AtEnd or Enum.TextTruncate.None
+                button.Position = dim_offset(offset, 0)
+                button.Size = dim_offset(width, button.Size.Y.Offset)
+                offset += width
             end
-            if selection_shadow then selection_shadow.Enabled = enabled end
+            strip.CanvasSize = dim_offset(offset, 0)
+            if cfg.current_multi then
+                select_mark(cfg.current_multi.button, false)
+                update_mask(cfg.current_multi.page)
+            end
+            reveal_selection()
+        end
+        local function fit_header()
+            local same = single and (cfg.tabs[1] == "Main" or cfg.tabs[1] == cfg.name)
+            local needed = min(x, widest + 2 * spec.overflow) - pad
+            if state.same_title ~= same or state.tab_minimum ~= needed then
+                state.same_title, state.tab_minimum = same, needed
+                if state.compact then state.layout() end
+            end
+            fit_pages()
+        end
+        strip:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(fit_pages)
+        ui.on_text_change(items.name, function()
+            measure()
+            x, widest = 0, 0
+            for i, page in ipairs(cfg.pages) do
+                local button = page.button
+                local width = text_width(button.Text, button.TextSize)
+                widths[i] = width
+                x += width
+                widest = max(widest, width)
+            end
+            state.fit_tabs()
+            if strip.Visible then fit_header() end
         end)
 
         function cfg.open_tab()
             local previous = self.selected_tab
             if previous and previous[1] == items.button then return end
             if previous then
-                previous[1].BackgroundTransparency = 1
+                motion(previous[1].SelectionFill, {BackgroundTransparency = 1}, 0.14)
+                previous[3].FontFace = fonts.small
                 set_ui_property(previous[2], "ImageColor3", palette.muted)
                 set_ui_property(previous[3], "TextColor3", palette.nav_text)
                 previous[4].Visible = false
@@ -2744,16 +3344,20 @@ end
                 previous[5].Visible = false
                 previous[5].Parent = library.cache
             end
-            items.button.BackgroundTransparency = 0
-            set_ui_property(items.icon, "ImageColor3", accent_color())
+            motion(items.highlight, {BackgroundTransparency = 0}, 0.14)
+            items.name.FontFace = fonts.font
+            set_ui_property(items.icon, "ImageColor3", accent_color(palette.accent_ink))
             set_ui_property(items.name, "TextColor3", palette.selected_nav_text)
             items.tab_holder.Parent = self.items.content
             items.tab_holder.Visible = true
             items.multi_section_button_holder.Parent = self.items.multi_holder
             items.multi_section_button_holder.Visible = true
+            state.page_edges(strip)
             self.selected_tab = {
                 items.button, items.icon, items.name, items.tab_holder, items.multi_section_button_holder,
             }
+            fit_header()
+            task.defer(reveal_selection)
             library:close_element()
             refresh_search(self)
             if previous and cfg.current_multi then
@@ -2769,30 +3373,17 @@ end
     function library:seperator(properties)
         local cfg = {items = {}, name = properties.Name or properties.name or "General"}
         if cfg.name == 'Home' then return setmetatable(cfg, library) end
-        local items = cfg.items do
-            items[ "name" ] = library:create( "TextLabel" , {
-                FontFace = fonts.font;
-                TextColor3 = palette.muted;  -- NEW: text-dim
-                BorderColor3 = rgb(0, 0, 0);
-                Text = cfg.name;
-                Parent = self.items[ "button_holder" ];
-                Name = "\0";
-                Size = dim2(1, 0, 0, 0);
-                Position = dim2(0, 40, 0, 0);
-                BackgroundTransparency = 1;
-                TextXAlignment = Enum.TextXAlignment.Left;
-                BorderSizePixel = 0;
-                AutomaticSize = Enum.AutomaticSize.XY;
-                TextSize = 14;
-                BackgroundColor3 = rgb(207, 210, 220)
-            });
-            
-            library:create( "UIPadding" , {
-                Parent = items[ "name" ];
-                PaddingRight = dim(0, 5);
-                PaddingLeft = dim(0, 5)
-            });
-        end;
+        local state = window_layouts[self]
+        cfg.items.name = library:create("TextLabel", {
+            Parent = self.items.button_holder, Name = "Group", BackgroundTransparency = 1,
+            FontFace = fonts.font, TextSize = ui.type.detail, TextColor3 = palette.muted,
+            Text = cfg.name, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
+            Size = dim2(1, 0, 0, 32), Visible = not (state and state.compact),
+        })
+        library:create("UIPadding", {
+            Parent = cfg.items.name, PaddingLeft = dim(0, ui.navigation.inset), PaddingTop = dim(0, ui.space.sm),
+        })
+        if state then insert(state.sections, cfg.items.name) end
 
         return setmetatable(cfg, library)
     end
@@ -2805,7 +3396,7 @@ end
         })
         cfg.items.line = library:create("Frame", {
             Parent = cfg.items.row, Name = "Divider", BorderSizePixel = 0, BackgroundColor3 = palette.line,
-            AnchorPoint = vec2(0, 0.5), Position = dim2(0, 4, 0.5, 0), Size = dim2(1, -8, 0, 1),
+            AnchorPoint = vec2(0, 0.5), Position = dim2(0, 0, 0.5, 0), Size = dim2(1, 0, 0, 1),
         })
         return setmetatable(cfg, library)
     end
@@ -2853,7 +3444,7 @@ end
             finish_section_key_capture()
             return
         end
-        library:close_element()
+        if not binding.menu or binding.menu ~= library.current_open then library:close_element() end
         section_key_capture = binding
         section_key_connection = section_key_connection or library:connection(uis.InputBegan, on_section_key_input)
         binding.refresh()
@@ -2871,13 +3462,23 @@ end
 
     local function size_lanes(row, visible)
         local paired = not row.page.single_column and visible > 1
-        local lane_size = dim2(0.5, paired and -10 or -5.5, 0, 0)
-        row.lanes[1].Size = row.page.single_column and dim2(1, 0, 0, 0) or lane_size
+        local lane_size = dim2(0.5, -ui.space.gutter / 2, 0, 0)
+        row.lanes[1].Size = paired and lane_size or dim2(1, 0, 0, 0)
         row.lanes[2].Size = lane_size
         row.lanes[2].Visible = paired
-        local vertical_gap = paired and 16 or 11
+        local vertical_gap = ui.space.lg
         for _, lane_layout in ipairs(row.lane_layouts) do
             lane_layout.Padding = dim(0, vertical_gap)
+        end
+        local previous = {}
+        for _, card in ipairs(row.cards) do
+            local outline = card.items.outline
+            if outline.Visible then
+                local lane = outline.Parent
+                if previous[lane] then previous[lane].Visible = true end
+                previous[lane] = card.items.divider
+                card.items.divider.Visible = false
+            end
         end
     end
 
@@ -2927,7 +3528,8 @@ end
         for _, row in ipairs(layout.rows) do
             count += refresh_row(row)
         end
-        layout.empty.Visible = layout.query ~= "" and count == 0
+        layout.empty.Visible = count == 0
+        layout.empty.Text = layout.query == "" and "No controls on this page" or "No results on this page\nTry a shorter search."
     end
 
     function library:column(properties)
@@ -2956,9 +3558,9 @@ end
                 query = "", rows = {},
                 single_column = state and state.single_column or false,
                 empty = library:create("TextLabel", {
-                    Parent = page, Name = "NoMatches", BackgroundTransparency = 1, Visible = false,
-                    Size = dim2(1, 0, 0, 56), Text = "No matching functions", FontFace = fonts.small,
-                    TextColor3 = palette.muted, TextSize = 13,
+                    Parent = page, Name = "NoMatches", BackgroundTransparency = 1,
+                    Size = dim2(1, 0, 0, 104), Text = "No controls on this page", FontFace = fonts.small,
+                    TextColor3 = palette.muted, TextSize = ui.type.body, LineHeight = 1.35, TextWrapped = true,
                 }),
             }
             layouts_by_page[page] = layout
@@ -2988,14 +3590,14 @@ end
 
         library:create("UIListLayout", {
             Parent = parent, FillDirection = Enum.FillDirection.Horizontal,
-            Padding = dim(0, 20), SortOrder = Enum.SortOrder.LayoutOrder,
+            Padding = dim(0, ui.space.gutter), SortOrder = Enum.SortOrder.LayoutOrder,
         })
         local row = {page = layout, frame = parent, cards = {}, lanes = {}, lane_layouts = {}}
         for i = 1, 2 do
             row.lanes[i] = library:create("Frame", {
                 Parent = parent, Name = "SectionColumn" .. i,
                 BackgroundTransparency = 1, LayoutOrder = i,
-                Size = dim2(0.5, -5.5, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BorderSizePixel = 0,
+                Size = dim2(0.5, -ui.space.gutter / 2, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BorderSizePixel = 0,
             })
             row.lane_layouts[i] = library:create("UIListLayout", {
                 Parent = row.lanes[i], Padding = dim(0, 11), SortOrder = Enum.SortOrder.LayoutOrder,
@@ -3006,7 +3608,93 @@ end
         size_lanes(row, 0)
         return setmetatable(cfg, library)
     end
-
+    -- The short-cut editor is a sibling of the page so it is not clipped by either lane.
+    function ui.section_actions(items, screen, config_only)
+        local anchor = library:create("TextButton", {
+            Parent = items.inline, Name = "SectionOptions", AutoButtonColor = false, Text = "",
+            BackgroundColor3 = palette.raised, BackgroundTransparency = 1, ZIndex = 3,
+            AnchorPoint = vec2(1, 0.5), Size = dim_offset(ui.hit, ui.hit),
+        })
+        items.options = anchor
+        round_panel(anchor, ui.radius.selection)
+        local dots = ui.icon(anchor, "More", ui.icons.more, 18, palette.muted)
+        local panel = library:create("CanvasGroup", {
+            Parent = items.inline, Name = "SectionActions", BackgroundColor3 = palette.surface,
+            Visible = false, Active = true, ZIndex = 2, BorderSizePixel = 0,
+        })
+        round_panel(panel, ui.radius.popover, palette.border, 0.28)
+        local height = ui.row + 4
+        local function label(text, index)
+            return library:create("TextLabel", {
+                Parent = panel, Name = text, Text = text, TextColor3 = palette.text, TextSize = ui.type.body,
+                Position = dim_offset(16, 8 + index * height), Size = dim2(1, index == 0 and -124 or -92, 0, height),
+                TextXAlignment = Enum.TextXAlignment.Left, BackgroundTransparency = 1,
+            })
+        end
+        label("Shortcut", 0)
+        label("Notifications", 1)
+        items.section_keybind = library:create("TextButton", {
+            Parent = panel, Name = "SectionKeybind", FontFace = fonts.font,
+            Text = "None", TextSize = ui.type.detail, TextColor3 = palette.muted, TextTruncate = Enum.TextTruncate.AtEnd,
+            AutoButtonColor = false, BorderSizePixel = 0, BackgroundColor3 = palette.raised,
+            AnchorPoint = vec2(1, 0.5), Position = dim2(1, -14, 0, 8 + height / 2),
+            Size = dim_offset(84, ui.hit),
+        })
+        round_panel(items.section_keybind, ui.radius.key)
+        items.section_alert = library:create("TextButton", {
+            Parent = panel, Name = "SectionAlerts", Text = "",
+            AutoButtonColor = false, BorderSizePixel = 0,
+            AnchorPoint = vec2(1, 0.5), Position = dim2(1, -14, 0, 8 + height * 1.5),
+        })
+        local _, _, alert = ui.switch_art(items.section_alert)
+        alert(false)
+        if config_only then
+            label("Enabled", 2)
+            items.toggle.Parent = panel
+            items.toggle.Position = dim2(1, -14, 0, 8 + height * 2.5)
+        end
+        local menu = {open = false}
+        ui.hover(anchor, function() return menu.open end)
+        local layer, follow
+        local function fit()
+            local width = min(270, max(1, screen.AbsoluteSize.X - 16))
+            local total = height * (config_only and 3 or 2) + 16
+            panel.Size = dim_offset(width, total)
+            place_popup(panel, anchor, width, total, true)
+        end
+        function menu.set_visible(open)
+            if menu.open == open then return end
+            if open then
+                library:close_element(menu)
+                if not layer then
+                    layer = library:create("TextButton", {
+                        Parent = screen, Name = "QuickSettings", Text = "", BackgroundTransparency = 1,
+                        AutoButtonColor = false, Size = dim2(1, 0, 1, 0), ZIndex = 24, Modal = true,
+                    })
+                    layer.Activated:Connect(function() library:close_element() end)
+                    panel.Parent = layer
+                    modal_shadow(panel)
+                    items.outline.Destroying:Once(function() layer:Destroy() end)
+                end
+                fit()
+                panel.GroupTransparency = 0.65
+                follow = anchor:GetPropertyChangedSignal("AbsolutePosition"):Connect(fit)
+                motion(panel, {GroupTransparency = 0}, 0.14)
+            elseif follow then
+                follow:Disconnect()
+                follow = nil
+                finish_section_key_capture()
+            end
+            menu.open = open
+            motion(anchor, {BackgroundTransparency = open and 0 or 1}, 0.12)
+            panel.Visible, layer.Visible = open, open
+        end
+        anchor.Activated:Connect(function() menu.set_visible(true) end)
+        return menu, function(on, key)
+            alert(on, 0.16)
+            set_ui_property(dots, "ImageColor3", (on or key) and accent_color(palette.accent_ink) or palette.muted)
+        end
+    end
     function library:section(properties)
         local cfg = {
             name = properties.name or properties.Name or "section",
@@ -3020,125 +3708,84 @@ end
         local items = cfg.items
         local row = column_rows[self]
         local description = properties.info or properties.Info or properties.description or properties.Description
-        local header = description and description ~= "" and 60 or 44
-        local toolbar_height = uis.TouchEnabled and 44 or 38
-        local switch_height = uis.TouchEnabled and 24 or 18
-        local knob_size = switch_height - 6
-        local content_inset = 13
-        local heading_inset = content_inset + 5
-        local closed_height = header + toolbar_height
         local custom_icon = properties.icon or properties.Icon
+        local config_only = properties.utility == ui
         local card = {items = items, expanded = not not cfg.default, settings = {}}
         local scope = {enabled = not cfg.fading_toggle or not not cfg.default, toggles = {}, settings = card.settings}
         local alerts_enabled = false
-
+        local screen = library.items
+        local closed_height = ui.hit + 4
+        local heading_inset = custom_icon and 26 or 0
+        local switch_area = config_only and 0 or (uis.TouchEnabled and ui.switch.touchWidth or ui.switch.width) + ui.space.sm
+        local trailing = ui.hit + switch_area
+        local content_inset = 0
         items.outline = library:create("Frame", {
             Parent = row and row.lanes[1] or self.items.column, Name = "Section",
-            Size = dim2(1, 0, 0, closed_height), BorderSizePixel = 0, BackgroundColor3 = palette.card,
+            Size = dim2(1, 0, 0, closed_height), BackgroundTransparency = 1, BorderSizePixel = 0,
         })
-        round_panel(items.outline, 10, palette.border, 1)
-        ipad.surface(items.outline, {radius = 16, shadow = {6, 2, 0.09}})
         items.inline = library:create("Frame", {
             Parent = items.outline, Size = dim2(1, 0, 1, 0), BackgroundTransparency = 1,
         })
-
+        items.divider = library:create("Frame", {
+            Parent = items.inline, Name = "SectionDivider", BackgroundColor3 = palette.line,
+            Position = dim2(0, 0, 1, -1), Size = dim2(1, 0, 0, 1), BorderSizePixel = 0, Visible = false,
+        })
         items.button = library:create("TextButton", {
             Parent = items.inline, Name = "Disclosure", Text = "", AutoButtonColor = false,
-            BackgroundTransparency = 1, Size = dim2(1, 0, 0, closed_height),
+            BackgroundTransparency = 1, Size = dim2(1, -trailing, 0, closed_height),
         })
         items.section_title = library:create("TextLabel", {
             Parent = items.button, Name = "Title", Text = cfg.name, FontFace = fonts.font,
-            BackgroundTransparency = 1, TextColor3 = palette.heading_text, TextSize = 14,
-            TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
-            Position = dim_offset(heading_inset, 7), Size = dim2(1, -heading_inset - content_inset, 0, 30),
+            BackgroundTransparency = 1, TextColor3 = palette.heading_text, TextSize = ui.type.heading,
+            TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, AutomaticSize = Enum.AutomaticSize.Y,
+            Position = dim_offset(heading_inset, 0), Size = dim2(1, -heading_inset - 24, 0, 0),
         })
-        if header == 60 then
+        if description and description ~= "" then
             items.description = library:create("TextLabel", {
-                Parent = items.button, Name = "Description", Text = description, FontFace = fonts.small,
-                BackgroundTransparency = 1, TextColor3 = palette.description, TextSize = 12,
-                TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
-                Position = dim_offset(heading_inset, 35), Size = dim2(1, -heading_inset - content_inset, 0, 18),
+                Parent = items.button, Name = "Description", Text = description, FontFace = fonts.regular,
+                BackgroundTransparency = 1, TextColor3 = palette.description, TextSize = ui.type.detail,
+                TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, AutomaticSize = Enum.AutomaticSize.Y,
+                Size = dim2(1, trailing - heading_inset, 0, 0),
             })
         end
-
-        library:create("Frame", {
-            Parent = items.button, Name = "HeaderDivider", Position = dim_offset(content_inset, header),
-            Size = dim2(1, -2 * content_inset, 0, 1),
-            BorderSizePixel = 0, BackgroundColor3 = palette.line,
-        })
         items.Icon = library:create("ImageLabel", {
             Parent = items.button, Image = cfg.icon, ImageColor3 = palette.muted,
-            Position = dim_offset(13, header + (toolbar_height - 16) / 2), Size = dim_offset(16, 16), BackgroundTransparency = 1,
+            AnchorPoint = vec2(0, 0.5), Size = dim_offset(18, 18), BackgroundTransparency = 1,
             Visible = not not custom_icon,
         })
-        local chevron = library:create("Frame", {
-            Parent = items.button, Name = "Chevron", BackgroundTransparency = 1,
-            Position = dim_offset(custom_icon and 36 or 15, header + (toolbar_height - 10) / 2), Size = dim_offset(11, 10),
-        })
-        for i = 1, 2 do
-            library:create("Frame", {
-                Parent = chevron, BackgroundColor3 = palette.muted, BorderSizePixel = 0,
-                Position = dim_offset((i - 1) * 4, 4), Size = dim_offset(7, 1), Rotation = i == 1 and 45 or -45,
-            })
-        end
-
+        ui.wrap(items.section_title, ui.type.heading)
+        if items.description then ui.wrap(items.description, ui.type.detail) end
+        local chevron = ui.chevron(items.button)
         items.toggle = library:create("TextButton", {
             Parent = items.inline, Name = "SectionToggle", AutoButtonColor = false, Text = "",
-            AnchorPoint = vec2(1, 0.5), Position = dim2(1, -13, 0, header + toolbar_height / 2), ZIndex = 3,
-            Size = dim_offset(switch_height + 16, switch_height), BorderSizePixel = 0,
+            AnchorPoint = vec2(1, 0.5), ZIndex = 3, BorderSizePixel = 0,
         })
-        round_panel(items.toggle, 20)
-        items.toggle_outline = library:create("Frame", {
-            Parent = items.toggle, Size = dim2(1, 0, 1, 0), BackgroundTransparency = 1,
-        })
-        items.toggle_circle = library:create("Frame", {
-            Parent = items.toggle_outline, Size = dim_offset(knob_size, knob_size), BorderSizePixel = 0, ZIndex = 4,
-        })
-        round_panel(items.toggle_circle, knob_size)
-        ipad.surface(items.toggle_circle, {shadow = {3, 1, 0.24}})
+        local render_switch
+        items.toggle_outline, items.toggle_circle, render_switch = ui.switch_art(items.toggle)
         library:apply_theme(items.toggle, "accent", "BackgroundColor3")
+        local menu, refresh_actions = ui.section_actions(items, screen, config_only)
 
-        items.section_keybind = library:create("TextButton", {
-            Parent = items.inline, Name = "SectionKeybind", FontFace = fonts.small,
-            Text = "None", TextSize = 10, TextColor3 = palette.muted, TextTruncate = Enum.TextTruncate.AtEnd,
-            AutoButtonColor = false, BorderSizePixel = 0, ZIndex = 3, BackgroundColor3 = palette.raised,
-        })
-        round_panel(items.section_keybind, 5, palette.border, 1)
-        items.section_alert = library:create("TextButton", {
-            Parent = items.inline, Name = "SectionAlerts", Text = "",
-            AutoButtonColor = false, BackgroundTransparency = 1, BackgroundColor3 = palette.raised,
-            BorderSizePixel = 0, ZIndex = 3,
-        })
-        round_panel(items.section_alert, 5)
-        local bell = create_bell(items.section_alert, dim2(0.5, 0, 0.5, 0), palette.muted)
-        local toolbar_width
-        local screen = library.items
         local function fit_toolbar()
             if defer_window_layout(screen, fit_toolbar) then return end
-            local width = items.outline.AbsoluteSize.X
-            if width == toolbar_width then return end
-            toolbar_width = width
-            local tight = width > 0 and width < 170
-            local icon_size = tight and 12 or 16
-            local leading_shift = tight and 3 or 4
-            local arrow_x = (custom_icon and (tight and 26 or 36) or 15) + leading_shift
-            local key_x = arrow_x + (tight and 19 or 23)
-            local button_height = uis.TouchEnabled and 28 or 22
-            local button_y = header + (toolbar_height - button_height) / 2
-            local gap = 4
-            local key_room = width - key_x - button_height - switch_height - 16 - 13 - gap * 2
-            local key_width = width > 0 and clamp(key_room, 22, 54) or 54
-
-            items.Icon.Position = dim_offset((tight and 9 or 13) + leading_shift, header + (toolbar_height - icon_size) / 2)
-            items.Icon.Size = dim_offset(icon_size, icon_size)
-            chevron.Position = dim_offset(arrow_x, header + (toolbar_height - 10) / 2)
-            items.section_keybind.Position = dim_offset(key_x, button_y)
-            items.section_keybind.Size = dim_offset(key_width, button_height)
-            items.section_alert.Position = dim_offset(key_x + key_width + gap, button_y)
-            items.section_alert.Size = dim_offset(button_height, button_height)
+            local title = items.section_title
+            local h = max(ui.hit, title.AbsoluteSize.Y + 10)
+            local middle = floor(h / 2)
+            local x = heading_inset + math.round(min(title.AbsoluteSize.X, title.TextBounds.X)) + 12
+            title.Position = dim_offset(heading_inset, middle - floor(title.AbsoluteSize.Y / 2))
+            items.Icon.Position = dim_offset(0, middle)
+            chevron.Position = dim_offset(x, middle)
+            items.options.Position = dim2(1, -switch_area, 0, middle)
+            if not config_only then items.toggle.Position = dim2(1, 0, 0, middle) end
+            if items.description then
+                items.description.Position = dim_offset(heading_inset, h - 1)
+                h += items.description.AbsoluteSize.Y + 6
+            end
+            h = max(ui.hit, h)
+            items.button.Size = dim2(1, -trailing, 0, h)
+            closed_height = h + ui.space.lg
+            items.scrolling.Position = dim_offset(0, h + 6)
+            items.outline.Size = dim2(1, 0, 0, closed_height + items.scrolling.Size.Y.Offset)
         end
-        library:connection(items.outline:GetPropertyChangedSignal("AbsoluteSize"), fit_toolbar)
-        fit_toolbar()
 
         items.scrolling = library:create("Frame", {
             Parent = items.inline, Name = "Details", Position = dim_offset(0, closed_height),
@@ -3151,7 +3798,7 @@ end
         section_scopes[items.elements] = scope
         control_order[items.elements] = 0
         library:create("UIListLayout", {
-            Parent = items.elements, Padding = dim(0, 5), SortOrder = Enum.SortOrder.LayoutOrder,
+            Parent = items.elements, Padding = dim(0, ui.space.xs), SortOrder = Enum.SortOrder.LayoutOrder,
         })
 
         local set_details, set_detail_height = reveal(items.scrolling, items.elements, dim_offset(content_inset, 2), function(height)
@@ -3160,35 +3807,27 @@ end
         end)
         local function fit_section()
             if defer_window_layout(screen, fit_section) then return end
-            set_detail_height(items.elements.AbsoluteSize.Y + 11)
+            set_detail_height(items.elements.AbsoluteSize.Y + 12)
         end
+        items.section_title:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit_toolbar)
+        items.section_title:GetPropertyChangedSignal("TextBounds"):Connect(fit_toolbar)
+        if items.description then items.description:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit_toolbar) end
+        fit_toolbar()
 
         function card.show_details(open)
             if card.details_open == open then return end
             local animate = card.details_open ~= nil
             card.details_open = open
             set_details(open, animate)
-            local rotation = open and 180 or 0
-            if animate then
-                motion(chevron, {Rotation = rotation}, 0.2)
-            else
-                chevron.Rotation = rotation
-            end
+            ui.face_chevron(chevron, open, animate)
         end
 
-        local function render_switch(enabled, duration)
-            local track = enabled and accent_color(palette.switch_on) or palette.switch_off
-            local knob = enabled and palette.on_accent or palette.knob_off
-            local position = enabled and dim2(1, -knob_size - 3, 0, 3) or dim_offset(3, 3)
-            if duration then
-                motion(items.toggle, {BackgroundColor3 = track}, duration)
-                motion(items.toggle_circle, {BackgroundColor3 = knob, Position = position}, duration)
-            else
-                set_ui_property(items.toggle, "BackgroundColor3", track)
-                set_ui_property(items.toggle_circle, "BackgroundColor3", knob)
-                items.toggle_circle.Position = position
-            end
-        end
+        items.button.MouseEnter:Connect(function()
+            motion(items.section_title, {TextColor3 = palette.selected_nav_text}, 0.12)
+        end)
+        items.button.MouseLeave:Connect(function()
+            motion(items.section_title, {TextColor3 = palette.heading_text}, 0.12)
+        end)
 
         local function toggle_section(enabled)
             local previous = scope.enabled
@@ -3213,25 +3852,23 @@ end
         local function flip_section()
             toggle_section(not scope.enabled)
         end
-        items.toggle.Activated:Connect(flip_section)
+        ui.switch_target(items.toggle, flip_section)
 
-        local binding = {root = items.outline, toggle = flip_section}
+        local binding = {root = items.outline, toggle = flip_section, menu = menu}
         function binding.refresh()
             local waiting = section_key_capture == binding
             local key = section_keybinds[binding]
-            items.section_keybind.Text = waiting and "..." or (key and (keys[key] or key.Name) or "None")
-            set_ui_property(items.section_keybind, "TextColor3", (waiting or key) and palette.text or palette.muted)
+            items.section_keybind.Text = waiting and "Press key" or (key and (keys[key] or key.Name) or "None")
+            set_ui_property(items.section_keybind, "TextColor3", (waiting or key) and palette.selected_nav_text or palette.muted)
+            refresh_actions(alerts_enabled, key)
         end
         items.section_keybind.Activated:Connect(function() start_key_capture(binding) end)
         local function flip_alerts()
             finish_section_key_capture()
             alerts_enabled = not alerts_enabled
-            items.section_alert.BackgroundTransparency = alerts_enabled and 0 or 1
-            for _, piece in ipairs(bell:GetChildren()) do
-                set_ui_property(piece, "BackgroundColor3", alerts_enabled and palette.accent or palette.muted)
-            end
+            refresh_actions(alerts_enabled, section_keybinds[binding])
         end
-        items.section_alert.Activated:Connect(flip_alerts)
+        ui.switch_target(items.section_alert, flip_alerts)
         items.button.Activated:Connect(function()
             library:close_element()
             card.expanded = not card.details_open
@@ -3256,6 +3893,7 @@ end
             else
                 place_card(row, items.outline, order, order)
                 row.frame.Visible = true
+                row.page.empty.Visible = false
                 size_lanes(row, order)
             end
 
@@ -3298,6 +3936,7 @@ end
         local effective
         local initialized = false
 
+        local render_switch
         local items = cfg.items; do
             items[ "toggle" ] = library:create( "TextButton" , {
                 FontFace = fonts.small;
@@ -3310,7 +3949,7 @@ end
                 Size = dim2(1, 0, 0, 0);
                 BorderSizePixel = 0;
                 AutomaticSize = Enum.AutomaticSize.Y;
-                TextSize = 13;
+                TextSize = ui.type.detail;
                 BackgroundColor3 = rgb(207, 210, 220)
             });
             
@@ -3350,12 +3989,6 @@ end
                 });
             end 
             
-            library:create( "UIPadding" , {
-                Parent = items[ "name" ];
-                PaddingRight = dim(0, 5);
-                PaddingLeft = dim(0, 5)
-            });
-            
             items[ "right_components" ] = library:create( "Frame" , {
                 Parent = items[ "toggle" ];
                 Name = "\0";
@@ -3387,9 +4020,9 @@ end
                         Parent = items[ "right_components" ];
                         Name = "\0";
                         Position = dim2(1, 0, 0, 0);
-                        Size = dim2(0, 16, 0, 16);
+                        Size = dim_offset(18, 18);
                         BorderSizePixel = 0;
-                        TextSize = 13;
+                        TextSize = ui.type.detail;
                         BackgroundColor3 = palette.checkbox_off
                     }); library:apply_theme(items[ "toggle_button" ], "accent", "BackgroundColor3");
                     
@@ -3413,9 +4046,10 @@ end
                         ImageTransparency = 1;
                         ImageColor3 = palette.on_accent;
                         BorderColor3 = rgb(0, 0, 0);
-                        Image = "rbxassetid://111862698467575";
+                        Image = ui.icons.check;
                         BackgroundTransparency = 1;
-                        Position = dim2(0, -1, 0, 0);
+                        AnchorPoint = vec2(0.5, 0.5);
+                        Position = dim2(0.5, 0, 0.5, 0);
                         Parent = items[ "outline" ];
                         Size = dim2(1, 2, 1, 2);
                         BorderSizePixel = 0;
@@ -3428,84 +4062,14 @@ end
                         CornerRadius = dim(0, 4)
                     });
                     
-                    library:create( "UIGradient" , {
-                        Enabled = false;
-                        Parent = items[ "outline" ];
-                        Color = rgbseq{rgbkey(0, rgb(211, 211, 211)), rgbkey(1, rgb(211, 211, 211))}
-                    });  
-                else 
-                    items[ "toggle_button" ] = library:create( "TextButton" , {
-                        FontFace = fonts.font;
-                        TextColor3 = rgb(0, 0, 0);
-                        BorderColor3 = rgb(0, 0, 0);
-                        Text = "";
-                        LayoutOrder = 2;
-                        AnchorPoint = vec2(1, 0.5);
-                        Parent = items[ "right_components" ];
-                        Name = "\0";
-                        Position = dim2(1, -9, 0.5, 0);
-                        Size = dim2(0, 36, 0, 18);
-                        BorderSizePixel = 0;
-                        TextSize = 13;
-                        BackgroundColor3 = palette.switch_off
-                    }); library:apply_theme(items[ "toggle_button" ], "accent", "BackgroundColor3");
-                    
-                    library:create( "UICorner" , {
-                        Parent = items[ "toggle_button" ];
-                        CornerRadius = dim(0, 999)
-                    });
-                    
-                    items[ "inline" ] = library:create( "Frame" , {
-                        Parent = items[ "toggle_button" ];
-                        Size = dim2(1, -2, 1, -2);
-                        Name = "\0";
-                        BorderMode = Enum.BorderMode.Inset;
-                        BorderColor3 = rgb(0, 0, 0);
-                        Position = dim2(0, 1, 0, 1);
-                        BorderSizePixel = 0;
-                        BackgroundColor3 = palette.switch_off
-                    }); library:apply_theme(items[ "inline" ], "accent", "BackgroundColor3");
-                    
-                    library:create( "UICorner" , {
-                        Parent = items[ "inline" ];
-                        CornerRadius = dim(0, 999)
-                    });
-                    
-                    items[ "circle" ] = library:create( "Frame" , {
-                        Parent = items[ "inline" ];
-                        Name = "\0";
-                        Position = dim2(1, -14, 0, 2);
-                        BorderColor3 = rgb(0, 0, 0);
-                        Size = dim2(0, 12, 0, 12);
-                        BorderSizePixel = 0;
-                        BackgroundColor3 = palette.on_accent
-                    });
-                    
-                    library:create( "UICorner" , {
-                        Parent = items[ "circle" ];
-                        CornerRadius = dim(0, 999)
-                    });                        
-                end 
-            --                
-        end;
-        
-        local function render_switch(bool, duration)
-            local track = bool and palette.switch_on or palette.switch_off
-            local knob = bool and palette.on_accent or palette.knob_off
-            local position = bool and dim2(1, -14, 0, 2) or dim_offset(2, 2)
-            if duration then
-                motion(items.toggle_button, {BackgroundColor3 = track}, duration)
-                motion(items.inline, {BackgroundColor3 = track}, duration)
-                motion(items.circle, {BackgroundColor3 = knob, Position = position}, duration)
             else
-                set_ui_property(items.toggle_button, "BackgroundColor3", track)
-                set_ui_property(items.inline, "BackgroundColor3", track)
-                set_ui_property(items.circle, "BackgroundColor3", knob)
-                items.circle.Position = position
+                items.toggle_button = library:create("TextButton", {
+                    Parent = items.right_components, Name = "Switch", Text = "", LayoutOrder = 2,
+                    AutoButtonColor = false, BorderSizePixel = 0, BackgroundColor3 = palette.switch_off,
+                })
+                items.inline, items.circle, render_switch = ui.switch_art(items.toggle_button)
             end
         end
-
-        if items.circle then ipad.surface(items.circle, {shadow = {3, 1, 0.24}}) end
 
         function cfg.set(bool)
             cfg.enabled = bool
@@ -3532,15 +4096,11 @@ end
             flags[cfg.flag] = effective
         end 
         
-        items[ "toggle" ].MouseButton1Click:Connect(function()
-            cfg.enabled = not cfg.enabled 
-            cfg.set(cfg.enabled)
-        end)
-
-        items[ "toggle_button" ].MouseButton1Click:Connect(function()
-            cfg.enabled = not cfg.enabled 
-            cfg.set(cfg.enabled)
-        end)
+        local function activate()
+            cfg.set(not cfg.enabled)
+        end
+        items.toggle.Activated:Connect(activate)
+        items.toggle_button.Activated:Connect(activate)
         
         if cfg.seperator then
             library:create( "Frame" , {
@@ -3620,7 +4180,7 @@ end
                 Size = dim2(1, 0, 0, 0);
                 BorderSizePixel = 0;
                 AutomaticSize = Enum.AutomaticSize.Y;
-                TextSize = 13;
+                TextSize = ui.type.detail;
                 BackgroundColor3 = rgb(207, 210, 220)
             });
             
@@ -3660,12 +4220,6 @@ end
                 });
             end 
 
-            library:create( "UIPadding" , {
-                Parent = items[ "name" ];
-                PaddingRight = dim(0, 5);
-                PaddingLeft = dim(0, 5)
-            });
-            
             items[ "right_components" ] = library:create( "Frame" , {
                 Parent = items[ "slider_object" ];
                 Name = "\0";
@@ -3677,12 +4231,6 @@ end
                 BackgroundColor3 = rgb(207, 210, 220)
             });
             
-            library:create( "UIListLayout" , {
-                Parent = items[ "right_components" ];
-                Padding = dim(0, 7);
-                SortOrder = Enum.SortOrder.LayoutOrder;
-                FillDirection = Enum.FillDirection.Horizontal
-            });
             
             items[ "slider" ] = library:create( "TextButton" , {
                 FontFace = fonts.small;
@@ -3690,13 +4238,13 @@ end
                 BorderColor3 = rgb(0, 0, 0);
                 Text = "";
                 AutoButtonColor = false;
-                AnchorPoint = vec2(1, 0);
+                AnchorPoint = vec2(0, 0.5);
                 Parent = items[ "right_components" ];
                 Name = "\0";
-                Position = dim2(1, 0, 0, 0);
-                Size = dim2(1, -4, 0, 5);
+                Position = dim2(0, 0, 0.5, 0);
+                Size = dim2(1, 0, 0, ui.rail);
                 BorderSizePixel = 0;
-                TextSize = 13;
+                TextSize = ui.type.detail;
                 BackgroundColor3 = palette.slider_track
             });
             
@@ -3726,7 +4274,7 @@ end
                 Name = "\0";
                 Position = dim2(1, 0, 0.5, 0);
                 BorderColor3 = rgb(0, 0, 0);
-                Size = dim2(0, 12, 0, 12);
+                Size = dim_offset(ui.thumb, ui.thumb);
                 BorderSizePixel = 0;
                 BackgroundColor3 = palette.slider_thumb
             });
@@ -3736,14 +4284,15 @@ end
                 CornerRadius = dim(0, 999)
             });
             
-            library:create( "UIPadding" , {
-                Parent = items[ "right_components" ];
-                PaddingTop = dim(0, 4)
-            });
-            
-            ipad.surface(items.circle, {shadow = {4, 1, 0.36}, thumb = true})
+            items.hit = library:create("TextButton", {
+                Parent = items.slider, Name = "AdjustValue", Text = "", AutoButtonColor = false,
+                AnchorPoint = vec2(0.5, 0.5), Position = dim2(0.5, 0, 0.5, 0),
+                Size = dim2(1, ui.thumb, 0, ui.hit), BackgroundTransparency = 1,
+            })
+            items.slider.Selectable = false
+            ipad.surface(items.circle, {shadow = {5, 1, 0.32}, thumb = true})
             items[ "value" ] = library:create( "TextLabel" , {
-                FontFace = fonts.small;
+                FontFace = fonts.font;
                 TextColor3 = palette.slider_value;
                 BorderColor3 = rgb(0, 0, 0);
                 Text = "50%";
@@ -3759,11 +4308,6 @@ end
                 BackgroundColor3 = rgb(207, 210, 220)
             });
             
-            library:create( "UIPadding" , {
-                Parent = items[ "value" ];
-                PaddingRight = dim(0, 5);
-                PaddingLeft = dim(0, 5)
-            });                
         end 
 
         local function fill_size()
@@ -3786,29 +4330,35 @@ end
             cfg.callback(flags[cfg.flag])
         end
 
-        items[ "slider" ].InputBegan:Connect(function(input)
-            if input.UserInputType == Enum.UserInputType.MouseButton1 
-            or input.UserInputType == Enum.UserInputType.Touch then
-                cfg.dragging = true 
-                library:tween(items[ "value" ], {TextColor3 = palette.text}, Enum.EasingStyle.Quad, 0.2)
+        local pointer
+        local function update_pointer(input)
+            local track = items.slider
+            local fraction = clamp((input.Position.X - track.AbsolutePosition.X) / max(1, track.AbsoluteSize.X), 0, 1)
+            local next_value = cfg.min + (cfg.max - cfg.min) * fraction
+            if library:round(next_value, cfg.interval) ~= cfg.value then cfg.set(next_value) end
+        end
+
+        items.hit.InputBegan:Connect(function(input)
+            if pointer then return end
+            if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+                pointer, cfg.dragging = input, true
+                motion(items.circle, {Size = dim_offset(ui.thumb + 2, ui.thumb + 2)}, 0.12)
+                update_pointer(input)
             end
         end)
-
         library:connection(uis.InputChanged, function(input)
-            if cfg.dragging and (input.UserInputType == Enum.UserInputType.MouseMovement 
-            or input.UserInputType == Enum.UserInputType.Touch) then
-                local size_x = (input.Position.X - items[ "slider" ].AbsolutePosition.X) / items[ "slider" ].AbsoluteSize.X
-                local value = ((cfg.max - cfg.min) * size_x) + cfg.min
-                cfg.set(value)
+            if pointer and (input == pointer or (pointer.UserInputType == Enum.UserInputType.MouseButton1
+                and input.UserInputType == Enum.UserInputType.MouseMovement)) then
+                update_pointer(input)
             end
         end)
-
         library:connection(uis.InputEnded, function(input)
-            if input.UserInputType == Enum.UserInputType.MouseButton1 
-            or input.UserInputType == Enum.UserInputType.Touch then
-                cfg.dragging = false
-                library:tween(items[ "value" ], {TextColor3 = palette.slider_value}, Enum.EasingStyle.Quad, 0.2)
-            end 
+            if pointer == input or (pointer and input.UserInputType == Enum.UserInputType.MouseButton1
+                and pointer.UserInputType == input.UserInputType) then
+                if input.UserInputState == Enum.UserInputState.End then update_pointer(input) end
+                pointer, cfg.dragging = nil, false
+                motion(items.circle, {Size = dim_offset(ui.thumb, ui.thumb)}, 0.14)
+            end
         end)
 
         if cfg.seperator then 
@@ -3830,7 +4380,80 @@ end
         return setmetatable(cfg, library)
     end 
 
-    function library:dropdown(options) 
+    -- Reveal only the edges that lead to more content. Never wash out the fixed search bar.
+    function ui.scroll_edges(scroller, top, bottom)
+        local function edge(upper)
+            local fade = library:create("Frame", {
+                Parent = scroller.Parent, Name = upper and "MoreAbove" or "MoreBelow", ZIndex = 3,
+                Size = dim2(1, -18, 0, 18), BorderSizePixel = 0, BackgroundTransparency = 1,
+                Position = upper and dim_offset(8, top) or dim2(0, 8, 1, -bottom - 18),
+                BackgroundColor3 = palette.surface, Interactable = false,
+            })
+            library:create("UIGradient", {
+                Parent = fade, Rotation = upper and 90 or -90,
+                Transparency = numseq({numkey(0, 0.04), numkey(1, 1)}),
+            })
+            local visible = false
+            return function(show)
+                if show == visible then return end
+                visible = show
+                motion(fade, {BackgroundTransparency = show and 0 or 1}, 0.12)
+            end
+        end
+        local before, after = edge(true), edge(false)
+        local function update()
+            local y = scroller.CanvasPosition.Y
+            before(scroller.Visible and y > 1)
+            after(scroller.Visible and y + scroller.AbsoluteWindowSize.Y < scroller.AbsoluteCanvasSize.Y - 1)
+        end
+        for _, key in ipairs({"CanvasPosition", "AbsoluteWindowSize", "AbsoluteCanvasSize", "Visible"}) do
+            scroller:GetPropertyChangedSignal(key):Connect(update)
+        end
+        update()
+    end
+
+    function ui.check(button, x)
+        local check = ui.icon(button, "Check", ui.icons.check, 16, accent_color(palette.accent_ink), dim2(0, x, 0.5, 0))
+        check.Visible = false
+        return check
+    end
+
+    function ui.option(parent, text, size)
+        local button = library:create("TextButton", {
+            Parent = parent, Name = "Option", Text = text, AutoButtonColor = false,
+            Size = dim2(1, 0, 0, ui.menu.row), TextXAlignment = Enum.TextXAlignment.Left,
+            FontFace = fonts.small, TextSize = ui.text_size(text, size),
+            TextWrapped = true, LineHeight = ui.menu.line, TextColor3 = palette.text,
+            BorderSizePixel = 0, BackgroundColor3 = palette.raised, BackgroundTransparency = 1,
+        })
+        round_panel(button, ui.radius.selection)
+        library:create("UIPadding", {
+            Parent = button, PaddingLeft = dim(0, ui.menu.inset - 8), PaddingRight = dim(0, 12),
+        })
+        ui.check(button, -18)
+        button:GetPropertyChangedSignal("GuiState"):Connect(function()
+            local hover = button.GuiState == Enum.GuiState.Hover or button.GuiState == Enum.GuiState.Press
+            motion(button, {BackgroundTransparency = hover and 0 or 1}, 0.1)
+        end)
+        return button
+    end
+
+    function ui.option_height(option, remaining)
+        local text, size = option.Text, option.TextSize
+        if (utf8.len(text) or #text) * (size + 10) <= remaining and not text:find("\n") then return ui.menu.row end
+        local box = measure_text(text, fonts.font, size, remaining)
+            or text_service:GetTextSize(text, size, Enum.Font.GothamBold, vec2(remaining, 10000))
+        return max(ui.menu.row, math.ceil(box.Y * ui.menu.line) + 16)
+    end
+
+    function ui.paint_option(button, selected)
+        button.Check.Visible = selected
+        button.BackgroundTransparency = button.GuiState == Enum.GuiState.Hover and 0 or 1
+        button.FontFace = selected and fonts.font or fonts.small
+        set_ui_property(button, "TextColor3", selected and palette.selected_nav_text or palette.nav_text)
+    end
+
+    function library:dropdown(options)
         local cfg = {
             name = options.name or nil;
             info = options.info or nil;
@@ -3857,9 +4480,8 @@ end
 
         local header_height = cfg.info and 38 or 22
         local screen = library.items
-        local option_height = uis.TouchEnabled and 36 or 23
-        local search_height = uis.TouchEnabled and 36 or 29
-        local list_top = cfg.searchable and search_height + 11 or 6
+        local option_height, search_height = ui.menu.row, ui.search.height
+        local list_top = cfg.searchable and search_height + 16 or ui.menu.edge
         local outside, layer, viewport, backdrop
 
         local items = cfg.items; do 
@@ -3898,12 +4520,6 @@ end
                 BackgroundColor3 = rgb(207, 210, 220);
             });
 
-            library:create("UIPadding", {
-                Parent = items["name"];
-                PaddingLeft = dim(0, 5);
-                PaddingRight = dim(0, 5);
-            });
-
             if cfg.info then
                 items["info"] = library:create("TextLabel", {
                     FontFace = fonts.small;
@@ -3937,57 +4553,22 @@ end
                 ClipsDescendants = false;
             });
 
-            round_panel(items.dropdown, control_corner_radius, palette.border, 1)
-
-            library:create("UIListLayout", {
-                Parent = items["dropdown"];
-                FillDirection = Enum.FillDirection.Horizontal;
-                VerticalAlignment = Enum.VerticalAlignment.Center;
-                Padding = dim(0, 3);
-                SortOrder = Enum.SortOrder.LayoutOrder;
-            });
-
-            library:create("UIPadding", {
-                Parent = items["dropdown"];
-                PaddingLeft = dim(0, 5);
-                PaddingRight = dim(0, 5);
-            });
-
-            items["sub_text"] = library:create("TextLabel", {
-                FontFace = fonts.small;
-                TextColor3 = palette.muted;
-                Text = "...";
-                Parent = items["dropdown"];
-                Name = "\0";
-                Size = dim2(0, 0, 0, 0);
-                AutomaticSize = Enum.AutomaticSize.XY;
-                BackgroundTransparency = 1;
-                TextXAlignment = Enum.TextXAlignment.Left;
-                TextTruncate = Enum.TextTruncate.AtEnd;
-                TextSize = 12;
-                BorderColor3 = rgb(0, 0, 0);
-                BorderSizePixel = 0;
-                BackgroundColor3 = rgb(88, 88, 88);
-                LayoutOrder = 1;
-            });
-
-            library:create("UIPadding", {
-                Parent = items["sub_text"];
-                PaddingLeft = dim(0, 4);
-            });
-
-            items["indicator"] = library:create("ImageLabel", {
-                ImageColor3 = palette.muted;
-                Parent = items["dropdown"];
-                Image = "rbxassetid://114094290740453";
-                BackgroundTransparency = 1;
-                Name = "\0";
-                Size = dim2(0, 14, 0, 14);
-                BorderSizePixel = 0;
-                BorderColor3 = rgb(0, 0, 0);
-                BackgroundColor3 = rgb(88, 88, 88);
-                LayoutOrder = 2;
-            });
+            round_panel(items.dropdown, control_corner_radius)
+            items.sub_text = library:create("TextLabel", {
+                Parent = items.dropdown, Name = "Selection", BackgroundTransparency = 1,
+                Position = dim_offset(13, 0), Size = dim2(1, -52, 1, 0),
+                FontFace = fonts.regular, TextColor3 = palette.text, Text = "Select",
+                TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
+                TextSize = ui.type.body,
+            })
+            items.indicator = ui.chevron(items.dropdown)
+            items.indicator.Position = dim2(1, -20, 0.5, 0)
+            items.dropdown:GetPropertyChangedSignal("GuiState"):Connect(function()
+                local state = items.dropdown.GuiState
+                local tint = state == Enum.GuiState.Press and palette.border
+                    or (state == Enum.GuiState.Hover and palette.selected_tab or palette.raised)
+                motion(items.dropdown, {BackgroundColor3 = tint}, 0.12)
+            end)
 
             -- Keep the overlay outside the section's layout and scrolling/clipping hierarchy.
             layer = library:create("Frame", {
@@ -4003,7 +4584,7 @@ end
             backdrop = library:create("Frame", {
                 Parent = layer, Name = "DropdownBackdrop", BackgroundTransparency = 1, Interactable = false,
             })
-            round_panel(backdrop, 16)
+            round_panel(backdrop, ui.menu.radius)
             viewport = library:create("CanvasGroup", {
                 Parent = layer, Name = "DropdownReveal", ZIndex = 2,
                 BackgroundTransparency = 1, GroupTransparency = 1,
@@ -4015,99 +4596,101 @@ end
                 BorderSizePixel = 0, BackgroundColor3 = palette.surface,
             })
             modal_shadow(items.dropdown_holder)
-            round_panel(items.dropdown_holder, control_corner_radius, palette.border, 0.18)
+            round_panel(items.dropdown_holder, ui.menu.radius, palette.border, 0.2)
             ipad.surface(items.dropdown_holder, {
-                blur = "Heavy", alpha = 0.42, radius = 16, frost = true,
+                blur = "Heavy", alpha = 0.12, frost = true,
                 modal = layer, backdrop = backdrop, fade = viewport,
             })
 
             if cfg.searchable then
                 items.search_holder = library:create("Frame", {
                     Parent = items.dropdown_holder, Name = "DropdownSearch",
-                    Position = dim_offset(6, 6), Size = dim2(1, -12, 0, search_height),
+                    Position = dim_offset(8, 8), Size = dim2(1, -16, 0, search_height),
                     BackgroundColor3 = palette.raised, BorderSizePixel = 0,
                 })
-                round_panel(items.search_holder, 8)
-                create_search_icon(items.search_holder, true)
+                round_panel(items.search_holder, ui.search.radius)
+                create_search_icon(items.search_holder)
                 items.search_box = library:create("TextBox", {
-                    Parent = items.search_holder, Name = "Search", Text = "", PlaceholderText = "Search...",
-                    FontFace = fonts.small, TextColor3 = palette.text, PlaceholderColor3 = palette.search_placeholder,
-                    TextXAlignment = Enum.TextXAlignment.Left, TextSize = uis.TouchEnabled and 14 or 12,
-                    Size = dim2(1, 0, 1, 0), BackgroundTransparency = 1, ClearTextOnFocus = false,
+                    Parent = items.search_holder, Name = "Search", Text = "", PlaceholderText = "Search",
+                    FontFace = fonts.regular, TextColor3 = palette.text, PlaceholderColor3 = palette.search_placeholder,
+                    TextXAlignment = Enum.TextXAlignment.Left, TextSize = ui.type.body,
+                    Position = dim_offset(ui.search.inset, 0), BackgroundTransparency = 1, ClearTextOnFocus = false,
                 })
-                library:create("UIPadding", {
-                    Parent = items.search_box, PaddingLeft = dim(0, 28), PaddingRight = dim(0, 8),
-                })
+                items.clear_search = ui.search_field(items.search_holder, items.search_box, ui.search.inset)
             end
             items.scroll_frame = library:create("ScrollingFrame", {
                 Parent = items.dropdown_holder, Name = "DropdownOptions",
-                Position = dim_offset(6, list_top), Size = dim2(1, -12, 1, -list_top - 9),
+                Position = dim_offset(8, list_top), Size = dim2(1, -16, 1, -list_top - ui.menu.edge),
                 BackgroundTransparency = 1, BorderSizePixel = 0, CanvasSize = dim2(),
                 ScrollingDirection = Enum.ScrollingDirection.Y, ElasticBehavior = Enum.ElasticBehavior.Never,
-                ScrollBarThickness = 2, ScrollBarImageColor3 = palette.muted,
+                ScrollBarThickness = 3, ScrollBarImageColor3 = palette.border,
             })
             library:create("UIListLayout", {
                 Parent = items.scroll_frame, SortOrder = Enum.SortOrder.LayoutOrder,
             })
             items.empty = library:create("TextLabel", {
                 Parent = items.dropdown_holder, Name = "Empty", Text = "No results", Visible = false,
-                Position = dim_offset(6, list_top), Size = dim2(1, -12, 0, option_height),
-                BackgroundTransparency = 1, TextColor3 = palette.muted, TextSize = 12,
+                Position = dim_offset(8, list_top), Size = dim2(1, -16, 0, option_height),
+                BackgroundTransparency = 1, TextColor3 = palette.muted, TextSize = ui.type.detail, TextWrapped = true,
             })
+            ui.scroll_edges(items.scroll_frame, list_top, ui.menu.edge)
         end
 
         function cfg.render_option(text)
-            local button = library:create("TextButton", {
-                Parent = items.scroll_frame, Name = "Option", Text = text, AutoButtonColor = false,
-                Size = dim2(1, 0, 0, option_height), TextXAlignment = Enum.TextXAlignment.Left,
-                FontFace = fonts.small, TextSize = uis.TouchEnabled and 14 or 12,
-                TextTruncate = Enum.TextTruncate.AtEnd, TextColor3 = palette.muted,
-                BorderSizePixel = 0, BackgroundColor3 = palette.selected_tab, BackgroundTransparency = 1,
-            })
-            round_panel(button, 7)
-            library:create("UIPadding", {
-                Parent = button, PaddingLeft = dim(0, 9), PaddingRight = dim(0, 24),
-            })
-            local check = library:create("Frame", {
-                Name = "Check", Parent = button, BackgroundTransparency = 1, Visible = false,
-                AnchorPoint = vec2(0.5, 0.5), Position = dim2(1, 12, 0.5, 0), Size = dim_offset(11, 10),
-            })
-            for i = 1, 2 do
-                local line = library:create("Frame", {
-                    Parent = check, BorderSizePixel = 0, BackgroundColor3 = accent_color(),
-                    AnchorPoint = vec2(0.5, 0.5), Rotation = i == 1 and 45 or -48,
-                    Position = i == 1 and dim_offset(3, 6) or dim_offset(7, 5),
-                    Size = dim_offset(i == 1 and 5 or 8, 2),
-                })
-                round_panel(line, 1)
-            end
-            return button
+            return ui.option(items.scroll_frame, text, ui.type.body)
         end
+        local paint_option = ui.paint_option
 
-        local function paint_option(button, selected)
-            button.Check.Visible = selected
-            button.BackgroundTransparency = selected and 0 or 1
-            button.FontFace = selected and fonts.font or fonts.small
-            set_ui_property(button, "TextColor3", selected and palette.selected_nav_text or palette.muted)
-        end
-
-        local above = false
+        local above, measured_width, initial_height, intrinsic_width
+        local host = screen:FindFirstChild("Millenium")
         local function fit_dropdown()
             if not cfg.open then return end
             local anchor = items.dropdown
             local origin = anchor.AbsolutePosition - screen.AbsolutePosition
             local bounds = screen.AbsoluteSize
-            local width = min(anchor.AbsoluteSize.X, max(1, bounds.X - 16))
-            local rows = #cfg.option_instances
-            if cfg.scrolling then rows = min(rows, cfg.max_visible_items) end
-            local desired = list_top + max(1, rows) * option_height + 9
+            local region = host and min(bounds.X, host.AbsoluteSize.X) or bounds.X
+            local cap = min(max(1, bounds.X - 16), math.floor(region * ui.menu.maxShare + 2))
+            if not intrinsic_width then
+                -- Measure once per option set. Filtering must never change the width under the pointer.
+                local natural = ui.menu.minWidth
+                for _, option in ipairs(cfg.option_instances) do
+                    local label, size = option.Text, option.TextSize
+                    local natural_label = max(ui.width(label, fonts.font, size), ui.width(label, fonts.small, size))
+                    if not cfg.open or not option.Parent then return end
+                    natural = max(natural, natural_label + 68)
+                end
+                intrinsic_width = natural
+            end
+            local width = min(intrinsic_width, cap)
+            local limit = cfg.scrolling and max(1, cfg.max_visible_items) or 8
+            local content, count, visible_height = 0, 0, 0
+            local remaining = max(1, width - 66)
+            for _, option in ipairs(cfg.option_instances) do
+                if measured_width ~= width then
+                    local height = ui.option_height(option, remaining)
+                    if not cfg.open or not option.Parent then return end
+                    option.Size = dim2(1, 0, 0, height)
+                end
+                if option.Visible then
+                    count += 1
+                    content += option.Size.Y.Offset
+                    if count <= limit then visible_height = content end
+                end
+            end
+            measured_width = width
+            items.scroll_frame.CanvasSize = dim_offset(0, content)
+            local peek = count > limit and floor(option_height * 0.52) or 0
+            local desired = list_top + max(option_height, visible_height) + ui.menu.edge + peek
+            -- Keep the search box stationary when a menu opens above the field.
+            local anchor_height = cfg.search_text ~= "" and initial_height or desired
             local below = origin.Y + anchor.AbsoluteSize.Y + 6
             local bottom_room, top_room = bounds.Y - below - 8, origin.Y - 14
-            above = desired > bottom_room and top_room > bottom_room
-            local room = max(list_top + option_height + 9, bottom_room, top_room)
+            above = anchor_height > bottom_room and top_room > bottom_room
+            local room = max(list_top + option_height + ui.menu.edge, bottom_room, top_room)
             local height = min(desired, room, max(1, bounds.Y - 16))
+            if cfg.search_text == "" then initial_height = height end
             local x = clamp(origin.X, 8, max(8, bounds.X - width - 8))
-            local y = clamp(above and origin.Y - height - 6 or below, 8, max(8, bounds.Y - height - 8))
+            local y = clamp(above and origin.Y - min(anchor_height, room) - 6 or below, 8, max(8, bounds.Y - height - 8))
             backdrop.Size = dim_offset(width, height)
             backdrop.Position = dim_offset(x, y)
             viewport.Size = dim_offset(width + 18, height + 22)
@@ -4115,17 +4698,22 @@ end
         end
 
         function cfg.filter_options(search)
-            local query, count = search:lower(), 0
+            local query, count = search:lower():match("^%s*(.-)%s*$"), 0
             for _, option in cfg.option_instances do
                 option.Visible = query == "" or option.Text:lower():find(query, 1, true) ~= nil
                 if option.Visible then count += 1 end
             end
             items.empty.Visible = count == 0
+            items.empty.Text = #cfg.option_instances == 0 and "No options available" or "No matching options"
             items.scroll_frame.CanvasSize = dim_offset(0, count * option_height)
             items.scroll_frame.CanvasPosition = vec2()
+            fit_dropdown()
         end
-
-        local focus_request, transition, follow, resize
+        ui.on_text_change(items.dropdown, function()
+            intrinsic_width, measured_width = nil, nil
+            fit_dropdown()
+        end)
+        local focus_request, transition, follow, resize, restore_selection
         function cfg.set_visible(bool)
             bool = not not bool
             local was_open = active_dropdown == cfg
@@ -4143,13 +4731,29 @@ end
                 active_dropdown = cfg
                 if items.search_box then items.search_box.Text = "" end
                 cfg.filter_options("")
-                fit_dropdown()
+                if not cfg.open then return end
+                local offset = 0
+                local focus_option
+                local view = backdrop.Size.Y.Offset - list_top - ui.menu.edge
+                for _, option in ipairs(cfg.option_instances) do
+                    focus_option = focus_option or option
+                    if option.Check.Visible then
+                        focus_option = option
+                        if offset + option.Size.Y.Offset > view then
+                            items.scroll_frame.CanvasPosition = vec2(0, max(0, offset - floor((view - option.Size.Y.Offset) / 2)))
+                        end
+                        break
+                    end
+                    offset += option.Size.Y.Offset
+                end
                 follow = items.dropdown:GetPropertyChangedSignal("AbsolutePosition"):Connect(fit_dropdown)
                 resize = items.dropdown:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit_dropdown)
                 if not layer.Visible then layer.Position = dim_offset(0, above and 8 or -8) end
                 layer.Visible = true
-                motion(items.indicator, {Rotation = 180}, 0.18)
-                if options.searchable and not uis.TouchEnabled then
+                restore_selection = gui_service.SelectedObject == items.dropdown
+                if restore_selection and focus_option then gui_service.SelectedObject = focus_option end
+                ui.face_chevron(items.indicator, true, true)
+                if not restore_selection and (options.searchable or #cfg.option_instances > 7) and cfg.searchable and not uis.TouchEnabled then
                     focus_request = task.delay(0.16, function()
                         focus_request = nil
                         if library and screen.Enabled and visible_in(items.search_box, screen) then
@@ -4159,15 +4763,25 @@ end
                 end
             else
                 active_dropdown = nil
-                follow:Disconnect()
-                resize:Disconnect()
+                if follow then follow:Disconnect() follow = nil end
+                if resize then resize:Disconnect() resize = nil end
                 if items.search_box then items.search_box:ReleaseFocus() end
-                tween_properties(items.indicator, {Rotation = 0}, dropdown_close)
+                local selected = gui_service.SelectedObject
+                if restore_selection and selected and selected:IsDescendantOf(layer) then
+                    gui_service.SelectedObject = items.dropdown
+                end
+                restore_selection = false
+                ui.face_chevron(items.indicator, false, true)
             end
             outside.Visible = bool
             viewport.Interactable = bool
             local info = bool and reveal_open or dropdown_close
             tween_properties(layer, {Position = dim_offset(0, bool and 0 or (above and 8 or -8))}, info)
+            if ui.reduce then
+                viewport.GroupTransparency = bool and 0 or 1
+                layer.Visible = bool
+                return
+            end
             transition = tween_service:Create(viewport, info, {GroupTransparency = bool and 0 or 1})
             transition.Completed:Once(function(state)
                 if state == Enum.PlaybackState.Completed and not cfg.open then layer.Visible = false end
@@ -4196,7 +4810,7 @@ end
                 end
 
                 if items["sub_text"] then
-                    items["sub_text"].Text = "..."
+                    items.sub_text.Text = #cfg.option_instances > 0 and "Select" or "No options"
                 end
 
                 flags[cfg.flag] = cfg.multi and {} or ""
@@ -4251,7 +4865,7 @@ end
             end
 
             if items["sub_text"] then
-                items["sub_text"].Text = (#selected > 0) and concat(selected, ", ") or "..."
+                items.sub_text.Text = #selected > 0 and concat(selected, ", ") or (#cfg.option_instances > 0 and "Select" or "No options")
             end
 
             flags[cfg.flag] = cfg.multi and selected or (selected[1] or "")
@@ -4259,6 +4873,7 @@ end
         end
 
         function cfg.refresh_options(list) 
+            measured_width, intrinsic_width = nil, nil
             cfg.y_size = 0
             for _, option in cfg.option_instances do 
                 option:Destroy() 
@@ -4276,17 +4891,18 @@ end
                     if not cfg.multi then cfg.set_visible(false) end
                     cfg.set(button.Text)
                 end)
-                button.MouseEnter:Connect(function()
-                    if button.Check.Visible then return end
-                    library:tween(button, {TextColor3 = palette.heading_text})
-                end)
-                button.MouseLeave:Connect(function()
-                    if button.Check.Visible then return end
-                    library:tween(button, {TextColor3 = palette.muted})
-                end)
+            end
+            local available = #cfg.option_instances > 0
+            items.dropdown.Interactable = available
+            items.indicator.Visible = available
+            items.sub_text.Size = dim2(1, available and -52 or -26, 1, 0)
+            set_ui_property(items.sub_text, "TextColor3", available and palette.text or palette.muted)
+            if not available then
+                items.sub_text.Text = "No options"
+            elseif items.sub_text.Text == "No options" then
+                items.sub_text.Text = "Select"
             end
             cfg.filter_options(cfg.open and cfg.search_text or "")
-            fit_dropdown()
         end
 
         items.dropdown.Activated:Connect(function()
@@ -4356,7 +4972,7 @@ end
             Size = dim2(1, 0, 0, 0);
             BorderSizePixel = 0;
             AutomaticSize = Enum.AutomaticSize.Y;
-            TextSize = 13;
+            TextSize = ui.type.detail;
             BackgroundColor3 = rgb(207, 210, 220)
         });
         
@@ -4399,11 +5015,6 @@ end
         end 
         
         if items[ "name" ] then
-            library:create( "UIPadding" , {
-                Parent = items[ "name" ];
-                PaddingRight = dim(0, 5);
-                PaddingLeft = dim(0, 5)
-            });
         end
         
         items[ "right_components" ] = library:create( "Frame" , {
@@ -4488,7 +5099,54 @@ end
 
         return setmetatable(cfg, library)
     end 
-    
+    -- A nested picker owns only its dismiss layer. Closing it leaves the gear panel in place.
+    function ui.popup(owner, cfg, anchor, panel, width, height)
+        local screen = library.items
+        local layer = library:create("Frame", {
+            Parent = screen, Name = "PopupLayer", Size = dim2(1, 0, 1, 0),
+            BackgroundTransparency = 1, Visible = false, ZIndex = 44,
+        })
+        local outside = library:create("TextButton", {
+            Parent = layer, Name = "Dismiss", Size = dim2(1, 0, 1, 0),
+            Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Modal = true,
+        })
+        panel.Parent, panel.ZIndex, panel.Active = layer, 2, true
+        modal_shadow(panel)
+        local follow
+        local function fit()
+            local bounds = screen.AbsoluteSize
+            local w, h = min(width, max(1, bounds.X - 16)), min(height, max(1, bounds.Y - 16))
+            panel.Size = dim_offset(w, h)
+            place_popup(panel, anchor, w, h, true)
+        end
+        anchor.Destroying:Once(function()
+            if follow then follow:Disconnect() end
+            if library then
+                local index = find(library.open_popups, cfg)
+                if index then remove(library.open_popups, index) end
+            end
+            layer:Destroy()
+        end)
+        outside.Activated:Connect(function() cfg.set_visible(false) end)
+        return function(open)
+            cfg.open = open
+            if layer.Visible == open then return end
+            if open then
+                local current = library.current_open
+                local parent = current and current.items and current.items.outline
+                local nested = parent and anchor:IsDescendantOf(parent)
+                if current ~= owner and not nested then library:close_element() end
+                insert(library.open_popups, cfg)
+                fit()
+                follow = anchor:GetPropertyChangedSignal("AbsolutePosition"):Connect(fit)
+            else
+                local index = find(library.open_popups, cfg)
+                if index then remove(library.open_popups, index) end
+                if follow then follow:Disconnect() follow = nil end
+            end
+            layer.Visible = open
+        end
+    end
     function library:colorpicker(options) 
         local cfg = {
             name = options.name or "Color", 
@@ -4504,9 +5162,7 @@ end
             seperator = options.seperator or options.Seperator or false;
         }
 
-        local dragging_sat = false 
-        local dragging_hue = false 
-        local dragging_alpha = false 
+        local pointer, dragging, sample
 
         local h, s, v = cfg.color:ToHSV() 
         local a = cfg.alpha 
@@ -4530,15 +5186,15 @@ end
                     Parent = label and label.items.right_components or self.items[ "right_components" ];
                     Name = "\0";
                     Position = dim2(1, 0, 0, 0);
-                    Size = dim2(0, 16, 0, 16);
+                    Size = dim_offset(26, 26);
                     BorderSizePixel = 0;
-                    TextSize = 13;
+                    TextSize = ui.type.detail;
                     BackgroundColor3 = rgb(54, 31, 184)
                 });
                 
                 library:create( "UICorner" , {
                     Parent = items[ "colorpicker" ];
-                    CornerRadius = dim(0, 4)
+                    CornerRadius = dim(0, ui.radius.key)
                 });
                 
                 items[ "colorpicker_inline" ] = library:create( "Frame" , {
@@ -4554,39 +5210,32 @@ end
                 
                 library:create( "UICorner" , {
                     Parent = items[ "colorpicker_inline" ];
-                    CornerRadius = dim(0, 4)
+                    CornerRadius = dim(0, ui.radius.key)
                 });
                 
-                library:create( "UIGradient" , {
-                    Color = rgbseq{rgbkey(0, rgb(211, 211, 211)), rgbkey(1, rgb(211, 211, 211))};
-                    Parent = items[ "colorpicker_inline" ]
-                });         
+                library:create("UIStroke", {
+                    Parent = items.colorpicker, Color = palette.muted,
+                    ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Transparency = 0.55,
+                })
             --
             
             -- Colorpicker
                 items[ "colorpicker_holder" ] = library:create( "Frame" , {
                     Parent = library[ "other" ];
                     Name = "\0";
-                    Position = dim2(0.20000000298023224, 20, 0.296999990940094, 0);
-                    BorderColor3 = rgb(0, 0, 0);
-                    Size = dim2(0, 166, 0, 197);
+                    Position = dim2();
+                    Size = dim_offset(248, 256);
                     BorderSizePixel = 0;
                     Visible = true;
                     BackgroundTransparency = 0;
                     BackgroundColor3 = palette.card  -- NEW: --surface
                 });
 
-                items[ "colorpicker_fade" ] = library:create( "Frame" , {
-                    Parent = items[ "colorpicker_holder" ];
-                    Name = "\0";
-                    BackgroundTransparency = 0;
-                    Position = dim2(0, 0, 0, 0);
-                    BorderColor3 = rgb(0, 0, 0);
-                    Size = dim2(1, 0, 1, 0);
-                    BorderSizePixel = 0;
-                    ZIndex = 100;
-                    BackgroundColor3 = palette.card  -- NEW: --surface
-                });
+                items.colorpicker_fade = library:create("Frame", {
+                    Parent = items.colorpicker_holder, Name = "Fade", BackgroundTransparency = 1,
+                    BorderSizePixel = 0, Size = dim2(1, 0, 1, 0), ZIndex = 100, BackgroundColor3 = palette.card,
+                })
+                round_panel(items.colorpicker_fade, ui.radius.popover)
                 
                 items[ "colorpicker_components" ] = library:create( "Frame" , {
                     Parent = items[ "colorpicker_holder" ];
@@ -4599,23 +5248,22 @@ end
                 });
                 
                 library:create("UIStroke", {
-                    Parent = items["outline"];
-                    Color = palette.line;
+                    Parent = items.colorpicker_holder;
+                    Color = palette.border;
                     Enabled = true;
                     ApplyStrokeMode = Enum.ApplyStrokeMode.Border;
                 })
                 
                 library:create( "UICorner" , {
                     Parent = items[ "colorpicker_components" ];
-                    CornerRadius = dim(0, 6)
+                    CornerRadius = dim(0, ui.radius.popover)
                 });
                 
                 items[ "saturation_holder" ] = library:create( "Frame" , {
                     Parent = items[ "colorpicker_components" ];
                     Name = "\0";
-                    Position = dim2(0, 7, 0, 7);
-                    BorderColor3 = rgb(0, 0, 0);
-                    Size = dim2(1, -14, 1, -80);
+                    Position = dim_offset(14, 14);
+                    Size = dim2(1, -28, 1, -ui.field - (uis.TouchEnabled and 134 or 118));
                     BorderSizePixel = 0;
                     BackgroundColor3 = rgb(255, 39, 39)
                 });
@@ -4634,7 +5282,7 @@ end
                 
                 library:create( "UICorner" , {
                     Parent = items[ "sat" ];
-                    CornerRadius = dim(0, 4)
+                    CornerRadius = dim(0, ui.radius.field)
                 });
                 
                 library:create( "UIGradient" , {
@@ -4650,7 +5298,7 @@ end
                     BorderColor3 = rgb(0, 0, 0);
                     Size = dim2(1, 0, 1, 0);
                     BorderSizePixel = 0;
-                    BackgroundColor3 = rgb(207, 210, 220)
+                    BackgroundColor3 = rgb(255, 255, 255)
                 });
                 
                 library:create( "UIGradient" , {
@@ -4660,23 +5308,23 @@ end
                 
                 library:create( "UICorner" , {
                     Parent = items[ "val" ];
-                    CornerRadius = dim(0, 4)
+                    CornerRadius = dim(0, ui.radius.field)
                 });
                 
                 library:create( "UICorner" , {
                     Parent = items[ "saturation_holder" ];
-                    CornerRadius = dim(0, 4)
+                    CornerRadius = dim(0, ui.radius.field)
                 });
                 
                 items[ "satvalpicker" ] = library:create( "TextButton" , {
                     BorderColor3 = rgb(0, 0, 0);
                     AutoButtonColor = false;
                     Text = "";
-                    AnchorPoint = vec2(0, 1);
+                    AnchorPoint = vec2(0.5, 0.5);
                     Parent = items[ "saturation_holder" ];
                     Name = "\0";
                     Position = dim2(0, 0, 4, 0);
-                    Size = dim2(0, 8, 0, 8);
+                    Size = dim_offset(14, 14);
                     ZIndex = 5;
                     BorderSizePixel = 0;
                     BackgroundColor3 = rgb(255, 0, 0)
@@ -4688,7 +5336,7 @@ end
                 });
                 
                 library:create( "UIStroke" , {
-                    Color = palette.text;  -- NEW: --text
+                    Color = rgb(255, 255, 255), Thickness = 2;
                     Parent = items[ "satvalpicker" ];
                     ApplyStrokeMode = Enum.ApplyStrokeMode.Border;
                 });
@@ -4696,11 +5344,10 @@ end
                 items[ "hue_gradient" ] = library:create( "TextButton" , {
                     Parent = items[ "colorpicker_components" ];
                     Name = "\0";
-                    Position = dim2(0, 10, 1, -64);
-                    BorderColor3 = rgb(0, 0, 0);
-                    Size = dim2(1, -20, 0, 8);
+                    Position = dim2(0, 16, 1, -ui.field - (uis.TouchEnabled and 94 or 82));
+                    Size = dim2(1, -32, 0, 12);
                     BorderSizePixel = 0;
-                    BackgroundColor3 = rgb(207, 210, 220);
+                    BackgroundColor3 = rgb(255, 255, 255);
                     AutoButtonColor = false;
                     Text = "";
                 });
@@ -4719,11 +5366,11 @@ end
                     BorderColor3 = rgb(0, 0, 0);
                     AutoButtonColor = false;
                     Text = "";
-                    AnchorPoint = vec2(0, 0.5);
+                    AnchorPoint = vec2(0.5, 0.5);
                     Parent = items[ "hue_gradient" ];
                     Name = "\0";
                     Position = dim2(0, 0, 0.5, 0);
-                    Size = dim2(0, 8, 0, 8);
+                    Size = dim_offset(14, 14);
                     ZIndex = 5;
                     BorderSizePixel = 0;
                     BackgroundColor3 = rgb(255, 0, 0)
@@ -4735,7 +5382,7 @@ end
                 });
                 
                 library:create( "UIStroke" , {
-                    Color = palette.text;  -- NEW: --text
+                    Color = rgb(255, 255, 255), Thickness = 2;
                     Parent = items[ "hue_picker" ];
                     ApplyStrokeMode = Enum.ApplyStrokeMode.Border;
                 });
@@ -4743,11 +5390,10 @@ end
                 items[ "alpha_gradient" ] = library:create( "TextButton" , {
                     Parent = items[ "colorpicker_components" ];
                     Name = "\0";
-                    Position = dim2(0, 10, 1, -46);
-                    BorderColor3 = rgb(0, 0, 0);
-                    Size = dim2(1, -20, 0, 8);
+                    Position = dim2(0, 16, 1, -ui.field - (uis.TouchEnabled and 54 or 50));
+                    Size = dim2(1, -32, 0, 12);
                     BorderSizePixel = 0;
-                    BackgroundColor3 = palette.surface;
+                    BackgroundColor3 = rgb(255, 255, 255);
                     AutoButtonColor = false;
                     Text = "";
                 });
@@ -4761,11 +5407,11 @@ end
                     BorderColor3 = rgb(0, 0, 0);
                     AutoButtonColor = false;
                     Text = "";
-                    AnchorPoint = vec2(0, 0.5);
+                    AnchorPoint = vec2(0.5, 0.5);
                     Parent = items[ "alpha_gradient" ];
                     Name = "\0";
                     Position = dim2(1, 0, 0.5, 0);
-                    Size = dim2(0, 8, 0, 8);
+                    Size = dim_offset(14, 14);
                     ZIndex = 5;
                     BorderSizePixel = 0;
                     BackgroundColor3 = rgb(255, 0, 0)
@@ -4777,14 +5423,9 @@ end
                 });
                 
                 library:create( "UIStroke" , {
-                    Color = palette.text;  -- NEW: --text
+                    Color = rgb(255, 255, 255), Thickness = 2;
                     ApplyStrokeMode = Enum.ApplyStrokeMode.Border;
                     Parent = items[ "alpha_picker" ]
-                });
-                
-                library:create( "UIGradient" , {
-                    Color = rgbseq{rgbkey(0, rgb(0, 0, 0)), rgbkey(1, rgb(207, 210, 220))};
-                    Parent = items[ "alpha_gradient" ]
                 });
                 
                 items[ "alpha_indicator" ] = library:create( "ImageLabel" , {
@@ -4801,8 +5442,7 @@ end
                 });
                 
                 library:create( "UIGradient" , {
-                    Color = rgbseq{rgbkey(0, rgb(112, 112, 112)), rgbkey(1, rgb(255, 0, 0))};
-                    Transparency = numseq{numkey(0, 0.8062499761581421), numkey(1, 0)};
+                    Transparency = numseq{numkey(0, 0), numkey(1, 1)};
                     Parent = items[ "alpha_indicator" ]
                 });
                 
@@ -4811,12 +5451,6 @@ end
                     CornerRadius = dim(0, 6)
                 });
                 
-                library:create( "UIGradient" , {
-                    Rotation = 90;
-                    Parent = items[ "colorpicker_components" ];
-                    Color = rgbseq{rgbkey(0, rgb(207, 210, 220)), rgbkey(1, rgb(66, 66, 66))}
-                });
-
                 items[ "input" ] = library:create( "TextBox" , {
                     FontFace = fonts.font;
                     AnchorPoint = vec2(1, 1);
@@ -4828,50 +5462,32 @@ end
                     PlaceholderColor3 = palette.text;
                     CursorPosition = -1;
                     ClearTextOnFocus = false;
-                    TextSize = 13;
-                    TextColor3 = palette.muted;  -- NEW: text-dim
-                    BorderColor3 = rgb(0, 0, 0);
-                    Position = dim2(1, -8, 1, -11);
-                    Size = dim2(1, -16, 0, 18);
+                    TextSize = ui.type.body;
+                    TextColor3 = palette.text;
+                    Position = dim2(1, -14, 1, -14);
+                    Size = dim2(1, -28, 0, ui.field);
                     BackgroundColor3 = palette.raised  -- NEW: --lift
                 }); 
                 
-                library:create( "UICorner" , {
-                    Parent = items[ "input" ];
-                    CornerRadius = dim(0, 3)
-                });
+                round_panel(items.input, ui.radius.field)
+                ui.focus_ring(items.input, items.input)
                 
                 items[ "UICorenr" ] = library:create( "UICorner" , {
                     Parent = items[ "colorpicker_holder" ];
                     Name = "\0";
-                    CornerRadius = dim(0, 4)
+                    CornerRadius = dim(0, ui.radius.popover)
                 });
             --                  
         end;
 
+        local show = ui.popup(self, cfg, items.colorpicker, items.colorpicker_holder, 248, uis.TouchEnabled and 294 or 262)
         function cfg.set_visible(bool)
-            items[ "colorpicker_fade" ].BackgroundTransparency = 0
-            items[ "colorpicker_holder" ].Parent = bool and library[ "items" ] or library[ "other" ]
+            show(not not bool)
             if bool then
-                local size = items.colorpicker_holder.Size
-                place_popup(items.colorpicker_holder, items.colorpicker, size.X.Offset, size.Y.Offset)
-            end
-
-            library:tween(items[ "colorpicker_fade" ], {BackgroundTransparency = 1}, Enum.EasingStyle.Quad, 0.4)
-
-            if bool then
-                library.open_popups[#library.open_popups + 1] = cfg
+                items.colorpicker_fade.BackgroundTransparency = 0.45
+                motion(items.colorpicker_fade, {BackgroundTransparency = 1}, 0.15)
             else
-                for i, popup in pairs(library.open_popups) do
-                    if popup == cfg then
-                        table.remove(library.open_popups, i)
-                        break
-                    end
-                end
-            end
-            
-            if bool and not (self.sanity and library.current_open == self and self.open) then
-                library:close_element(cfg)
+                pointer, dragging, sample = nil, nil, nil
             end
         end
 
@@ -4917,18 +5533,17 @@ end
             
             local Color = hsv(h, s, v)
 
-            library:tween(items[ "hue_picker" ], {Position = dim2(0, (items[ "hue_gradient" ].AbsoluteSize.X - items[ "hue_picker" ].AbsoluteSize.X) * h, 0.5, 0)}, Enum.EasingStyle.Linear, 0.05)
-            library:tween(items[ "alpha_picker" ], {Position = dim2(0, (items[ "alpha_gradient" ].AbsoluteSize.X - items[ "alpha_picker" ].AbsoluteSize.X) * (1 - a), 0.5, 0)}, Enum.EasingStyle.Linear, 0.05)
-            library:tween(items[ "satvalpicker" ], {Position = dim2(0, s * (items[ "saturation_holder" ].AbsoluteSize.X - items[ "satvalpicker" ].AbsoluteSize.X), 1, 1 - v * (items[ "saturation_holder" ].AbsoluteSize.Y - items[ "satvalpicker" ].AbsoluteSize.Y))}, Enum.EasingStyle.Linear, 0.05)
-
-            items[ "alpha_indicator" ]:FindFirstChildOfClass("UIGradient").Color = rgbseq{rgbkey(0, rgb(112, 112, 112)), rgbkey(1, hsv(h, 1, 1))};
+            motion(items.hue_picker, {Position = dim2(h, 0, 0.5, 0)}, 0.05)
+            motion(items.alpha_picker, {Position = dim2(1 - a, 0, 0.5, 0)}, 0.05)
+            motion(items.satvalpicker, {Position = dim2(s, 0, 1 - v, 0)}, 0.05)
+            items.alpha_gradient.BackgroundColor3 = Color
             
             items[ "colorpicker" ].BackgroundColor3 = Color
             items[ "colorpicker_inline" ].BackgroundColor3 = Color
             items[ "saturation_holder" ].BackgroundColor3 = hsv(h, 1, 1)
 
             items[ "hue_picker" ].BackgroundColor3 = hsv(h, 1, 1)
-            items[ "alpha_picker" ].BackgroundColor3 = hsv(h, 1, 1 - a)
+            items.alpha_picker.BackgroundColor3 = Color
             items[ "satvalpicker" ].BackgroundColor3 = hsv(h, s, v)
 
             flags[cfg.flag] = {
@@ -4943,76 +5558,73 @@ end
             cfg.callback(Color, a)
         end
         
-        function cfg.update_color() 
-            local mouse = uis:GetMouseLocation() 
-            local offset = vec2(mouse.X, mouse.Y - gui_offset) 
-
-            if dragging_sat then	
-                s = math.clamp((offset - items["sat"].AbsolutePosition).X / items["sat"].AbsoluteSize.X, 0, 1)
-                v = 1 - math.clamp((offset - items["sat"].AbsolutePosition).Y / items["sat"].AbsoluteSize.Y, 0, 1)
-            elseif dragging_hue then
-                h = math.clamp((offset - items[ "hue_gradient" ].AbsolutePosition).X / items[ "hue_gradient" ].AbsoluteSize.X, 0, 1)
-            elseif dragging_alpha then
-                a = 1 - math.clamp((offset - items[ "alpha_gradient" ].AbsolutePosition).X / items[ "alpha_gradient" ].AbsoluteSize.X, 0, 1)
+        function cfg.update_color()
+            local point = sample or (uis:GetMouseLocation() - gui_service:GetGuiInset())
+            local function relative(object)
+                local delta, bounds = point - object.AbsolutePosition, object.AbsoluteSize
+                return clamp(delta.X / max(1, bounds.X), 0, 1), clamp(delta.Y / max(1, bounds.Y), 0, 1)
             end
-
+            if dragging == items.sat then
+                local x, y = relative(dragging)
+                s, v = x, 1 - y
+            elseif dragging == items.hue_gradient then
+                h = relative(dragging)
+            elseif dragging == items.alpha_gradient then
+                a = 1 - relative(dragging)
+            end
             cfg.set()
         end
-
-        items[ "colorpicker" ].MouseButton1Click:Connect(function()
-            cfg.open = not cfg.open 
-
-            cfg.set_visible(cfg.open)            
-        end)
-
-        uis.InputChanged:Connect(function(input)
-            if (dragging_sat or dragging_hue or dragging_alpha) and input.UserInputType == Enum.UserInputType.MouseMovement then
-                cfg.update_color() 
+        items.colorpicker.Activated:Connect(function() cfg.set_visible(not cfg.open) end)
+        local function sample_input(input)
+            sample = vec2(input.Position.X, input.Position.Y)
+            cfg.update_color()
+        end
+        for _, pair in ipairs({{items.sat, items.satvalpicker}, {items.hue_gradient, items.hue_picker}, {items.alpha_gradient, items.alpha_picker}}) do
+            local function begin(input)
+                if pointer or not cfg.open then return end
+                if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+                    pointer, dragging = input, pair[1]
+                    sample_input(input)
+                end
             end
+            pair[1].InputBegan:Connect(begin)
+            pair[2].InputBegan:Connect(begin)
+            if pair[1] ~= items.sat then
+                local hit = library:create("TextButton", {
+                    Parent = pair[1], Name = "Adjust", BackgroundTransparency = 1, Text = "",
+                    Size = dim2(1, 0, 0, uis.TouchEnabled and 38 or 30), ZIndex = 7,
+                    AnchorPoint = vec2(0, 0.5), Position = dim2(0, 0, 0.5, 0),
+                })
+                hit.InputBegan:Connect(begin)
+            end
+        end
+        library:connection(uis.InputChanged, function(input)
+            if pointer and (input == pointer or (input.UserInputType == Enum.UserInputType.MouseMovement
+                and pointer.UserInputType == Enum.UserInputType.MouseButton1)) then sample_input(input) end
         end)
-
         library:connection(uis.InputEnded, function(input)
-            if input.UserInputType == Enum.UserInputType.MouseButton1 then
-                dragging_sat = false
-                dragging_hue = false
-                dragging_alpha = false
+            if pointer and (pointer == input or (input.UserInputType == Enum.UserInputType.MouseButton1
+                and pointer.UserInputType == input.UserInputType)) then
+                pointer, dragging, sample = nil, nil, nil
             end
-        end)    
-
-        items[ "alpha_gradient" ].MouseButton1Down:Connect(function()
-            dragging_alpha = true 
         end)
-        
-        items[ "hue_gradient" ].MouseButton1Down:Connect(function()
-            dragging_hue = true 
-        end)
-        
-        items[ "sat" ].MouseButton1Down:Connect(function()
-            dragging_sat = true  
-        end)
-
-        items[ "input" ].FocusLost:Connect(function()
-            local text = items[ "input" ].Text
-            local r, g, b, a = library:convert(text)
-            
-            if r and g and b and a then 
-                cfg.set(rgb(r, g, b), 1 - a)
-            end 
-        end)
-
-        items[ "input" ].Focused:Connect(function()
-            library:tween(items[ "input" ], {TextColor3 = palette.text})
-        end)
-
-        items[ "input" ].FocusLost:Connect(function()
-            library:tween(items[ "input" ], {TextColor3 = palette.muted})
+        items.input.FocusLost:Connect(function()
+            local r, g, b, alpha = library:convert(items.input.Text)
+            if r and g and b and alpha and min(r, g, b, alpha) >= 0 and max(r, g, b) <= 255 and alpha <= 1 then
+                cfg.set(rgb(r, g, b), 1 - alpha)
+            else
+                local value = items.colorpicker.BackgroundColor3
+                items.input.Text = string.format("%d, %d, %d, %s", math.round(value.R * 255), math.round(value.G * 255),
+                    math.round(value.B * 255), tostring(library:round(1 - a, 0.01)))
+                notifications:create_notification({name = "Invalid color", info = "Enter red, green, blue (0–255) and opacity (0–1)."})
+            end
         end)
         
         apply_setting(cfg.set, cfg.color, cfg.alpha)
         config_flags[cfg.flag] = cfg.set
 
         return setmetatable(cfg, library)
-    end 
+    end
 
     function library:textbox(options) 
         local cfg = {
@@ -5039,7 +5651,7 @@ end
                 Size = dim2(1, 0, 0, 0);
                 BorderSizePixel = 0;
                 AutomaticSize = Enum.AutomaticSize.Y;
-                TextSize = 13;
+                TextSize = ui.type.detail;
                 BackgroundColor3 = rgb(207, 210, 220)
             });
             
@@ -5059,11 +5671,6 @@ end
                 BackgroundColor3 = rgb(207, 210, 220)
             });
             
-            library:create( "UIPadding" , {
-                Parent = items[ "name" ];
-                PaddingRight = dim(0, 5);
-                PaddingLeft = dim(0, 5)
-            });
             
             items[ "right_components" ] = library:create( "Frame" , {
                 Parent = items[ "textbox" ];
@@ -5084,7 +5691,8 @@ end
             });
             
             items[ "input" ] = library:create( "TextBox" , {
-                FontFace = fonts.font;
+                FontFace = fonts.small;
+                TextXAlignment = Enum.TextXAlignment.Left;
                 Text = "";
                 Parent = items[ "right_components" ];
                 Name = "\0";
@@ -5094,8 +5702,8 @@ end
                 PlaceholderText = cfg.placeholder;
                 CursorPosition = -1;
                 ClearTextOnFocus = false;
-                TextSize = 13;
-                TextColor3 = palette.muted;  -- NEW: text-dim
+                TextSize = ui.type.body;
+                TextColor3 = palette.text;
                 BorderColor3 = rgb(0, 0, 0);
                 Position = dim2(1, 0, 0, 0);
                 Size = dim2(1, 0, 0, 30);
@@ -5104,6 +5712,10 @@ end
             }); 
 
             round_panel(items.input, control_corner_radius)
+            library:create("UIPadding", {
+                Parent = items.input, PaddingLeft = dim(0, 13), PaddingRight = dim(0, 13),
+            })
+            ui.focus_ring(items.input, items.input)
         end
 
         function cfg.set(text)
@@ -5124,14 +5736,6 @@ end
             if flags[cfg.flag] ~= text then cfg.set(text) end
         end)
 
-        items[ "input" ].Focused:Connect(function()
-            library:tween(items[ "input" ], {TextColor3 = palette.text})
-        end)
-
-        items[ "input" ].FocusLost:Connect(function()
-            library:tween(items[ "input" ], {TextColor3 = palette.muted})
-        end)
-            
         if cfg.default then 
             apply_setting(cfg.set, cfg.default)
         end
@@ -5178,7 +5782,7 @@ end
                     Size = dim2(1, 0, 0, 0);
                     BorderSizePixel = 0;
                     AutomaticSize = Enum.AutomaticSize.Y;
-                    TextSize = 13;
+                    TextSize = ui.type.detail;
                     BackgroundColor3 = rgb(207, 210, 220)
                 });
                 
@@ -5198,11 +5802,6 @@ end
                     BackgroundColor3 = rgb(207, 210, 220)
                 });
                 
-                library:create( "UIPadding" , {
-                    Parent = items[ "name" ];
-                    PaddingRight = dim(0, 5);
-                    PaddingLeft = dim(0, 5)
-                });
                 
                 items[ "right_components" ] = library:create( "Frame" , {
                     Parent = items[ "keybind_element" ];
@@ -5230,27 +5829,16 @@ end
                     Parent = items[ "right_components" ];
                     AutoButtonColor = false;
                     AnchorPoint = vec2(1, 0);
-                    Size = dim2(0, 0, 0, 16);
+                    Size = dim_offset(44, uis.TouchEnabled and 40 or 30);
                     Name = "\0";
                     Position = dim2(1, 0, 0, 0);
                     BorderSizePixel = 0;
                     AutomaticSize = Enum.AutomaticSize.X;
-                    TextSize = 13;
+                    TextSize = ui.type.detail;
                     BackgroundColor3 = palette.raised  -- NEW: --lift
                 });
 
-                library:create("UIStroke", {
-                    Parent = items["keybind_holder"];
-                    Color = palette.border;
-                    Enabled = true;
-                    ApplyStrokeMode = Enum.ApplyStrokeMode.Border;
-                    Transparency = 1;
-                })
-                
-                library:create( "UICorner" , {
-                    Parent = items[ "keybind_holder" ];
-                    CornerRadius = dim(0, 4)
-                });
+                round_panel(items.keybind_holder, ui.radius.key)
                 
                 items[ "key" ] = library:create( "TextLabel" , {
                     FontFace = fonts.font;
@@ -5259,112 +5847,58 @@ end
                     Text = "LSHIFT";
                     Parent = items[ "keybind_holder" ];
                     Name = "\0";
-                    Size = dim2(1, -12, 0, 0);
+                    Size = dim2(0, 0, 1, 0);
                     BackgroundTransparency = 1;
-                    TextXAlignment = Enum.TextXAlignment.Left;
+                    TextXAlignment = Enum.TextXAlignment.Center;
                     BorderSizePixel = 0;
-                    AutomaticSize = Enum.AutomaticSize.XY;
-                    TextSize = 13;
+                    AutomaticSize = Enum.AutomaticSize.X;
+                    TextSize = ui.type.detail;
                     BackgroundColor3 = rgb(207, 210, 220)
                 });
                 
                 library:create( "UIPadding" , {
                     Parent = items[ "key" ];
-                    PaddingTop = dim(0, 1);
-                    PaddingRight = dim(0, 5);
-                    PaddingLeft = dim(0, 5)
+                    PaddingRight = dim(0, 10);
+                    PaddingLeft = dim(0, 10)
                 });                                  
             -- 
             
-            -- Mode Holder
-                items[ "dropdown" ] = library:create( "Frame" , {
-                    BorderColor3 = rgb(0, 0, 0);
-                    Parent = library.items;
-                    ZIndex = 101;
-                    Name = "\0";
-                    BackgroundTransparency = 1;
-                    Position = dim2(0, 0, 0, 0);
-                    Size = dim2(0, 0, 0, 0);
-                    BorderSizePixel = 0;
-                    AutomaticSize = Enum.AutomaticSize.X;
-                    BackgroundColor3 = rgb(0, 0, 0)
-                });
-                
-                items[ "inline" ] = library:create( "Frame" , {
-                    Parent = items[ "dropdown" ];
-                    Size = dim2(1, 0, 1, 0);
-                    Name = "\0";
-                    ClipsDescendants = true;
-                    BorderColor3 = rgb(0, 0, 0);
-                    BorderSizePixel = 0;
-                    BackgroundColor3 = palette.card  -- NEW: --surface-2
-                });
-
-                library:create( "UIPadding" , {
-                    PaddingBottom = dim(0, 6);
-                    PaddingTop = dim(0, 3);
-                    PaddingLeft = dim(0, 3);
-                    Parent = items[ "inline" ]
-                });
-                
-                library:create( "UIListLayout" , {
-                    Parent = items[ "inline" ];
-                    Padding = dim(0, 5);
-                    SortOrder = Enum.SortOrder.LayoutOrder
-                });
-                
-                library:create( "UICorner" , {
-                    Parent = items[ "inline" ];
-                    CornerRadius = dim(0, 4)
-                });
-                
-                local options = {"Hold", "Toggle", "Always"}
-                
-                cfg.y_size = 20
-                for _, option in options do                        
-                    local name = library:create( "TextButton" , {
-                        FontFace = fonts.font;
-                        TextColor3 = palette.muted;  -- NEW: text-dim
-                        BorderColor3 = rgb(0, 0, 0);
-                        Text = option;
-                        Parent = items[ "inline" ];
-                        Name = "\0";
-                        Size = dim2(0, 0, 0, 0);
-                        BackgroundTransparency = 1;
-                        TextXAlignment = Enum.TextXAlignment.Left;
-                        BorderSizePixel = 0;
-                        AutomaticSize = Enum.AutomaticSize.XY;
-                        TextSize = 13;
-                        BackgroundColor3 = rgb(207, 210, 220)
-                    }); cfg.hold_instances[option] = name
-                    library:apply_theme(name, "accent", "TextColor3")
-                    
-                    cfg.y_size += name.AbsoluteSize.Y
-
-                    library:create( "UIPadding" , {
-                        Parent = name;
-                        PaddingTop = dim(0, 1);
-                        PaddingRight = dim(0, 5);
-                        PaddingLeft = dim(0, 5)
-                    });
-
-                    name.MouseButton1Click:Connect(function()
-                        cfg.set(option)
-
-                        cfg.set_visible(false)
-
-                        cfg.open = false
-                    end)
-                end
-            -- 
-        end 
+            items.dropdown = library:create("Frame", {
+                Name = "KeyModeMenu", BorderSizePixel = 0, BackgroundColor3 = palette.surface,
+            })
+            round_panel(items.dropdown, ui.radius.popover, palette.border, 0.2)
+            items.inline = library:create("Frame", {
+                Parent = items.dropdown, Name = "Modes", BackgroundTransparency = 1,
+                Position = dim_offset(6, 6), Size = dim2(1, -12, 1, -12),
+            })
+            library:create("UIListLayout", {Parent = items.inline, SortOrder = Enum.SortOrder.LayoutOrder})
+            local modes = {"Hold", "Toggle", "Always"}
+            cfg.y_size = 12 + ui.row * #modes
+            for i, option in ipairs(modes) do
+                local name = library:create("TextButton", {
+                    Parent = items.inline, Text = option, Name = option, LayoutOrder = i,
+                    AutoButtonColor = false, BackgroundTransparency = 1, BackgroundColor3 = palette.selected_tab,
+                    Size = dim2(1, 0, 0, ui.row), TextColor3 = palette.text, TextSize = ui.type.body,
+                    TextXAlignment = Enum.TextXAlignment.Left, BorderSizePixel = 0,
+                })
+                library:create("UIPadding", {Parent = name, PaddingLeft = dim(0, 12)})
+                round_panel(name, ui.radius.selection)
+                ui.hover(name, function() return cfg.mode == option end)
+                cfg.hold_instances[option] = name
+                name.Activated:Connect(function()
+                    cfg.set(option)
+                    cfg.set_visible(false)
+                end)
+            end
+        end
         
         function cfg.modify_mode_color(path)
-            for _, v in cfg.hold_instances do 
-                set_ui_property(v, "TextColor3", palette.muted)
-            end 
-
-            set_ui_property(cfg.hold_instances[path], "TextColor3", accent_color())
+            for mode, button in pairs(cfg.hold_instances) do
+                local selected = mode == path
+                set_ui_property(button, "TextColor3", selected and palette.selected_nav_text or palette.text)
+                button.FontFace = selected and fonts.font or fonts.small
+                motion(button, {BackgroundTransparency = selected and 0 or 1}, 0.12)
+            end
         end
 
         function cfg.set_mode(mode) 
@@ -5417,7 +5951,7 @@ end
             local text = tostring(cfg.key) ~= "Enums" and (keys[cfg.key] or tostring(cfg.key):gsub("Enum.", "")) or nil
             local __text = text and (tostring(text):gsub("KeyCode.", ""):gsub("UserInputType.", ""))
             
-            items[ "key" ].Text = __text
+            items.key.Text = __text == "NONE" and "None" or __text
 
             flags[cfg.flag] = {
                 mode = cfg.mode,
@@ -5426,42 +5960,26 @@ end
             }
         end
 
+        local show = ui.popup(self, cfg, items.keybind_holder, items.dropdown, 148, cfg.y_size)
         function cfg.set_visible(bool)
-            local size = bool and cfg.y_size or 0
-            library:tween(items[ "dropdown" ], {Size = dim_offset(items[ "keybind_holder" ].AbsoluteSize.X, size)})
-
-            if bool then
-                place_popup(items.dropdown, items.keybind_holder, items.keybind_holder.AbsoluteSize.X, size)
-            end
-        
-            if bool then
-                library.open_popups[#library.open_popups + 1] = cfg
-            else
-                for i, popup in pairs(library.open_popups) do
-                    if popup == cfg then
-                        table.remove(library.open_popups, i)
-                        break
-                    end
-                end
-            end
+            show(not not bool)
         end
     
-        items[ "keybind_holder" ].MouseButton1Down:Connect(function()
-            task.wait()
-            items[ "key" ].Text = "..."	
-
-            cfg.binding = library:connection(uis.InputBegan, function(keycode, game_event)  
-                cfg.set(keycode.KeyCode ~= Enum.KeyCode.Unknown and keycode.KeyCode or keycode.UserInputType)
-                
-                cfg.binding:Disconnect() 
+        items.keybind_holder.Activated:Connect(function()
+            if cfg.binding then return end
+            items.key.Text = "Press key"
+            cfg.binding = uis.InputBegan:Connect(function(input)
+                cfg.binding:Disconnect()
                 cfg.binding = nil
+                cfg.set(input.KeyCode ~= Enum.KeyCode.Unknown and input.KeyCode or input.UserInputType)
             end)
         end)
+        items.keybind_holder.Destroying:Once(function()
+            if cfg.binding then cfg.binding:Disconnect() end
+        end)
 
-        items[ "keybind_holder" ].MouseButton2Down:Connect(function()
-            cfg.open = not cfg.open 
-
-            cfg.set_visible(cfg.open)
+        items.keybind_holder.MouseButton2Down:Connect(function()
+            cfg.set_visible(not cfg.open)
         end)
 
         library:connection(uis.InputBegan, function(input, game_event) 
@@ -5530,7 +6048,7 @@ end
                 Position = dim2(1, -4, 0, 0);
                 Size = dim2(1, -8, 0, 30);
                 BorderSizePixel = 0;
-                TextSize = 13;
+                TextSize = ui.type.detail;
                 BackgroundTransparency = 0;
                 BackgroundColor3 = palette.raised  -- NEW: --lift
             });
@@ -5538,7 +6056,7 @@ end
             round_panel(items.button, control_corner_radius)
             
             items[ "name" ] = library:create( "TextLabel" , {
-                FontFace = fonts.small;
+                FontFace = fonts.font;
                 TextColor3 = palette.text;  -- NEW: --text
                 BorderColor3 = rgb(0, 0, 0);
                 Text = cfg.name;
@@ -5548,49 +6066,63 @@ end
                 Size = dim2(1, 0, 1, 0);
                 BorderSizePixel = 0;
                 AutomaticSize = Enum.AutomaticSize.XY;
-                TextSize = 13;
+                TextSize = ui.type.detail;
                 BackgroundColor3 = rgb(207, 210, 220)
             }); library:apply_theme(items[ "name" ], "accent", "BackgroundColor3");                            
         end 
 
-        local confirming = false
-        local confirm_thread = nil
-        local original_name = cfg.name
-        local confirm_text = options.confirm_text or "Are You Sure?"
-        local button = items.button
-
-        button:GetPropertyChangedSignal("GuiState"):Connect(function()
+        local button, label = items.button, items.name
+        local primary = options.tone == "primary"
+        local danger = options.tone == "danger"
+        local quiet = danger or options.tone == "quiet"
+        local text_color = primary and palette.on_accent or (danger and palette.confirm_text or palette.text)
+        local confirming, reset, target
+        local source = options.confirm_input
+        local function paint()
             local state = button.GuiState
-            local color = state == Enum.GuiState.Press and palette.border
-                or (state == Enum.GuiState.Hover and palette.surface or palette.raised)
-            motion(button, {BackgroundColor3 = color}, 0.12)
-        end)
-
-        items[ "button" ].MouseButton1Click:Connect(function()
-            if options.confirm then
-                if confirming then
-                    confirming = false
-                    if confirm_thread then task.cancel(confirm_thread) confirm_thread = nil end
-                    items[ "name" ].Text = original_name
-                    set_ui_property(items[ "name" ], "TextColor3", palette.text)
-                    cfg.callback()
-                else
-                    confirming = true
-                    items[ "name" ].Text = confirm_text
-                    set_ui_property(items.name, "TextColor3", palette.confirm_text)
-
-                    confirm_thread = task.delay(1, function()
-                        confirming = false
-                        confirm_thread = nil
-                        items[ "name" ].Text = original_name
-                        set_ui_property(items[ "name" ], "TextColor3", palette.text)
-                    end)
+            local hot = state == Enum.GuiState.Hover
+            local pressed = state == Enum.GuiState.Press
+            local fill = pressed and palette.border or (hot and palette.selected_tab or palette.raised)
+            if primary then fill = accent_color() end
+            local alpha = quiet and not hot and not pressed and 1 or 0
+            if primary then alpha = pressed and 0.18 or (hot and 0.09 or 0) end
+            motion(button, {BackgroundColor3 = fill, BackgroundTransparency = alpha}, 0.12)
+        end
+        local function cancel()
+            if reset then task.cancel(reset) reset = nil end
+            if ui.cancel_config_action == cancel then ui.cancel_config_action = nil end
+            confirming, target = false, nil
+            label.Text = cfg.name
+            set_ui_property(label, "TextColor3", text_color)
+        end
+        set_ui_property(button, "BackgroundColor3", primary and accent_color() or palette.raised)
+        button.BackgroundTransparency = quiet and 1 or 0
+        set_ui_property(label, "TextColor3", text_color)
+        button:GetPropertyChangedSignal("GuiState"):Connect(paint)
+        if source then
+            source:GetPropertyChangedSignal("Text"):Connect(function()
+                if confirming and target ~= source.Text then cancel() end
+            end)
+        end
+        button.Activated:Connect(function()
+            if confirming and source and target ~= source.Text then cancel() end
+            if options.confirm and not confirming then
+                if source then
+                    if ui.cancel_config_action then ui.cancel_config_action() end
+                    target = source.Text
+                    ui.cancel_config_action = cancel
                 end
-            else
-                cfg.callback()
-                set_ui_property(items[ "name" ], "TextColor3", accent_color())
-                library:tween(items[ "name" ], {TextColor3 = palette.text})
+                confirming = true
+                label.Text = options.confirm_text or "Are you sure?"
+                if not primary then set_ui_property(label, "TextColor3", palette.confirm_text) end
+                reset = task.delay(options.confirm_time or 1, function()
+                    reset = nil
+                    if button.Parent then cancel() end
+                end)
+                return
             end
+            if confirming then cancel() end
+            cfg.callback()
         end)
         
         return setmetatable(cfg, library)
@@ -5635,15 +6167,15 @@ end
         -- Clip the reveal, not the layout: the controls stay at their final width and height.
         local surface = library:create("Frame", {
             Parent = viewport, Name = "SettingsSurface", BackgroundTransparency = 1,
-            Size = dim_offset(184, 0),
+            Size = dim_offset(ui.settings.minWidth, 0),
         })
         items.outline = library:create("CanvasGroup", {
             Parent = surface, Name = "SettingsPanel", BackgroundColor3 = palette.window, ZIndex = 2,
             Size = dim2(1, 0, 1, 0), GroupTransparency = 1, BorderSizePixel = 0, Active = true,
         })
         modal_shadow(items.outline)
-        round_panel(items.outline, 11, palette.border, 0.2)
-        ipad.surface(items.outline, {blur = "Heavy", alpha = 0.42, radius = 16, frost = true, modal = layer})
+        round_panel(items.outline, ui.radius.popover, palette.border, 0.2)
+        ipad.surface(items.outline, {blur = "Heavy", alpha = 0.12, frost = true, modal = layer})
         items.inline = library:create("ScrollingFrame", {
             Parent = items.outline, Name = "SettingsContent", BorderSizePixel = 0, BackgroundTransparency = 1,
             Position = dim_offset(2, 2), Size = dim2(1, -4, 1, -4), CanvasSize = dim2(),
@@ -5654,7 +6186,8 @@ end
         })
         items.elements = library:create("Frame", {
             Parent = items.inline, Name = "Controls", BackgroundTransparency = 1,
-            Position = dim_offset(7, 7), Size = dim2(1, -14, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+            Position = dim_offset(ui.settings.inset - 2, ui.settings.inset - 2),
+            Size = dim2(1, 4 - 2 * ui.settings.inset, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
         })
         control_order[items.elements] = 0
         section_scopes[items.elements] = scope
@@ -5666,15 +6199,23 @@ end
             end
         end
         library:create("UIListLayout", {
-            Parent = items.elements, Padding = dim(0, 8), SortOrder = Enum.SortOrder.LayoutOrder,
+            Parent = items.elements, Padding = dim(0, ui.space.xs), SortOrder = Enum.SortOrder.LayoutOrder,
         })
 
-        local size = uis.TouchEnabled and 23 or 16
-        items.tick = library:create("ImageButton", {
-            Parent = right, Name = "Settings", Image = "rbxassetid://101463883805422",
-            AutoButtonColor = false, BackgroundTransparency = 1, BorderSizePixel = 0,
-            Size = dim_offset(size, size), ImageColor3 = palette.muted,
+        local size = uis.TouchEnabled and 18 or 16
+        local target = library:create("TextButton", {
+            Parent = right, Name = "EditOptions", Text = "", AutoButtonColor = false, Selectable = true,
+            BackgroundColor3 = palette.raised, BackgroundTransparency = 1, Size = dim_offset(ui.hit, ui.hit),
         })
+        round_panel(target, ui.radius.selection)
+        ui.hover(target)
+        items.tick = library:create("ImageButton", {
+            Parent = target, Name = "Settings", Image = ui.icons.settings,
+            AnchorPoint = vec2(0.5, 0.5), Position = dim2(0.5, 0, 0.5, 0),
+            AutoButtonColor = false, BackgroundTransparency = 1, BorderSizePixel = 0,
+            Size = dim_offset(size, size), ImageColor3 = palette.muted, Selectable = false,
+        })
+        target.Activated:Connect(function() cfg.set_visible(not cfg.open) end)
 
         local set_open, set_height = reveal(viewport, surface, dim_offset(8, 8), function(height)
             viewport.Size = dim_offset(surface.Size.X.Offset + 16, height)
@@ -5683,32 +6224,48 @@ end
             if not viewport.Visible then layer.Visible = false end
         end)
 
+        local host = screen:FindFirstChild("Millenium")
+        local row = root or right.Parent
         local function fit_modal()
             if not cfg.open then return end
             local bounds = screen.AbsoluteSize
             local gear = items.tick.AbsolutePosition - screen.AbsolutePosition
             local size = items.tick.AbsoluteSize
             local center = gear.X + size.X / 2
-            local width = max(1, min(184, bounds.X - 16))
-            local desired = items.elements.AbsoluteSize.Y + 34
-            local below = gear.Y + size.Y + 12
-            local bottom_room, top_room = bounds.Y - below - 8, gear.Y - 20
+            -- Align the popover's controls with their source column, even after resizing.
+            local inset = ui.settings.inset
+            local left = row.AbsolutePosition.X - screen.AbsolutePosition.X
+            local edge = floor(left + row.AbsoluteSize.X + 0.5)
+            local column = edge - floor(left + 0.5)
+            local low, high = 8, bounds.X - 8
+            if host then
+                local origin = host.AbsolutePosition.X - screen.AbsolutePosition.X
+                low = max(low, origin + 8)
+                high = min(high, origin + host.AbsoluteSize.X - 8)
+            end
+            local width = clamp(column + inset * 2, ui.settings.minWidth, ui.settings.maxWidth)
+            width = max(1, min(width, high - low))
+            local desired = max(44, items.elements.AbsoluteSize.Y + inset * 2)
+            local gap = ui.space.sm + floor((ui.hit - size.Y) / 2)
+            local below = gear.Y + size.Y + gap
+            local bottom_room, top_room = bounds.Y - below - 8, gear.Y - gap - 8
             local above = desired > bottom_room and top_room > bottom_room
             local height = min(desired, max(1, top_room, bottom_room), max(1, bounds.Y - 16))
-            local x = center + 1
-            if x + width > bounds.X - 8 then x = center - width - 1 end
-            local y = above and gear.Y - 12 - height or below
+            local x = edge + inset - width
+            if x > center or x + width < center then x = center - width / 2 end
+            local y = above and gear.Y - gap - height or below
             viewport.Position = dim_offset(
-                clamp(x, 8, max(8, bounds.X - width - 8)) - 8,
+                clamp(x, low, max(low, high - width)) - 8,
                 clamp(y, 8, max(8, bounds.Y - height - 8)) - 8
             )
             surface.Size = dim_offset(width, height)
             items.inline.CanvasSize = dim_offset(0, desired - 4)
             set_height(height + 24)
         end
-        library:connection(items.elements:GetPropertyChangedSignal("AbsoluteSize"), fit_modal)
+        items.elements:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit_modal)
+        ui.scroll_edges(items.inline, 2, 2)
 
-        local follow
+        local follow, restore_selection
         function cfg.set_visible(bool)
             bool = not not bool
             if cfg.open == bool then return end
@@ -5724,11 +6281,21 @@ end
                 layer.Visible = true
                 fit_modal()
                 follow = items.tick:GetPropertyChangedSignal("AbsolutePosition"):Connect(fit_modal)
+                restore_selection = gui_service.SelectedObject == target
+                if restore_selection then
+                    local first = items.elements:FindFirstChildWhichIsA("GuiButton", true)
+                    if first then gui_service.SelectedObject = first end
+                end
             elseif follow then
                 follow:Disconnect()
                 follow = nil
+                local selected = gui_service.SelectedObject
+                if restore_selection and selected and selected:IsDescendantOf(layer) then
+                    gui_service.SelectedObject = target
+                end
+                restore_selection = false
             end
-            motion(items.tick, {ImageColor3 = bool and accent_color() or palette.muted}, 0.16)
+            motion(items.tick, {ImageColor3 = bool and accent_color(palette.accent_ink) or palette.muted}, 0.16)
             set_open(bool, true)
             tween_properties(items.outline, {GroupTransparency = bool and 0 or 1}, bool and reveal_open or reveal_close)
         end
@@ -5748,101 +6315,61 @@ end
             current_element;
         }
 
-        local items = cfg.items; do
-            items[ "list" ] = library:create( "Frame" , {
-                Parent = self.items[ "elements" ];
-                BackgroundTransparency = 1;
-                Name = "\0";
-                Size = dim2(1, 0, 0, 0);
-                BorderColor3 = rgb(0, 0, 0);
-                BorderSizePixel = 0;
-                AutomaticSize = Enum.AutomaticSize.XY;
-                BackgroundColor3 = rgb(207, 210, 220)
-            });
-            
-            library:create( "UIListLayout" , {
-                Parent = items[ "list" ];
-                Padding = dim(0, 10);
-                SortOrder = Enum.SortOrder.LayoutOrder
-            });
-            
-            library:create( "UIPadding" , {
-                Parent = items[ "list" ];
-                PaddingRight = dim(0, 4);
-                PaddingLeft = dim(0, 4)
-            });
-        end 
-
+        local items = cfg.items
+        items.list = library:create("Frame", {
+            Parent = self.items.elements, Name = "Options", BackgroundTransparency = 1,
+            Size = dim2(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BorderSizePixel = 0,
+        })
+        library:create("UIListLayout", {
+            Parent = items.list, Padding = dim(0, 2), SortOrder = Enum.SortOrder.LayoutOrder,
+        })
+        items.empty = library:create("TextLabel", {
+            Parent = items.list, Name = "Empty", Text = "No options available", Visible = false,
+            TextSize = ui.type.detail, Size = dim2(1, 0, 0, ui.row), TextColor3 = palette.muted,
+            BackgroundTransparency = 1,
+        })
+        local function paint(label, selected)
+            label.FontFace = selected and fonts.font or fonts.small
+            set_ui_property(label, "TextColor3", selected and palette.selected_nav_text or palette.text)
+            local button = label.Parent
+            motion(button, {BackgroundTransparency = selected and 0 or 1}, 0.12)
+            button.Check.Visible = selected
+        end
         function cfg.refresh_options(options_to_refresh)
-            for _,option in cfg.data_store do 
-                option:Destroy()
-            end
-
-            for _, option_data in options_to_refresh do
-                local button = library:create( "TextButton" , {
-                    FontFace = fonts.small;
-                    TextColor3 = rgb(0, 0, 0);
-                    BorderColor3 = rgb(0, 0, 0);
-                    Text = "";
-                    AutoButtonColor = false;
-                    AnchorPoint = vec2(1, 0);
-                    Parent = items[ "list" ];
-                    Name = "\0";
-                    Position = dim2(1, 0, 0, 0);
-                    Size = dim2(1, 0, 0, 30);
-                    BorderSizePixel = 0;
-                    TextSize = 13;
-                    BackgroundColor3 = palette.raised  -- NEW: --lift
-                }); cfg.data_store[#cfg.data_store + 1] = button;
-
-                local name = library:create( "TextLabel" , {
-                    FontFace = fonts.font;
-                    TextColor3 = palette.muted;  -- NEW: text-dim
-                    BorderColor3 = rgb(0, 0, 0);
-                    Text = option_data;
-                    Parent = button;
-                    Name = "\0";
-                    BackgroundTransparency = 1;
-                    Size = dim2(1, 0, 1, 0);
-                    BorderSizePixel = 0;
-                    AutomaticSize = Enum.AutomaticSize.XY;
-                    TextSize = 13;
-                    BackgroundColor3 = rgb(207, 210, 220)
-                });
-                
-                library:create( "UICorner" , {
-                    Parent = button;
-                    CornerRadius = dim(0, 3)
-                });     
-
-                button.MouseButton1Click:Connect(function()
-                    local current = cfg.current_element 
-                    if current and current ~= name then 
-                        library:tween(current, {TextColor3 = palette.muted})
-                    end
-
-                    flags[cfg.flag] = option_data
-                    cfg.callback(option_data)
-                    library:tween(name, {TextColor3 = palette.text})
-                    cfg.current_element = name
+            for _, item in ipairs(cfg.data_store) do item:Destroy() end
+            table.clear(cfg.data_store)
+            cfg.current_element = nil
+            for _, value in options_to_refresh do
+                local button = library:create("TextButton", {
+                    Parent = items.list, Name = "Option", Text = "", BorderSizePixel = 0, AutoButtonColor = false,
+                    BackgroundColor3 = palette.selected_tab, BackgroundTransparency = 1,
+                    Size = dim2(1, 0, 0, ui.row), LayoutOrder = #cfg.data_store + 1,
+                })
+                insert(cfg.data_store, button)
+                round_panel(button, ui.radius.selection)
+                local label = library:create("TextLabel", {
+                    Parent = button, Name = "Value", Text = value, BackgroundTransparency = 1,
+                    TextColor3 = palette.text, TextXAlignment = Enum.TextXAlignment.Left,
+                    Size = dim2(1, -52, 0, ui.type.body), TextSize = ui.type.body,
+                    AnchorPoint = vec2(0, 0.5), Position = dim2(0, 36, 0.5, 0),
+                })
+                ui.wrap(label, ui.type.body)
+                label:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+                    button.Size = dim2(1, 0, 0, max(ui.row, label.AbsoluteSize.Y + 14))
                 end)
-
-                name.MouseEnter:Connect(function()
-                    if cfg.current_element == name then 
-                        return 
-                    end 
-
-                    library:tween(name, {TextColor3 = palette.list_hover})
-                end)
-
-                name.MouseLeave:Connect(function()
-                    if cfg.current_element == name then 
-                        return 
-                    end 
-
-                    library:tween(name, {TextColor3 = palette.muted})
+                ui.check(button, 18)
+                if flags[cfg.flag] == value then cfg.current_element = label end
+                paint(label, cfg.current_element == label)
+                ui.hover(button, function() return cfg.current_element == label end)
+                button.Activated:Connect(function()
+                    if cfg.current_element then paint(cfg.current_element, false) end
+                    cfg.current_element = label
+                    paint(label, true)
+                    flags[cfg.flag] = value
+                    cfg.callback(value)
                 end)
             end
+            items.empty.Visible = #cfg.data_store == 0
         end
 
         cfg.refresh_options(cfg.options)
@@ -5856,11 +6383,12 @@ end
         config_windows[window] = true
         
         local column = main:column({})
-        local section = column:section({name = "Configs", size = 1, default = true, icon = "rbxassetid://139628202576511"})
-
-        local column2 = main:column({})
-        local section2 = column2:section({name = "Settings", size = 1, default = true, icon = "rbxassetid://75339943202126"})
-        local interface = column:section({name = "Interface", default = true})
+        local function group(name)
+            return column:section({name = name, default = true, utility = ui})
+        end
+        local interface = group("Interface")
+        local section = group("Configurations")
+        local startup = group("On startup")
         interface:dropdown({
             name = "Theme",
             flag = "menu_theme",
@@ -5868,24 +6396,28 @@ end
             default = active_theme,
             callback = select_theme,
         })
-        interface:toggle({
-            name = "Enable window toggle key",
+        local key_row = interface:toggle({
+            name = "UI shortcut",
             flag = "menu_toggle_enabled",
             default = true,
         })
-        local key_row = interface:label({name = "Window toggle key"})
         local key_button = library:create("TextButton", {
             Parent = key_row.items.right_components, Name = "WindowToggleKey",
             AutoButtonColor = false, BackgroundColor3 = palette.raised, BorderSizePixel = 0,
-            Size = dim_offset(48, uis.TouchEnabled and 30 or 24), AutomaticSize = Enum.AutomaticSize.X,
-            TextSize = 12, TextTruncate = Enum.TextTruncate.AtEnd,
+            Size = uis.TouchEnabled and dim_offset(84, 44) or dim_offset(80, 30),
+            TextSize = 14, FontFace = fonts.font, TextTruncate = Enum.TextTruncate.AtEnd,
         })
-        round_panel(key_button, 6, palette.border, 1)
+        round_panel(key_button, ui.radius.key)
         library:create("UIPadding", {
             Parent = key_button, PaddingLeft = dim(0, 8), PaddingRight = dim(0, 8),
         })
-        library:create("UISizeConstraint", {Parent = key_button, MaxSize = vec2(90, 30)})
+        library:create("UISizeConstraint", {Parent = key_button, MaxSize = vec2(84, 44)})
 
+        local shortcut_labels = {
+            [Enum.KeyCode.LeftShift] = "L Shift", [Enum.KeyCode.RightShift] = "R Shift",
+            [Enum.KeyCode.LeftControl] = "L Ctrl", [Enum.KeyCode.RightControl] = "R Ctrl",
+            [Enum.KeyCode.LeftAlt] = "L Alt", [Enum.KeyCode.RightAlt] = "R Alt",
+        }
         local shortcut = {toggle = function()
             window.toggle_menu(window.is_minimized())
         end}
@@ -5893,7 +6425,7 @@ end
         function shortcut.refresh()
             local waiting = section_key_capture == shortcut
             local key = shortcut.key
-            key_button.Text = waiting and "..." or (key and (keys[key] or key.Name) or "None")
+            key_button.Text = waiting and "Press key" or (key and (shortcut_labels[key] or keys[key] or key.Name) or "None")
             set_ui_property(key_button, "TextColor3", (waiting or key) and palette.text or palette.muted)
         end
         function shortcut.set_key(key)
@@ -5913,178 +6445,152 @@ end
         key_button.Activated:Connect(function() start_key_capture(shortcut) end)
         section_key_connection = section_key_connection or library:connection(uis.InputBegan, on_section_key_input)
 
-        local config_input = section2:textbox({
-            name = "Config Name:",
-            flag = "config_name_text",
-            placeholder = "Enter config name...",
-        })
-
+        local config_input
         config_holder = section:dropdown({
-            name = "Select Config",
+            name = "Saved configs",
             items = {},
             scrolling = true,
             max_visible_items = 6,
             flag = "config_name_list",
             callback = function(option)
-                if option ~= "" and option ~= flags.config_name_text then
+                if config_input and option ~= "" and option ~= flags.config_name_text then
                     config_input.set(option)
                 end
             end,
         })
-        
-        section:button({
-            name = "Refresh List", 
-            callback = function() 
-                library:update_config_list()
-                notifications:create_notification({
-                    name = "Configs", 
-                    info = "Config list refreshed"
-                })
-            end
-        })
-
-        library:update_config_list()
-        
-        section2:button({name = "Save Config", confirm = true, callback = function() 
-            local config_name = flags["config_name_text"]
-            
-            if not config_name or config_name == "" then
-                notifications:create_notification({
-                    name = "Error", 
-                    info = "Please enter a config name"
-                })
-                return
-            end
-            
-            local save_path = library.directory .. "/configs/" .. library.game_id .. "/" .. config_name .. ".cfg"
-            
-            writefile(save_path, library:get_config()) 
-            library:update_config_list() 
-            notifications:create_notification({
-                name = "Configs", 
-                info = "Saved config:\n" .. config_name
-            }) 
-        end}) 
-        
-        section2:button({name = "Load Config", confirm = true, callback = function() 
-            local config_name = flags["config_name_text"]
-            
-            if not config_name or config_name == "" then
-                notifications:create_notification({
-                    name = "Error", 
-                    info = "Please select or enter a config name"
-                })
-                return
-            end
-            
-            local load_path = library.directory .. "/configs/" .. library.game_id .. "/" .. config_name .. ".cfg"
-            
-            if isfile(load_path) then
-                library:load_config(readfile(load_path))  
-                notifications:create_notification({
-                    name = "Configs", 
-                    info = "Loaded config:\n" .. config_name
-                }) 
-            else
-                notifications:create_notification({
-                    name = "Error", 
-                    info = "Config not found:\n" .. config_name
-                }) 
-            end
-        end})
-        
-        section2:button({name = "Delete Config", callback = function() 
-            local config_name = flags["config_name_text"]
-            
-            if not config_name or config_name == "" then
-                notifications:create_notification({
-                    name = "Error", 
-                    info = "Please select or enter a config name"
-                })
-                return
-            end
-            
-            local delete_path = library.directory .. "/configs/" .. library.game_id .. "/" .. config_name .. ".cfg"
-            
-            if isfile(delete_path) then
-                delfile(delete_path)
-                
-                if library:get_auto_load_config() == config_name then
-                    library:set_auto_load_config(nil)
-                    if autoload_label then
-                        autoload_label.set_name("Auto Load: None")
-                    end
+        config_input = section:textbox({
+            name = "Config name", flag = "config_name_text", placeholder = "Enter a name",
+            callback = function(name)
+                if config_holder and not config_holder.read_error and #config_holder.option_instances > 0
+                    and flags.config_name_list ~= name then
+                    config_holder.set(name)
                 end
-                
-                library:update_config_list() 
-                notifications:create_notification({
-                    name = "Configs", 
-                    info = "Deleted config:\n" .. config_name
-                }) 
-            else
-                notifications:create_notification({
-                    name = "Error", 
-                    info = "Config not found:\n" .. config_name
-                }) 
-            end
-        end})
-        
-        local config_divider = section2:separator()
-        config_divider.items.row.Size = dim2(1, 0, 0, 24)
-        
-        local current_autoload = library:get_auto_load_config()
-        local autoload_label = section2:label({
-            name = "Auto Load: " .. (current_autoload or "None"),
-            seperator = false
+            end,
         })
-        
-        section2:button({name = "Set Auto Load", callback = function() 
-            local config_name = flags["config_name_text"]
-            
-            if not config_name or config_name == "" then
-                notifications:create_notification({
-                    name = "Error", 
-                    info = "Please select a config"
-                })
+        local refresh = library:create("TextButton", {
+            Parent = config_holder.items.header, Name = "Refresh", Text = "Refresh",
+            Position = dim2(1, 0, 0, -4), AnchorPoint = vec2(1, 0), Size = dim_offset(112, 32),
+            TextXAlignment = Enum.TextXAlignment.Right, BackgroundTransparency = 1,
+            FontFace = fonts.font, TextSize = ui.type.body, TextColor3 = palette.selected_nav_text,
+        })
+        local refresh_icon = ui.icon(refresh, "Reload", ui.icons.refresh, 16, palette.selected_nav_text)
+        local function fit_refresh()
+            local label = config_holder.items.name
+            local text_width = math.ceil(refresh.TextBounds.X)
+            local space = refresh.Parent.AbsoluteSize.X - label.TextBounds.X - ui.space.sm
+            refresh_icon.Visible = text_width + 22 <= min(space, refresh.AbsoluteSize.X)
+            refresh_icon.Position = dim2(1, -text_width - 14, 0.5, 0)
+        end
+        refresh:GetPropertyChangedSignal("TextBounds"):Connect(fit_refresh)
+        config_holder.items.name:GetPropertyChangedSignal("TextBounds"):Connect(fit_refresh)
+        config_holder.items.header:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit_refresh)
+        fit_refresh()
+        local ok, autoload = pcall(library.get_auto_load_config, library)
+        local autoload_label = startup:label({name = "Auto-load"})
+        local current = library:create("TextLabel", {
+            Parent = autoload_label.items.right_components, Name = "CurrentConfig",
+            BackgroundTransparency = 1, Size = dim_offset(136, ui.row),
+            Text = ok and (autoload or "None") or "Unavailable", TextColor3 = palette.muted,
+            TextTruncate = Enum.TextTruncate.AtEnd, TextXAlignment = Enum.TextXAlignment.Right,
+            FontFace = fonts.font, TextSize = ui.type.body,
+        })
+        local function fit_current()
+            local width = math.clamp(floor(autoload_label.items.label.AbsoluteSize.X * 0.5), 48, 220)
+            current.Size = dim_offset(width, ui.row)
+        end
+        autoload_label.items.label:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit_current)
+        fit_current()
+
+        local busy = false
+        local function notify(title, message)
+            notifications:create_notification({name = title, info = message})
+        end
+        local function run_action(button, pending, run_action_body)
+            if busy then return end
+            busy = true
+            local text = button.Text
+            button.Text = pending
+            local success = pcall(run_action_body)
+            busy = false
+            if not button.Parent then return end
+            button.Text = text
+            if not success then
+                notify("Couldn’t finish", "Check file access and try again.")
+            end
+        end
+        local function reload()
+            library:update_config_list()
+            if config_holder.read_error then
+                notify("Couldn’t refresh", "Check file access and try again.")
+            end
+        end
+        refresh.Activated:Connect(function()
+            run_action(refresh, "Refreshing…", reload)
+        end)
+        local function action(parent, text, tone, confirmation, pending, requires_file, callback)
+            local control
+            control = parent:button({
+                name = text, tone = tone, confirm = confirmation ~= nil, confirm_text = confirmation, confirm_time = 3,
+                confirm_input = confirmation and config_input.items.input,
+                callback = function()
+                    run_action(control.items.name, pending, function()
+                        local name = flags.config_name_text or ""
+                        if not name:find("%S") then
+                            notify("Name required", "Choose a saved config or enter a name.")
+                            config_input.items.input:CaptureFocus()
+                            return
+                        end
+                        if name:find('[%c<>:"/\\|?*]') or name:find("[%.%s]$") then
+                            notify("Invalid name", "Use a file name without paths or trailing spaces.")
+                            return
+                        end
+                        local path = library.directory .. "/configs/" .. library.game_id .. "/" .. name .. ".cfg"
+                        if requires_file and not isfile(path) then
+                            notify("Config not found", "Choose a saved config first.")
+                            return
+                        end
+                        callback(name, path)
+                    end)
+                end,
+            })
+        end
+        action(section, "Save config", "primary", "Confirm save", "Saving…", false, function(name, path)
+            writefile(path, library:get_config())
+            reload()
+            notify("Config saved", name)
+        end)
+        action(section, "Load config", "secondary", "Confirm load", "Loading…", true, function(name, path)
+            if not apply_config(readfile(path)) then
+                notify("Couldn’t load config", "Check that the file is a valid config.")
                 return
             end
-            
-            local config_path = library.directory .. "/configs/" .. library.game_id .. "/" .. config_name .. ".cfg"
-            
-            if isfile(config_path) then
-                library:set_auto_load_config(config_name)
-                autoload_label.set_name("Auto Load: " .. config_name)
-                notifications:create_notification({
-                    name = "Auto Load", 
-                    info = "Set auto load to:\n" .. config_name
-                })
-            else
-                notifications:create_notification({
-                    name = "Error", 
-                    info = "Config not found:\n" .. config_name
-                })
+            config_input.set(name)
+            notify("Config loaded", name)
+        end)
+        action(section, "Delete config", "danger", "Confirm deletion", "Deleting…", true, function(name, path)
+            delfile(path)
+            if library:get_auto_load_config() == name then
+                library:set_auto_load_config(nil)
+                current.Text = "None"
             end
+            config_input.set("")
+            reload()
+            notify("Config deleted", name)
+        end)
+        action(startup, "Use selected config", "secondary", nil, "Updating…", true, function(name)
+            library:set_auto_load_config(name)
+            current.Text = name
+            notify("Auto-load enabled", name)
+        end)
+        local clear
+        clear = startup:button({name = "Clear auto-load", tone = "quiet", callback = function()
+            run_action(clear.items.name, "Clearing…", function()
+                library:set_auto_load_config(nil)
+                current.Text = "None"
+                notify("Auto-load cleared", "No config will load on startup.")
+            end)
         end})
-        
-        section2:button({name = "Clear Auto Load", callback = function() 
-            library:set_auto_load_config(nil)
-            autoload_label.set_name("Auto Load: None")
-            notifications:create_notification({
-                name = "Auto Load", 
-                info = "Auto load cleared"
-            })
-        end})
-        --[[
-        section2:label({name = "", seperator = true})
-        
-        section2:colorpicker({
-            name = "Menu Accent", 
-            callback = function(color, alpha) 
-                library:update_theme("accent", color) 
-            end, 
-            color = themes.preset.accent
-        })
-        ]]
+        reload()
     end
 --
 
@@ -6118,36 +6624,37 @@ end
     end
 
     function notifications:create_notification(options)
-        local name = tostring(options.name or "This is a title!")
-        local info = tostring(options.info or "This is extra info!")
+        local name = tostring(options.name or "AntiLua")
+        local info = tostring(options.info or "")
         local lifetime = options.lifetime or 3
         local screen = library.notifications_gui
-        local width = screen.AbsoluteSize.X > 0 and min(230, max(1, screen.AbsoluteSize.X - 40)) or 230
-        local text_width = max(1, width - 54)
-        local bounds = measure_text(info, fonts.small, 11, text_width)
-            or text_service:GetTextSize(info, 11, Enum.Font.GothamMedium, vec2(text_width, 10000))
-        local info_height = max(14, math.ceil(bounds.Y))
-        local height = 56 + info_height - 14
+        local width = screen.AbsoluteSize.X > 0 and min(288, max(1, screen.AbsoluteSize.X - 40)) or 288
+        local text_width = max(1, width - 62)
+        local size = ui.text_size(info, ui.type.detail)
+        local bounds = measure_text(info, fonts.small, size, text_width)
+            or text_service:GetTextSize(info, size, Enum.Font.GothamMedium, vec2(text_width, 10000))
+        local info_height = max(17, math.ceil(bounds.Y))
+        local height = 49 + info_height
 
         local notice = library:create("CanvasGroup", {
             Parent = screen, Name = "Notification", AnchorPoint = vec2(1, 0),
             Position = dim2(1, width + 20, 0, 50), Size = dim_offset(width, height),
             BackgroundColor3 = palette.window, BorderSizePixel = 0, GroupTransparency = 1,
         })
-        round_panel(notice, 8, palette.line)
-        library:apply_acrylic(notice)
-        create_bell(notice, dim_offset(22, 26), palette.accent)
+        round_panel(notice, ui.radius.popover, palette.border, 0.2)
+        modal_shadow(notice)
+        create_bell(notice, dim_offset(23, 24), palette.accent)
 
         library:create("TextLabel", {
-            Parent = notice, Name = "Title", FontFace = fonts.font, Text = name, TextSize = 13,
+            Parent = notice, Name = "Title", FontFace = fonts.font, Text = name, TextSize = ui.text_size(name, ui.type.body),
             TextColor3 = palette.heading_text, TextXAlignment = Enum.TextXAlignment.Left,
             TextTruncate = Enum.TextTruncate.AtEnd, BackgroundTransparency = 1,
-            Position = dim_offset(42, 8), Size = dim2(1, -54, 0, 19),
+            Position = dim_offset(44, 12), Size = dim2(1, -62, 0, 21),
         })
         library:create("TextLabel", {
-            Parent = notice, Name = "Status", FontFace = fonts.small, Text = info, TextSize = 11,
+            Parent = notice, Name = "Status", FontFace = fonts.small, Text = info, TextSize = size,
             TextColor3 = palette.description, TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true,
-            BackgroundTransparency = 1, Position = dim_offset(42, 29), Size = dim2(1, -54, 0, info_height),
+            BackgroundTransparency = 1, Position = dim_offset(44, 34), Size = dim2(1, -62, 0, info_height),
         })
         local progress = library:create("Frame", {
             Parent = notice, Name = "Progress", BorderSizePixel = 0,
@@ -6172,123 +6679,116 @@ end
         end)
     end
 
-local function size_settings_text(items)
-    for _, field in ipairs({"name", "info", "value", "sub_text", "input", "key"}) do
-        if items[field] then items[field].TextSize = 14 end
+-- Pages and settings panels share one control scale. Only their containers differ.
+local function layout_control(control, kind)
+    local items = control.items
+    local name, info = items.name, items.info
+    local root = items.toggle or items.slider_object or items.textbox or items.keybind_element or items.label or items.dropdown_object
+    if not root or not name then return end
+    root.AutomaticSize = Enum.AutomaticSize.None
+    local text_size = ui.type.body
+    name.TextSize, name.FontFace = text_size, fonts.regular
+    name.TextWrapped = true
+    name.TextTruncate = Enum.TextTruncate.None
+    name.Size = dim2(1, 0, 0, text_size)
+    ui.wrap(name, text_size)
+    if info then
+        info.TextWrapped = true
+        info.TextSize = ui.type.detail
+        info.Size = dim2(1, 0, 0, ui.type.detail)
+        ui.wrap(info, ui.type.detail)
+        set_ui_property(info, "TextColor3", palette.description)
     end
-end
-
--- Shared control geometry. Names never share the selected-value hit area.
-local function layout_control(control, kind, in_settings)
-local items = control.items
-if in_settings then size_settings_text(items) end
-local name, info = items.name, items.info
-local root = items.toggle or items.slider_object or items.textbox or items.keybind_element or items.label or items.dropdown_object
-if not root or not name then return end
-root.AutomaticSize = Enum.AutomaticSize.None
-name.AutomaticSize = Enum.AutomaticSize.Y
-name.TextWrapped = true
-name.TextTruncate = Enum.TextTruncate.None
-name.Position = dim2(0, 0, 0, 4)
-if info then
-    info.AutomaticSize = Enum.AutomaticSize.Y
-    info.TextWrapped = true
-    info.Size = dim2(1, -10, 0, 0)
-end
-local right = items.right_components
-if right then right.BackgroundTransparency = 1 end
-local list = right and right:FindFirstChildOfClass("UIListLayout")
-local name_padding = name:FindFirstChildOfClass("UIPadding")
-local row_height = uis.TouchEnabled and 42 or 32
-local measured_width, measured_text, measured_font, measured_size, measured_height
-local busy = false
-local screen = library.items
-local function refresh()
-    if busy or not root.Parent or defer_window_layout(screen, refresh) then return end
-    busy = true
-    local reserve = list and list.AbsoluteContentSize.X + 12 or 0
-    local bottom
+    local right = items.right_components
+    if right then right.BackgroundTransparency = 1 end
+    local list = right and right:FindFirstChildOfClass("UIListLayout")
+    local screen = library.items
+    local row_height = ui.row
     if kind == "dropdown" then
-        name.Size = dim2(1, -10, 0, 0)
-        local y = math.max(20, name.AbsoluteSize.Y) + 8
-        items.dropdown.AnchorPoint = vec2(0, 0)
-        items.dropdown.Position = dim_offset(4, y)
+        items.dropdown.AnchorPoint = vec2()
         items.dropdown.AutomaticSize = Enum.AutomaticSize.None
-        items.dropdown.Size = dim2(1, -8, 0, row_height)
-        items.sub_text.AutomaticSize = Enum.AutomaticSize.None
-        items.sub_text.Size = dim2(1, -28, 1, 0)
-        bottom = y + row_height
-        if info then info.Position = dim2(0, 5, 0, bottom + 4) bottom += info.AbsoluteSize.Y + 8 end
-        items.header.Size = dim2(1, 0, 0, bottom)
+        items.dropdown.Size = dim2(1, 0, 0, ui.field)
+        items.sub_text.TextSize = text_size
     elseif kind == "slider" then
-        reserve = math.max(48, items.value.TextBounds.X + 12)
-        name.Size = dim2(1, -reserve, 0, 0)
+        items.value.TextSize = text_size
         items.value.AutomaticSize = Enum.AutomaticSize.None
-        items.value.AnchorPoint = vec2(1, 0)
-        items.value.Position = dim2(1, 0, 0, 4)
-        items.value.Size = dim2(0, reserve, 0, 20)
-        local y = math.max(20, name.AbsoluteSize.Y) + (in_settings and 11 or 10)
-        right.Position = dim2(0, in_settings and 5 or 4, 0, y)
-        right.Size = dim2(1, in_settings and -6 or -8, 0, 20)
-        bottom = y + 22
+        -- Truncation would measure the ellipsis instead of the full numeric value and its unit.
+        items.value.TextTruncate = Enum.TextTruncate.None
+        items.value.TextWrapped = false
+        items.value.AnchorPoint = vec2(1, 0.5)
     elseif kind == "textbox" then
-        name.Size = dim2(1, -10, 0, 0)
-        local y = math.max(20, name.AbsoluteSize.Y) + 8
-        right.Position = dim2(0, 4, 0, y)
-        right.Size = dim2(1, -8, 0, row_height)
-        items.input.Size = dim2(1, 0, 0, row_height)
-        bottom = y + row_height
-    else
-        local inset = math.max(10, reserve)
-        local width = root.AbsoluteSize.X - inset
-        local height = name.TextSize
-        if width > 0 then
-            local horizontal_padding = name_padding and name_padding.PaddingLeft.Offset + name_padding.PaddingRight.Offset or 0
-            width = math.max(1, math.floor(width - horizontal_padding))
-            local text, font, size = name.Text, name.FontFace, name.TextSize
-            if width ~= measured_width or text ~= measured_text or font ~= measured_font or size ~= measured_size then
-                local bounds = measure_text(text, font, size, width)
-                    or text_service:GetTextSize(text, size, Enum.Font.GothamMedium, vec2(width, 10000))
-                if defer_window_layout(screen, refresh) then
-                    busy = false
-                    return
-                end
-                measured_width, measured_text, measured_font, measured_size = width, text, font, size
-                measured_height = math.ceil(bounds.Y)
+        items.input.TextSize = text_size
+        items.input.Size = dim2(1, 0, 0, ui.field)
+    elseif list then
+        list.VerticalAlignment = Enum.VerticalAlignment.Center
+        list.Padding = dim(0, ui.space.sm)
+    end
+
+    local function refresh()
+        if not root.Parent or defer_window_layout(screen, refresh) then return end
+        local bottom
+        local heading = max(20, name.AbsoluteSize.Y)
+        if kind == "dropdown" or kind == "textbox" then
+            local y = heading + ui.space.sm + 4
+            name.Position = dim_offset(0, 4)
+            local field = kind == "dropdown" and items.dropdown or right
+            field.Position = dim_offset(0, y)
+            field.Size = dim2(1, 0, 0, ui.field)
+            bottom = y + ui.field + 3
+        elseif kind == "slider" then
+            local w = max(42, items.value.TextBounds.X + ui.space.sm)
+            local stacked = w > root.AbsoluteSize.X * 0.55
+            name.Size = dim2(1, stacked and 0 or -w, 0, name.Size.Y.Offset)
+            local inset = floor((row_height - 20) / 2)
+            local value_height = max(heading, items.value.TextBounds.Y)
+            if not stacked then heading = value_height end
+            -- The minimum row can be taller than the font. Align both text centers.
+            name.Position = dim_offset(0, inset + floor((heading - name.AbsoluteSize.Y) / 2))
+            if stacked then
+                value_height = max(text_size, items.value.TextBounds.Y)
+                heading += value_height + ui.space.xs
             end
-            height = math.max(height, measured_height)
+            items.value.Position = dim2(1, 0, 0, inset + heading - math.ceil(value_height / 2))
+            items.value.Size = dim_offset(w, value_height)
+            right.Position = dim_offset(ui.thumb / 2, heading + inset)
+            right.Size = dim2(1, -ui.thumb, 0, ui.hit)
+            bottom = heading + inset + ui.hit
+        else
+            local reserve = list and list.AbsoluteContentSize.X or 0
+            local width = reserve > 0 and reserve + ui.space.md or 0
+            name.Size = dim2(1, -width, 0, name.Size.Y.Offset)
+            bottom = max(row_height, heading + 12)
+            name.AnchorPoint = vec2(0, 0.5)
+            name.Position = dim_offset(0, floor(bottom / 2))
+            if right then
+                right.AnchorPoint = vec2(1, 0)
+                right.Position = dim2(1, 0, 0, 0)
+                right.Size = dim_offset(reserve, bottom)
+            end
         end
-        name.AutomaticSize = Enum.AutomaticSize.None
-        name.Size = dim2(1, -inset, 0, height)
-        bottom = math.max(row_height, height + 10)
-        name.AnchorPoint = vec2(0, 0.5)
-        name.Position = dim_offset(0, bottom / 2)
-        if right then
-            right.AnchorPoint = vec2(1, 0)
-            right.Position = dim2(1, in_settings and -5 or 0, 0, 0)
-            right.Size = dim2(0, math.max(0, reserve - 8), 0, bottom)
-            if list then list.VerticalAlignment = Enum.VerticalAlignment.Center end
+        if info then
+            local offset = kind == "toggle" or kind == "label" or kind == "keybind"
+            local top = bottom + (offset and -2 or 3)
+            info.Position = dim_offset(0, top)
+            bottom = top + info.AbsoluteSize.Y + 7
         end
+        if kind == "dropdown" then items.header.Size = dim2(1, 0, 0, bottom) end
+        root.Size = dim2(1, 0, 0, bottom)
     end
-    if kind ~= "dropdown" then
-        if info then info.Position = dim2(0, 5, 0, bottom) bottom += info.AbsoluteSize.Y + 6 end
+    name:GetPropertyChangedSignal("AbsoluteSize"):Connect(refresh)
+    if list and kind ~= "textbox" then list:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(refresh) end
+    if items.value then
+        items.value:GetPropertyChangedSignal("TextBounds"):Connect(refresh)
+        root:GetPropertyChangedSignal("AbsoluteSize"):Connect(refresh)
     end
-    root.Size = dim2(1, 0, 0, bottom)
-    busy = false
-end
-library:connection(root:GetPropertyChangedSignal("AbsoluteSize"), refresh)
-library:connection(name:GetPropertyChangedSignal("AbsoluteSize"), refresh)
-library:connection(name:GetPropertyChangedSignal("Text"), refresh)
-if list and kind ~= "slider" and kind ~= "textbox" then library:connection(list:GetPropertyChangedSignal("AbsoluteContentSize"), refresh) end
-if items.value then library:connection(items.value:GetPropertyChangedSignal("TextBounds"), refresh) end
-if info then library:connection(info:GetPropertyChangedSignal("AbsoluteSize"), refresh) end
-refresh()
+    if info then info:GetPropertyChangedSignal("AbsoluteSize"):Connect(refresh) end
+    refresh()
 end
 for _, kind in ipairs({"toggle", "slider", "dropdown", "textbox", "keybind", "label"}) do
 local original = library[kind]
 library[kind] = function(self, options)
     local control = original(self, options)
-    layout_control(control, kind, self.sanity)
+    layout_control(control, kind)
     return control
 end
 end
@@ -6296,18 +6796,24 @@ do
 local original = library.button
 library.button = function(self, options)
     local control = original(self, options)
-    if self.sanity then size_settings_text(control.items) end
     local button, name = control.items.button, control.items.name
-    local height = uis.TouchEnabled and 44 or 32
-    -- Add 4px to the existing 5px list spacing only before buttons.
-    control.items.button_element.AutomaticSize = Enum.AutomaticSize.None
-    control.items.button_element.Size = dim2(1, 0, 0, height + 4)
-    button.Position = dim2(1, -4, 0, 4)
-    button.Size = dim2(1, -8, 0, height)
-    name.AutomaticSize = Enum.AutomaticSize.None
-    name.Size = dim2(1, -12, 1, -4)
-    name.Position = dim2(0, 6, 0, 2)
+    local height = ui.field
+    local root = control.items.button_element
+    root.AutomaticSize = Enum.AutomaticSize.None
+    button.Position = dim2(1, 0, 0, ui.space.xs)
     name.TextWrapped = true
+    name.TextSize = ui.type.body
+    name.AutomaticSize = Enum.AutomaticSize.Y
+    name.Size = dim2(1, -24, 0, 0)
+    name.AnchorPoint = vec2(0, 0.5)
+    name.Position = dim2(0, 12, 0.5, 0)
+    local function fit()
+        local h = max(height, name.AbsoluteSize.Y + 16)
+        root.Size = dim2(1, 0, 0, h + ui.space.xs)
+        button.Size = dim2(1, 0, 0, h)
+    end
+    name:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+    fit()
     return control
 end
 end
