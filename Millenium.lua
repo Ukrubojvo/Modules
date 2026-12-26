@@ -2,7 +2,8 @@
 
     Milenium Library
 	-> Made by @antiiua
-	-> macOS-style window controls, adaptive sidebar and measured page tabs
+	-> Centered compact window title, theme-aware top-right controls and adaptive sidebar
+	-> Inset notification countdowns that also work with reduced motion
 	-> Compact controls, responsive tab navigation and Lucide icons shared across themes
 	-> Keep the window visible while applying defaults and loading saved settings
 ]]
@@ -501,7 +502,8 @@ end
 
 local flags = library.flags 
 local config_flags = library.config_flags
-local notifications = library.notifications 
+local notifications = library.notifications
+local notification_controls
 local toggle_preferences = {}
 local section_scopes = setmetatable({}, {__mode = "k"})
 local control_order = setmetatable({}, {__mode = "k"})
@@ -527,7 +529,11 @@ local ui = {
     switch = {width = 38, height = 22, on = 16, off = 12, touchWidth = 50},
     rail = 4,
     thumb = 18,
-    windowButtons = {diameter = 14, pitch = 23, first = 27, middle = 26},
+    windowButtons = {
+        pitch = uis.TouchEnabled and 44 or 32, compactPitch = 30, height = uis.TouchEnabled and 44 or 34,
+        inset = uis.TouchEnabled and 8 or 14, surfacePad = uis.TouchEnabled and 6 or 0,
+        compactEdge = 20, radius = 12,
+    },
     compactAt = 676,
     pairAt = uis.TouchEnabled and 564 or 528,
     reduce = false,
@@ -1590,6 +1596,10 @@ end
         search = "rbxassetid://10734943674",
         refresh = "rbxassetid://10734933222",
         clear = "rbxassetid://10747383819",
+        minus = "rbxassetid://10734896206",
+        square = "rbxassetid://10734965702",
+        restore = "rbxassetid://10709812159",
+        close = "rbxassetid://10747384394",
         bell = "rbxassetid://10709775704",
         more = "rbxassetid://10734897250",
         settings = "rbxassetid://10734950309",
@@ -1814,82 +1824,59 @@ end
             and point.Y >= top.Y and point.Y <= top.Y + size.Y
     end
 
-    -- The visible circles are fixed. Only their symbols change on hover.
-    -- Hit regions meet halfway between adjacent centers and never overlap.
+    -- The three adjacent hit regions share a single, always-visible surface.
     local function create_window_controls(parent)
         local spec = ui.windowButtons
-        local diameter, pitch = spec.diameter, spec.pitch
-        local half = floor(pitch / 2)
-        local target_height = uis.TouchEnabled and 44 or 28
         local group = library:create("Frame", {
-            Parent = parent, Name = "WindowControls", BackgroundTransparency = 1, ZIndex = 4,
-            Position = dim_offset(spec.first - half, spec.middle - target_height / 2),
-            Size = dim_offset(pitch * 3, target_height),
+            Parent = parent, Name = "WindowControls", BorderSizePixel = 0, ZIndex = 4,
+            BackgroundTransparency = 1, AnchorPoint = vec2(1, 0.5),
+            Position = dim2(1, -spec.inset, 0, header_height / 2),
         })
+        -- Leave the full touch targets active beyond the top and bottom of the bar.
+        local surface = library:create("Frame", {
+            Parent = group, Name = "Surface", BorderSizePixel = 0, BackgroundColor3 = palette.raised,
+            AnchorPoint = vec2(0.5, 0.5), Position = dim2(0.5, 0, 0.5, 0),
+            Size = dim2(1, -2 * spec.surfacePad, 0, 34),
+        })
+        round_panel(surface, spec.radius)
         local actions = {
-            {name = "Close", fill = hex("FF5C60"), ink = hex("8A272A")},
-            {name = "Minimize", fill = hex("FAC800"), ink = hex("8A6600")},
-            {name = "Maximize", fill = hex("35C759"), ink = hex("166C2E")},
+            {name = "Minimize", icon = ui.icons.minus, size = 18},
+            {name = "Maximize", icon = ui.icons.square, size = 14},
+            {name = "Close", icon = ui.icons.close, size = 16},
         }
         local held, consumed, hover_id
-        local function symbols(visible)
-            for i, action in ipairs(actions) do
-                local origin = group.AbsolutePosition
-                for _, line in ipairs(action.glyph) do
-                    -- Rotated lines are rasterized at subpixel origins, unlike the round faces.
-                    if visible and i == 1 then
-                        line.Position = dim2(0.5 + (math.round(origin.X) - origin.X) / diameter, 0,
-                            0.5 + (math.round(origin.Y) - origin.Y) / diameter, 0)
-                    end
-                    line.Visible = visible
-                end
-            end
-        end
         local function cancel_hover()
             hover_id = nil
-            if not actions.menu_open then symbols(false) end
         end
-        for index, action in ipairs(actions) do
+        for _, action in ipairs(actions) do
+            local arrange = action.name == "Maximize"
             local button = library:create("TextButton", {
                 Parent = group, Name = action.name, Text = "", AutoButtonColor = false,
-                Position = dim_offset((index - 1) * pitch, 0),
-                Size = dim_offset(pitch, target_height), BackgroundTransparency = 1,
+                BorderSizePixel = 0, BackgroundTransparency = 1,
             })
-            local face = library:create("Frame", {
-                Parent = button, Name = "Face", BorderSizePixel = 0, BackgroundColor3 = action.fill,
-                Position = dim_offset(half - diameter / 2, (target_height - diameter) / 2),
-                Size = dim_offset(diameter, diameter),
+            local highlight = library:create("Frame", {
+                Parent = button, Name = "Highlight", BorderSizePixel = 0, BackgroundTransparency = 1,
+                BackgroundColor3 = action.name == "Close" and palette.confirm_text or palette.heading_text,
+                AnchorPoint = vec2(0.5, 0.5), Position = dim2(0.5, 0, 0.5, 0),
             })
-            round_panel(face, diameter)
-            action.glyph = {}
-            local function mark(dx, dy, w, h, angle)
-                local line = library:create("Frame", {
-                    Parent = face, Name = "Symbol", BackgroundColor3 = action.ink, BorderSizePixel = 0,
-                    AnchorPoint = vec2(0.5, 0.5), Position = dim2(0.5, dx, 0.5, dy),
-                    Size = dim_offset(w, h), Rotation = angle, Visible = false,
-                })
-                round_panel(line, 1)
-                insert(action.glyph, line)
-                return line
-            end
-            if index == 1 then
-                mark(0, 0, 9, 2, 45)
-                mark(0, 0, 9, 2, -45)
-            elseif index == 2 then
-                mark(0, 0, 8, 2, 0)
-            else
-                for _, side in ipairs({-1, 1}) do
-                    local triangle = mark(side, side, 6, 6, side == -1 and 0 or 180)
-                    library:create("UIGradient", {
-                        Parent = triangle, Rotation = 45,
-                        Transparency = numseq({numkey(0, 0), numkey(0.46, 0), numkey(0.54, 1), numkey(1, 1)}),
-                    })
+            round_panel(highlight, spec.radius - 3)
+            local icon = ui.icon(button, "Symbol", action.icon, action.size, palette.heading_text)
+            icon.ZIndex = 2
+            local function update_highlight()
+                local pressed = button.GuiState == Enum.GuiState.Press
+                local hover = button.GuiState == Enum.GuiState.Hover and uis:GetLastInputType() ~= Enum.UserInputType.Touch
+                local active = hover or gui_service.SelectedObject == button
+                local duration = pressed and 0.06 or 0.13
+                motion(highlight, {BackgroundTransparency = pressed and 0.80 or active and 0.89 or 1}, duration)
+                if action.name == "Close" then
+                    motion(icon, {ImageColor3 = (active or pressed) and palette.confirm_text or palette.heading_text}, duration)
                 end
             end
+            button:GetPropertyChangedSignal("GuiState"):Connect(update_highlight)
+            button.SelectionGained:Connect(update_highlight)
+            button.SelectionLost:Connect(update_highlight)
             button.MouseEnter:Connect(function()
-                if uis:GetLastInputType() == Enum.UserInputType.Touch then return end
-                symbols(true)
-                if index ~= 3 or active_theme ~= "IpadOS" then return end
+                if not arrange or active_theme ~= "IpadOS" or uis:GetLastInputType() == Enum.UserInputType.Touch then return end
                 local ticket = {}
                 hover_id = ticket
                 task.delay(0.62, function()
@@ -1899,19 +1886,11 @@ end
                     end
                 end)
             end)
-            button.MouseLeave:Connect(function()
-                if index == 3 then hover_id = nil end
-            end)
-            button.SelectionGained:Connect(function() symbols(true) end)
-            button.SelectionLost:Connect(cancel_hover)
-            button:GetPropertyChangedSignal("GuiState"):Connect(function()
-                local pressed = button.GuiState == Enum.GuiState.Press
-                face.BackgroundColor3 = pressed and action.fill:Lerp(action.ink, 0.28) or action.fill
-            end)
+            if arrange then button.MouseLeave:Connect(cancel_hover) end
             button.InputBegan:Connect(function(input)
                 if input.UserInputType ~= Enum.UserInputType.Touch and input.UserInputType ~= Enum.UserInputType.MouseButton1 then return end
                 hover_id, held, consumed = nil, input, nil
-                if index ~= 3 or active_theme ~= "IpadOS" then return end
+                if not arrange or active_theme ~= "IpadOS" then return end
                 local start = input.Position
                 task.delay(0.48, function()
                     if held ~= input or not group.Parent or not parent.Interactable or (input.Position - start).Magnitude > 12 then return end
@@ -1922,9 +1901,25 @@ end
             button.Activated:Connect(function(input)
                 if actions.menu_open or (consumed and consumed == input) then return end
                 cancel_hover()
-                if action.run then action.run() end
+                local activate = actions[action.name]
+                if activate then activate() end
             end)
         end
+        local current_pitch
+        function actions.fit(narrow)
+            local pitch = narrow and spec.compactPitch or spec.pitch
+            if current_pitch == pitch then return end
+            current_pitch = pitch
+            local padding = 2 + (narrow and spec.surfacePad or 0)
+            group.Size = dim_offset(pitch * #actions + 2 * padding, spec.height)
+            for index, action in ipairs(actions) do
+                local button = group[action.name]
+                button.Position = dim_offset(padding + (index - 1) * pitch, 0)
+                button.Size = dim_offset(pitch, spec.height)
+                button.Highlight.Size = dim_offset(min(30, pitch - 2), 28)
+            end
+        end
+        actions.fit(parent.AbsoluteSize.X < ui.compactAt)
         group.MouseLeave:Connect(cancel_hover)
         library:connection(uis.InputEnded, function(input)
             if held == input then held = nil end
@@ -1934,12 +1929,12 @@ end
             cancel_hover()
             if actions.menu_open then library:close_element() end
         end)
-        return group, actions, symbols
+        return group, actions, cancel_hover
     end
 
     -- Only arrange this window. Keep the same targets on small screens, dimming
     -- layouts that cannot fit a usable set of controls.
-    function ipad.layout_menu(screen, controls, actions, symbols, views)
+    function ipad.layout_menu(screen, controls, actions, views)
         local menu = {open = false}
         local layer = library:create("Frame", {
             Parent = screen, Name = "WindowLayouts", ZIndex = 30, Size = dim2(1, 0, 1, 0),
@@ -2105,8 +2100,8 @@ end
             library:close_element()
             if not input then return end
             for _, action in ipairs(actions) do
-                if pointer_inside(controls[action.name], input.Position) and action.run then
-                    action.run()
+                if pointer_inside(controls[action.name], input.Position) then
+                    actions[action.name]()
                     return
                 end
             end
@@ -2117,11 +2112,7 @@ end
             menu.open, actions.menu_open = show, show
             bar.Visible = show and from_edge == true
             layer.Visible = show
-            if not show then
-                symbols(false)
-                return
-            end
-            symbols(not bar.Visible)
+            if not show then return end
             local bounds = screen.AbsoluteSize
             local pos = controls.AbsolutePosition - screen.AbsolutePosition
             local extra = bar.Visible and 46 or 0
@@ -2132,8 +2123,8 @@ end
             select_page(bar.Visible)
             local main = controls.Parent
             local anchor = main.AbsolutePosition - screen.AbsolutePosition
-            local x = bar.Visible and anchor.X + (main.AbsoluteSize.X + width * factor)/2 or pos.X + width * factor
-            local y = bar.Visible and anchor.Y + 8 or pos.Y + controls.AbsoluteSize.Y / 2 + 20
+            local x = bar.Visible and anchor.X + (main.AbsoluteSize.X + width * factor)/2 or pos.X + controls.AbsoluteSize.X
+            local y = bar.Visible and anchor.Y + 8 or pos.Y + controls.AbsoluteSize.Y + ui.space.sm
             local right = clamp(x, width * factor + 8, max(width * factor + 8, bounds.X - 8))
             local top = clamp(y, 8, max(8, bounds.Y - maximum * factor - 8)) + extra * factor
             panel.Position = dim_offset(right, top - 7)
@@ -2257,8 +2248,19 @@ end
         ipad.surface(items.main, {blur = "Heavy", alpha = 0.08, frost = true, shadow = {20, 6, 0.18}})
         library:apply_acrylic(items.main)
         local visual_scale = library:create("UIScale", {Parent = items.main, Scale = 1})
-        local controls, actions, show_symbols = create_window_controls(items.main)
+        local controls, actions, cancel_hover = create_window_controls(items.main)
         items.window_controls = controls
+        notification_controls = controls
+        -- Recheck an active stack after moving the window, without tweening every frame.
+        local reposition_pending = false
+        controls:GetPropertyChangedSignal("AbsolutePosition"):Connect(function()
+            if reposition_pending or not notifications.notifs[1] then return end
+            reposition_pending = true
+            task.delay(0.15, function()
+                reposition_pending = false
+                if controls.Parent and items.main.Interactable then notifications:refresh_notifs() end
+            end)
+        end)
         local center = dim2(0.5, 0, 0.5, 0)
         local home_position = center
         local shown, moving, maximized = true, false, false
@@ -2306,11 +2308,24 @@ end
             TextSize = 20, TextXAlignment = Enum.TextXAlignment.Left,
             TextTruncate = Enum.TextTruncate.AtEnd, BackgroundTransparency = 1,
         })
-        local logo_size, logo_gap = 38, 2
-        -- A 38px viewport frames 22px of artwork at the resting angle.
-        local logo_inset = 8
         local brand_label = items.title_label
-        local brand_text_width = ui.width(brand_label.Text, brand_label.FontFace, brand_label.TextSize)
+        -- Measure at native even font sizes, never scale the letters during a resize.
+        -- The viewport has transparent sides around the resting 3D logo.
+        local function measure_brand()
+            local function variant(text_size, logo, inset, gap)
+                local text = ui.width(brand_label.Text, brand_label.FontFace, text_size)
+                return {
+                    text_size = text_size, logo = logo, inset = inset, gap = gap,
+                    text = text, width = logo - inset + gap + text,
+                }
+            end
+            return {
+                variant(ui.type.title, 38, 8, 2),
+                variant(ui.type.heading, 32, 7, 0),
+                variant(ui.type.body, 24, 5, 0),
+            }
+        end
+        local brand_sizes = measure_brand()
         local function profile_text_width()
             return min(216, 44 + max(ui.width(lp.DisplayName, fonts.font, 16), ui.width("@" .. lp.Name, fonts.regular, 12)))
         end
@@ -2356,8 +2371,9 @@ end
             length += 20 + gap * max(0, count - 1)
             local horizontal = compact and min(width, length) or width
             nav_layout.Padding = dim(0, gap)
-            items.button_holder.Position = dim_offset(floor((width - horizontal) / 2), compact and 50 or 102)
-            items.button_holder.Size = compact and dim_offset(horizontal, ui.navigation.hit) or dim2(1, -1, 1, -182)
+            local nav_top = compact and 50 or header_height + ui.space.sm
+            items.button_holder.Position = dim_offset(floor((width - horizontal) / 2), nav_top)
+            items.button_holder.Size = compact and dim_offset(horizontal, ui.navigation.hit) or dim2(1, -1, 1, -nav_top - 80)
             for _, heading in ipairs(state.sections) do heading.Visible = not compact end
             for _, tab in ipairs(state.tabs) do tab.update(dense, pad) end
             if cfg.selected_tab then
@@ -2485,7 +2501,9 @@ end
             local bounds, size_spec = screen.AbsoluteSize, items.main.Size
             local size = vec2(bounds.X * size_spec.X.Scale + size_spec.X.Offset, bounds.Y * size_spec.Y.Scale + size_spec.Y.Offset)
             local glass = active_theme == "IpadOS"
-            local compact = size.X < ui.compactAt or (glass and state.tab_bar == true)
+            local narrow = size.X < ui.compactAt
+            local compact = narrow or (glass and state.tab_bar == true)
+            actions.fit(narrow)
             local navigation_width = compact and 0 or clamp(floor(size.X * 0.2), sidebar_width + min(60, extra * 5), 248)
             local navigation_height = compact and 96 or 0
             local top = navigation_height + header_height
@@ -2501,19 +2519,50 @@ end
             end
             sidebar_divider.Position = compact and dim2(0, 0, 1, -1) or dim2(1, -1, 0, 0)
             sidebar_divider.Size = compact and dim2(1, 0, 0, 1) or dim2(0, 1, 1, 0)
-            local avatar_only = compact and size.X < 470
+            -- Match the outer edges of the avatar and the 10px cross, including their
+            -- transparent padding. Touch and mouse hit regions have different widths.
+            local spec = ui.windowButtons
+            local control_width = controls.Size.X.Offset
+            local inset, profile_inset = spec.inset, spec.inset
+            if narrow then
+                local close = controls.Close
+                local cross_right = close.Position.X.Offset + close.Size.X.Offset / 2 + 5
+                inset = spec.compactEdge - (control_width - cross_right)
+                profile_inset = spec.compactEdge - 3
+            end
+            local mid = compact and 26 or floor(header_height / 2)
+            controls.Position = dim2(1, -inset, 0, mid)
             local strip = compact and size.X or navigation_width
-            local label_width = min(brand_text_width, max(0, strip - (compact and 168 or 48)))
-            local visual_width = logo_size - logo_inset + logo_gap + label_width
-            local brand_left = floor((strip - visual_width) / 2) - logo_inset
-            if compact then brand_left = max(85, brand_left) end
-            local label_left = brand_left + logo_size + logo_gap
-            local profile_width = avatar_only and 36 or min(compact_profile_width, max(36, size.X - label_left - label_width - 26))
-            local brand_top = compact and 7 or 47
+            local brand = brand_sizes[1]
+            local profile_room = floor((strip - brand.width) / 2) - profile_inset - ui.space.sm
+            local avatar_only = compact and (size.X < 470 or profile_room < 110)
+            local profile_width = avatar_only and 36 or min(compact_profile_width, profile_room)
+            local left = compact and profile_inset + profile_width + ui.space.sm or ui.space.sm
+            local right = strip - ui.space.sm - (compact and inset + control_width - spec.surfacePad or 0)
+            if avatar_only then
+                for index = 2, #brand_sizes do
+                    if floor((strip + brand.width) / 2) <= right then break end
+                    brand = brand_sizes[index]
+                end
+                if brand == brand_sizes[#brand_sizes] then right += ui.space.sm - ui.space.xs end
+            end
+            local mark_width = brand.width - brand.text
+            local label_width = min(brand.text, max(0, right - left - mark_width))
+            if compact and label_width < brand.text then label_width = 0 end
+            local visual_width = mark_width + label_width
+            -- Center the visible logo and wordmark on the full header. The controls
+            -- only constrain the edges when the centered title would overlap them.
+            local centered = floor((strip - visual_width) / 2)
+            local brand_left = clamp(centered, left, max(left, right - visual_width)) - brand.inset
+            local label_left = brand_left + brand.logo + brand.gap
+            local brand_top = mid - brand.logo / 2
+            items.title.Visible = right - left >= mark_width
+            brand_label.Visible = label_width > 0
             items.title.Position = dim_offset(brand_left, brand_top)
-            items.title.Size = dim_offset(logo_size, logo_size)
+            items.title.Size = dim_offset(brand.logo, brand.logo)
+            brand_label.TextSize = brand.text_size
             brand_label.Position = dim_offset(label_left, brand_top)
-            brand_label.Size = dim_offset(label_width, logo_size)
+            brand_label.Size = dim_offset(label_width, brand.logo)
 
             local nav_width = compact and floor(size.X) or navigation_width
             items.button_holder.ScrollingDirection = compact and Enum.ScrollingDirection.X or Enum.ScrollingDirection.Y
@@ -2522,8 +2571,8 @@ end
             items.button_holder.ScrollBarThickness = compact and 0 or 2
 
             profile_rule.Visible = not compact
-            items.profile.AnchorPoint = compact and vec2(1, 0) or vec2(0, 1)
-            items.profile.Position = compact and dim2(1, -14, 0, 8) or dim2(0, 10, 1, -12)
+            items.profile.AnchorPoint = compact and vec2(0, 0) or vec2(0, 1)
+            items.profile.Position = compact and dim_offset(profile_inset, mid - 18) or dim2(0, 10, 1, -12)
             items.profile.Size = compact and dim_offset(profile_width, 36) or dim2(1, -21, 0, 55)
             items.ProfileImage.Position = compact and dim_offset(3, 3) or dim_offset(6, 11)
             items.ProfileImage.Size = compact and dim_offset(30, 30) or dim_offset(32, 32)
@@ -2537,17 +2586,22 @@ end
             end
 
             local body_width = size.X - navigation_width
+            local search_right = compact and margin or max(margin, inset + control_width + ui.space.md)
             local search_width = compact and clamp(floor(size.X * 0.33), 102, 244)
-                or clamp(floor(body_width * 0.39), 148, 288)
+                or clamp(floor((body_width - search_right + margin) * 0.39), 132, 288)
             local full_search = compact and state.same_title
             local gap = compact and ui.space.sm or ui.space.lg
-            local available = body_width - 2 * margin - gap
-            local tiny = compact and not full_search and (size.X < 388 + extra * 12
+            local available = body_width - margin - search_right - gap
+            -- A few pixels of search padding should not force a tab into overflow.
+            if not compact then
+                search_width = min(search_width, max(108 + extra * 4, available - (state.tab_width or 0)))
+            end
+            local tiny = not full_search and ((compact and size.X < 388 + extra * 12)
                 or available - search_width < (state.tab_minimum or 0))
             local expanded = tiny and (state.searching or items.search.Text ~= "")
             search_box:SetAttribute("CompactSearch", tiny)
             if full_search then search_width = body_width - 2 * margin end
-            if tiny then search_width = expanded and body_width - 2 * margin or ui.search.height end
+            if tiny then search_width = expanded and body_width - margin - search_right or ui.search.height end
             search_target.Visible = tiny and not expanded
             items.search.Visible = not search_target.Visible
             items.multi_holder.Visible = not expanded and not full_search
@@ -2556,7 +2610,7 @@ end
             local center_y = navigation_height + floor(header_height / 2)
             items.multi_holder.Position = dim_offset(navigation_width + margin, center_y - floor(ui.tab.height / 2))
             items.multi_holder.Size = dim_offset(tab_width, ui.tab.height)
-            search_box.Position = dim2(1, -margin, 0, center_y - ui.search.height / 2)
+            search_box.Position = dim2(1, -search_right, 0, center_y - ui.search.height / 2)
             search_box.Size = dim_offset(search_width, ui.search.height)
             -- Page padding leaves 6px around the scroll clip and 3px for the scrollbar.
             items.content.Position = dim_offset(navigation_width + margin - 6, top)
@@ -2633,7 +2687,7 @@ end
             layout()
         end)
         ui.on_text_change(brand_label, function()
-            brand_text_width = ui.width(brand_label.Text, brand_label.FontFace, brand_label.TextSize)
+            brand_sizes = measure_brand()
             extra = extra_text()
             compact_profile_width = profile_text_width()
             if brand_label.Parent then layout() end
@@ -2646,7 +2700,7 @@ end
         end)
         items.search.FocusLost:Connect(function()
             state.searching = false
-            if state.compact then layout() end
+            if search_box:GetAttribute("CompactSearch") then layout() end
         end)
         library:connection(uis.InputBegan, function(input)
             if input.KeyCode ~= Enum.KeyCode.Escape or section_key_capture or not screen.Enabled then return end
@@ -2663,7 +2717,7 @@ end
         end)
         library:connection(items.search:GetPropertyChangedSignal("Text"), function()
             library:close_element()
-            if state.compact and not items.search:IsFocused() then layout() end
+            if search_box:GetAttribute("CompactSearch") and not items.search:IsFocused() then layout() end
             refresh_search(cfg)
         end)
         library:draggify(items.main)
@@ -2748,7 +2802,7 @@ end
             stop_window_input()
             stop_geometry(true)
             cancel_window_motion()
-            show_symbols(false)
+            cancel_hover()
             items.main.Interactable = false
             local dock = dim2(0.5, 0, 1, max(38, screen.AbsoluteSize.Y * 0.08))
             if bool then
@@ -2790,10 +2844,12 @@ end
             end
         end
 
-        actions[1].run = function() library:unload_menu() end
-        actions[2].run = function() cfg.toggle_menu(false) end
+        function actions.Close() library:unload_menu() end
+        function actions.Minimize() cfg.toggle_menu(false) end
         local function animate_geometry(size, position)
             items.resize_handle.Visible = not maximized
+            local symbol = controls.Maximize.Symbol
+            symbol.Image = maximized and ui.icons.restore or ui.icons.square
             geometry_target = {Size = size, Position = position}
             if ui.reduce then
                 items.main.Size, items.main.Position = size, position
@@ -2806,7 +2862,7 @@ end
             end)
             animation:Play()
         end
-        actions[3].run = function()
+        function actions.Maximize()
             if moving then return end
             stop_window_input()
             stop_geometry(true)
@@ -2856,7 +2912,7 @@ end
                 state.tab_bar = not state.tab_bar
                 layout()
             elseif mode == "Fill" then
-                actions[3].run()
+                actions.Maximize()
             elseif mode == "Center" then
                 maximized = false
                 local bounds = screen.AbsoluteSize
@@ -2873,7 +2929,7 @@ end
             if moving or not shown or active_theme ~= "IpadOS" then return end
             stop_window_input()
             stop_geometry(true)
-            if not layout_menu then layout_menu = ipad.layout_menu(screen, controls, actions, show_symbols, state.views) end
+            if not layout_menu then layout_menu = ipad.layout_menu(screen, controls, actions, state.views) end
             layout_menu.set_visible(true, from_edge)
         end
 
@@ -3310,9 +3366,9 @@ end
         local function fit_header()
             local same = single and (cfg.tabs[1] == "Main" or cfg.tabs[1] == cfg.name)
             local needed = min(x, widest + 2 * spec.overflow) - pad
-            if state.same_title ~= same or state.tab_minimum ~= needed then
-                state.same_title, state.tab_minimum = same, needed
-                if state.compact then state.layout() end
+            if state.same_title ~= same or state.tab_minimum ~= needed or state.tab_width ~= x - pad then
+                state.same_title, state.tab_minimum, state.tab_width = same, needed, x - pad
+                state.layout()
             end
             fit_pages()
         end
@@ -6595,11 +6651,29 @@ end
 --
 
 -- Notification Library
+    local function notification_row(offset, width, height)
+        local controls = notification_controls
+        if not controls or not controls.Parent or not library.items.Enabled then return offset end
+        -- The notifications GUI ignores the top inset, unlike the window.
+        local screen = library.notifications_gui
+        local origin = controls.AbsolutePosition - screen.AbsolutePosition
+        local edge = origin + controls.AbsoluteSize
+        if edge.X > screen.AbsoluteSize.X - 20 - width - ui.space.sm
+            and offset < edge.Y + ui.space.sm and offset + height + ui.space.sm > origin.Y then
+            return math.ceil(edge.Y + ui.space.sm)
+        end
+        return offset
+    end
+
     function notifications:refresh_notifs()
         local offset = 50
         for _, notice in ipairs(notifications.notifs) do
-            library:tween(notice, {Position = dim2(1, -20, 0, offset)}, Enum.EasingStyle.Quad, 0.35)
-            offset += max(notice.AbsoluteSize.Y, notice.Size.Y.Offset) + 10
+            local height = max(notice.AbsoluteSize.Y, notice.Size.Y.Offset)
+            offset = notification_row(offset, notice.Size.X.Offset, height)
+            if notice.Position.Y.Offset ~= offset then
+                library:tween(notice, {Position = dim2(1, -20, 0, offset)}, Enum.EasingStyle.Quad, 0.35)
+            end
+            offset += height + 10
         end
         return offset
     end
@@ -6626,7 +6700,7 @@ end
     function notifications:create_notification(options)
         local name = tostring(options.name or "AntiLua")
         local info = tostring(options.info or "")
-        local lifetime = options.lifetime or 3
+        local lifetime = max(0, tonumber(options.lifetime) or 3)
         local screen = library.notifications_gui
         local width = screen.AbsoluteSize.X > 0 and min(288, max(1, screen.AbsoluteSize.X - 40)) or 288
         local text_width = max(1, width - 62)
@@ -6634,11 +6708,14 @@ end
         local bounds = measure_text(info, fonts.small, size, text_width)
             or text_service:GetTextSize(info, size, Enum.Font.GothamMedium, vec2(text_width, 10000))
         local info_height = max(17, math.ceil(bounds.Y))
-        local height = 49 + info_height
+        local timer_inset, timer_height, timer_gap = ui.space.lg, 3, 10
+        local height = 34 + info_height + timer_gap * 2 + timer_height
 
+        -- Enter on the final row so stacked countdowns never sweep across each other.
+        local offset = notification_row(notifications:refresh_notifs(), width, height)
         local notice = library:create("CanvasGroup", {
             Parent = screen, Name = "Notification", AnchorPoint = vec2(1, 0),
-            Position = dim2(1, width + 20, 0, 50), Size = dim_offset(width, height),
+            Position = dim2(1, width + 20, 0, offset), Size = dim_offset(width, height),
             BackgroundColor3 = palette.window, BorderSizePixel = 0, GroupTransparency = 1,
         })
         round_panel(notice, ui.radius.popover, palette.border, 0.2)
@@ -6656,16 +6733,27 @@ end
             TextColor3 = palette.description, TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true,
             BackgroundTransparency = 1, Position = dim_offset(44, 34), Size = dim2(1, -62, 0, info_height),
         })
-        local progress = library:create("Frame", {
-            Parent = notice, Name = "Progress", BorderSizePixel = 0,
-            BackgroundColor3 = palette.accent, BackgroundTransparency = 0.2,
-            Position = dim2(0, 8, 1, -2), Size = dim_offset(0, 1),
+        local track = library:create("Frame", {
+            Parent = notice, Name = "ProgressTrack", BorderSizePixel = 0,
+            BackgroundColor3 = palette.slider_track, BackgroundTransparency = 0.2,
+            Position = dim2(0, timer_inset, 1, -timer_gap - timer_height),
+            Size = dim_offset(max(0, width - timer_inset * 2), timer_height),
         })
+        round_panel(track, timer_height)
+        local progress = library:create("Frame", {
+            Parent = track, Name = "Progress", BorderSizePixel = 0,
+            BackgroundColor3 = palette.accent, BackgroundTransparency = 0.08,
+            Size = dim2(1, 0, 1, 0),
+        })
+        round_panel(progress, timer_height)
 
         insert(notifications.notifs, notice)
-        notifications:refresh_notifs()
+        library:tween(notice, {Position = dim2(1, -20, 0, offset)}, Enum.EasingStyle.Quad, 0.35)
         notifications:fade(notice, false)
-        library:tween(progress, {Size = dim2(1, -16, 0, 1)}, Enum.EasingStyle.Linear, lifetime)
+        -- Elapsed time is independent of the optional slide and fade effects.
+        tween_service:Create(progress, TweenInfo.new(lifetime, Enum.EasingStyle.Linear), {
+            Size = dim2(0, 0, 1, 0),
+        }):Play()
 
         task.delay(lifetime, function()
             if not notice.Parent then return end
