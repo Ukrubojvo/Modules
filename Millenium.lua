@@ -6,6 +6,8 @@
     -> Matched glass contours, compact switches and titled settings popovers
     -> Fade popover edges, reflections, shadows and blur with their content
     -> Match sidebar avatar insets and keep the glass tint on secondary CoreGui roots
+    -> Maximize within the Roblox safe area without reserving the top bar twice
+    -> Place notifications 8px below the top bar and keep window controls clear
     -> Glass menus, date and time wheels, action buttons and stacked notifications
     -> Compact window controls, adaptive navigation and Lucide icons across themes
     -> Keep the window visible while applying defaults and loading saved settings
@@ -3329,16 +3331,16 @@ end
             end
         end
         state.layout = layout
-        -- Leave room for the desktop status overlay above the window controls.
-        -- Preserve the full work area on touch devices and shallow viewports.
+        -- Tiled desktop layouts reserve additional space for the status overlay.
         local function desktop_inset(bounds)
             if state.touch or bounds.X < 960 then return 0 end
             return clamp(floor((bounds.Y - 640) / 2), 0, 56)
         end
         local function maximized_frame()
+            -- CoreUISafeInsets already excludes the Roblox top bar.
             local bounds = screen.AbsoluteSize
-            local inset = desktop_inset(bounds)
-            return dim_offset(max(1, bounds.X - 16), max(1, bounds.Y - 16 - inset)), dim2(0.5, 0, 0.5, floor(inset / 2))
+            local padding = 2 * ui.space.sm
+            return dim_offset(max(1, bounds.X - padding), max(1, bounds.Y - padding)), center
         end
 
         local function stop_geometry(finish)
@@ -8875,8 +8877,8 @@ end
         local width = min(300, max(1, bounds.X - 34))
         local h = stack.entries[notifications.notifs[count]].height
         local header_h = expanded and ui.field + 8 or 0
-        -- Leave the upper player-list row and window controls reachable.
-        local top = max(12, -screen.AbsolutePosition.Y + (bounds.Y > 400 and 68 or 12))
+        -- Convert the safe top edge into the notification GUI's coordinate space.
+        local top = max(0, library.items.AbsolutePosition.Y - screen.AbsolutePosition.Y) + ui.space.sm
         local offset = notification_row(top, width, h + 20 + header_h)
         if offset + h + 20 + header_h > bounds.Y then offset = top end
         local inset = uis.TouchEnabled and 14 or 20
