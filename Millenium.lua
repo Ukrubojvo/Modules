@@ -4,7 +4,8 @@
     -> Made by @antiiua
     -> Liquid Glass controls, travelling tab lenses and rounded section cards
     -> Matched glass contours, compact switches and titled settings popovers
--> Fade popover edges, reflections, shadows and blur with their content
+    -> Fade popover edges, reflections, shadows and blur with their content
+    -> Match sidebar avatar insets and keep the glass tint on secondary CoreGui roots
     -> Glass menus, date and time wheels, action buttons and stacked notifications
     -> Compact window controls, adaptive navigation and Lucide icons across themes
     -> Keep the window visible while applying defaults and loading saved settings
@@ -1751,11 +1752,15 @@ end
         local image, gradient
         local layer = Instance.new("ImageLabel")
         local ok = pcall(function()
+            -- A secondary CoreGui can accept an EditableImage without drawing it.
+            -- Keep the same GUI parent and use the sampled tint on that surface.
+            local core = frame:FindFirstAncestorOfClass("CoreGui")
+            if core and core ~= game:GetService("CoreGui") then return end
             image = game:GetService("AssetService"):CreateEditableImage({Size = size})
             assert(image)
             layer.ImageContent = Content.fromObject(image)
         end)
-        if not ok then
+        if not ok or not image then
             if image then image:Destroy() image = nil end
             -- Some clients only expose ordinary GuiObjects. Average both axes
             -- of the sampled field and retain the one carrying more contrast.
@@ -3040,7 +3045,7 @@ end
             nav_layout.Padding = dim(0, gap)
             local nav_top = compact and 50 or (state.shallow and 54 or header_height + ui.space.sm)
             items.button_holder.Position = dim_offset(floor((width - horizontal) / 2), nav_top)
-            items.button_holder.Size = compact and dim_offset(horizontal, ui.navigation.hit) or dim2(1, 0, 1, -nav_top - (state.shallow and 56 or 80))
+            items.button_holder.Size = compact and dim_offset(horizontal, ui.navigation.hit) or dim2(1, 0, 1, -nav_top - (state.shallow and 56 or 72))
             for _, heading in ipairs(state.sections) do heading.Visible = not compact end
             for _, tab in ipairs(state.tabs) do tab.update(dense, pad) end
             task.defer(function()
@@ -3059,7 +3064,7 @@ end
         items.profile = library:create("TextButton", {
             Text = "", AutoButtonColor = false,
             Parent = items.side_frame, Name = "Profile", AnchorPoint = vec2(0, 1),
-            Position = dim2(0, 10, 1, -12), Size = dim2(1, -21, 0, 55),
+            Position = dim2(0, 10, 1, -ui.space.xs), Size = dim2(1, -20, 0, 56),
             BorderSizePixel = 0, BackgroundTransparency = 1,
         })
         local profile_rule = library:create("Frame", {
@@ -3263,7 +3268,7 @@ end
 
             profile_rule.Visible = not compact
             items.profile.AnchorPoint = compact and vec2(0, 0) or vec2(0, 1)
-            items.profile.Position = compact and dim_offset(profile_inset, mid - 18) or dim2(0, 10, 1, shallow and -4 or -12)
+            items.profile.Position = compact and dim_offset(profile_inset, mid - 18) or dim2(0, 10, 1, -ui.space.xs)
             items.profile.Size = compact and dim_offset(profile_width, 36) or dim2(1, -20, 0, shallow and 44 or 56)
             items.ProfileImage.Position = compact and dim_offset(3, 3) or dim_offset(6, shallow and 6 or 12)
             items.ProfileImage.Size = compact and dim_offset(30, 30) or dim_offset(32, 32)
