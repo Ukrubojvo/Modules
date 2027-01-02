@@ -5,7 +5,9 @@
     -> Liquid Glass controls, travelling tab lenses and rounded section cards
     -> Matched glass contours, compact switches and titled settings popovers
     -> Use stroke-free surfaces and controls across all themes and glass materials
-    -> Fade popover reflections, shadows and blur with their content
+    -> Use Fluent depth blur at high quality and soften sampled scene colors below it
+    -> Restore game focus on hide without changing graphics quality
+    -> Fade popover reflections, shadows and acrylic with their content
     -> Match sidebar avatar insets and keep the glass tint on secondary CoreGui roots
     -> Maximize within the Roblox safe area without reserving the top bar twice
     -> Place notifications 8px below the top bar and keep window controls clear
@@ -20,6 +22,9 @@
     Copyright (c) 2026 Bilal Abdullah Gürşen
     Wave timing and palette from Distortion Waves (libraries.dev/waves)
     Copyright (c) 2026 Jakub Antalik
+    Acrylic projection and paint adapted from Fluent
+    https://github.com/dawid-scripts/Fluent/tree/master/src/Acrylic (MIT)
+    Copyright (c) 2023 dawid
 
     Permission is hereby granted, free of charge, to any person obtaining a copy
     of this software and associated documentation files (the "Software"), to deal
@@ -802,6 +807,8 @@ end
         if liquid.stop_sweep then liquid.stop_sweep() end
         for _, cancel in pairs(liquid.grabs) do cancel() end
         if liquid.frame then liquid.frame:Disconnect() liquid.frame = nil end
+        for _, stop in pairs(liquid.projectors) do stop() end
+        table.clear(liquid.projectors)
         table.clear(liquid.active)
         liquid.last_card = nil
         table.clear(liquid.surfaces)
@@ -892,7 +899,7 @@ end
     end
 
     function library:apply_acrylic(frame, transparency)
-        return
+        liquid.acrylic(frame, true, transparency)
     end
 
     function library:resizify(frame) 
@@ -1539,14 +1546,6 @@ end
         if effect then effect:Destroy() end
     end
 
-    function ipad.blur(parent, strength)
-        local ok, level = pcall(function() return Enum.UIBlurStrength[strength] end)
-        if not ok then return end
-        return ipad.effect(parent, "UIBlur", {
-            Name = "Backdrop", Strength = level, Color = hex("F7FAFF"), Transparency = 0.74,
-        })
-    end
-
     function ipad.shadow(parent, size, y, opacity, tint)
         return ipad.effect(parent, "UIShadow", {
             Name = "SoftShadow", BlurRadius = dim(0, size), Offset = dim_offset(0, y),
@@ -1557,7 +1556,7 @@ end
     -- Alpha is transmission, not opacity. The same material roles work with
     -- every palette, including colors supplied at runtime by update_theme.
     liquid.roles = {
-        window = {0.40, 0.20}, sidebar = {0.54, 0.26},
+        window = {0.40, 0.20, 20, 6, 0.18}, sidebar = {0.54, 0.26},
         card = {0.31, 0.20, 8, 3, 0.070}, field = {0.32, 0.20, 3, 1, 0.055},
         lens = {0.06, 0.11, 5, 2, 0.15}, knob = {0, 0, 4, 1, 0.18},
         panel = {0.17, 0.12, 18, 6, 0.15}, tint = {0, 0, 3, 1, 0.075},
@@ -1581,7 +1580,6 @@ end
                 set_ui_property(shadow, "Color", palette.shadow)
             end
         end
-        local blur = options.blur and ipad.blur(object, options.blur)
         local inset = role ~= "sidebar" and ipad.effect(object, "UIShadow", {
             Name = "InnerReflection", Inset = true, ShowBehindParent = false,
             BlurRadius = dim(0, role == "knob" and 2 or 4), Offset = dim_offset(0, 1),
@@ -1592,13 +1590,7 @@ end
             local frosted, clear = liquid.material == "Frosted", liquid.material == "Liquid"
             local alpha = style[dark and 2 or 1]
             if alpha > 0 then alpha *= frosted and 0.55 or (clear and 1.34 or 1) end
-            if role == "window" and active_theme == "IpadOS" and not object:FindFirstChild("Backdrop")
-                and not object:FindFirstChild("WindowFrost") then alpha = min(alpha, 0.12) end
             if not options.dynamic then object.BackgroundTransparency = min(alpha, 0.78) end
-            if blur then
-                blur.Color = dark and hex("DEE4F2") or hex("F8FAFF")
-                blur.Transparency = frosted and 0 or clear and 0.66 or 0.24
-            end
             if inset then
                 inset.Color = dark and hex("E5EBFC") or hex("5C7292")
                 inset.Transparency = dark and 0.965 or (role == "knob" and 0.87 or 0.945)
@@ -1607,20 +1599,18 @@ end
         -- Effects attached directly to a CanvasGroup can outlive its contents.
         -- Keep the unfaded theme values and paint all of them in the same frame.
         if role == "panel" and object:IsA("CanvasGroup") then
-            local insetAlpha, backdrop
+            local insetAlpha
             local drop = object:FindFirstChild("SoftShadow")
             local dropAlpha = drop and 1 - drop.Transparency
             local function sync()
                 local opacity = 1 - object.GroupTransparency
                 if inset then inset.Transparency = 1 - insetAlpha * opacity end
                 if drop then drop.Transparency = 1 - dropAlpha * opacity end
-                if backdrop then backdrop.Transparency = 1 - opacity end
             end
             local apply = recolor
             recolor = function()
                 apply()
                 insetAlpha = inset and 1 - inset.Transparency
-                backdrop = not options.dynamic and object:FindFirstChild("Backdrop")
                 sync()
             end
             if options.dynamic then
@@ -1684,297 +1674,368 @@ end
         if shadow then set_ui_property(shadow, "Color", palette.shadow) end
     end
 
-    -- Only blend controls behind this overlay in our own ScreenGui. A dropdown
-    -- can sit over an open settings panel, which must not sample it in return.
-    local function modal_tint(screen, modal, x, y)
-        local behind = false
-        for _, item in ipairs(screen:GetGuiObjectsAtPosition(x, y)) do
-            if item == modal then
-                behind = true
-            elseif behind then
-                if menu_screens[item] then break end
-                if item.BackgroundTransparency < 0.8 then return item.BackgroundColor3 end
-                if item:IsA("TextLabel") and item.Text ~= "" and item.TextTransparency < 0.5 then
-                    return colors.card:Lerp(item.TextColor3, 0.22)
-                end
+    -- Fluent needs near-field depth of field. Share one effect across visible
+    -- windows and give the game its active effects back when the last one leaves.
+    local function acquire_focus(cam)
+        local previous = liquid.focus
+        if previous and previous.camera == cam then
+            previous.users += 1
+            return previous.release
+        end
+        if previous then previous.close() end
+        local state = {camera = cam, users = 1}
+        local focus = Instance.new("DepthOfFieldEffect")
+        focus.Name = "MilleniumAcrylicFocus"
+        focus.FarIntensity, focus.NearIntensity, focus.InFocusRadius = 0, 1, 0.1
+        local paused, signals = {}, {}
+        local function resume(effect)
+            if paused[effect] then
+                paused[effect] = nil
+                pcall(function() effect.Enabled = true end)
             end
         end
-    end
-
-    -- UIBlur may exist even on renderers that skip the blur pass. Keep a soft,
-    -- low-frequency color field underneath the content in either environment.
-    local function surface_frost(frame, modal)
-        local screen = modal and modal.Parent or menu_screens[frame]
-        local size = modal and vec2(9, 7) or (uis.TouchEnabled and vec2(14, 10) or vec2(20, 14))
-        local image, gradient
-        local layer = Instance.new("ImageLabel")
-        local ok = pcall(function()
-            -- A secondary CoreGui can accept an EditableImage without drawing it.
-            -- Keep the same GUI parent and use the sampled tint on that surface.
-            local core = frame:FindFirstAncestorOfClass("CoreGui")
-            if core and core ~= game:GetService("CoreGui") then return end
-            image = game:GetService("AssetService"):CreateEditableImage({Size = size})
-            assert(image)
-            layer.ImageContent = Content.fromObject(image)
+        local function observe(effect)
+            if state.closed or effect == focus or not effect:IsA("DepthOfFieldEffect") or signals[effect] then return end
+            local function pause()
+                if not state.closed and effect.Enabled then
+                    paused[effect] = true
+                    effect.Enabled = false
+                end
+            end
+            signals[effect] = effect:GetPropertyChangedSignal("Enabled"):Connect(pause)
+            pause()
+        end
+        local function removed(effect)
+            local signal = signals[effect]
+            if not signal or effect.Parent == lighting or effect.Parent == cam then return end
+            signal:Disconnect()
+            signals[effect] = nil
+            resume(effect)
+        end
+        local wires = {}
+        function state.close()
+            if state.closed then return end
+            state.closed = true
+            if liquid.focus == state then liquid.focus = nil end
+            for _, wire in ipairs(wires) do wire:Disconnect() end
+            for _, wire in pairs(signals) do wire:Disconnect() end
+            focus:Destroy()
+            for effect in pairs(paused) do resume(effect) end
+        end
+        function state.release()
+            state.users -= 1
+            if state.users == 0 then state.close() end
+        end
+        local ok, err = pcall(function()
+            for _, parent in ipairs({lighting, cam}) do
+                insert(wires, parent.ChildAdded:Connect(observe))
+                insert(wires, parent.ChildRemoved:Connect(removed))
+                for _, child in ipairs(parent:GetChildren()) do observe(child) end
+            end
+            focus.Parent = lighting
         end)
-        if not ok or not image then
-            if image then image:Destroy() image = nil end
-            -- Some clients only expose ordinary GuiObjects. Average both axes
-            -- of the sampled field and retain the one carrying more contrast.
-            size = vec2(7, 7)
-            gradient = Instance.new("UIGradient")
-            gradient.Name, gradient.Parent = "BackdropTint", layer
-        end
-
-        layer.Active, layer.Selectable = false, false
-        layer.Name = modal and "ModalFrost" or "WindowFrost"
-        layer.Size = dim2(1, 0, 1, 0)
-        layer.ZIndex = 0
-        layer.BackgroundTransparency = gradient and 0.055 or 1
-        layer.BackgroundColor3 = color(1,1,1)
-        layer.ImageTransparency = modal and 0.045 or 0.06
-        layer.Visible = false
-        round_panel(layer, frame:FindFirstChildOfClass("UICorner").CornerRadius)
-        if image then layer.Destroying:Once(function() image:Destroy() end) end
-        layer.Parent = frame
-
-        local pixels = buffer.create(size.X * size.Y * 4)
-        buffer.fill(pixels, 0, 255)
-        local samples = table.create(size.X * size.Y)
-        local function project()
-            local function average(stride, across)
-                local keys, variance = table.create(7), 0
-                for axis = 0, 6 do
-                    local r, g, b = 0, 0, 0
-                    for j = 0, 6 do
-                        local index = (axis * stride + j * across) * 4
-                        r += buffer.readu8(pixels,index)
-                        g += buffer.readu8(pixels,index+1)
-                        b += buffer.readu8(pixels,index+2)
-                    end
-                    local tint = rgb(r / 7, g / 7, b / 7)
-                    if axis > 0 then
-                        local prev = keys[axis].Value
-                        variance += (prev.R-tint.R)^2 + (prev.G-tint.G)^2 + (prev.B-tint.B)^2
-                    end
-                    keys[axis + 1] = rgbkey(axis / 6, tint)
-                end
-                return variance, keys
-            end
-            local dx, rows = average(1,7)
-            local dy, cols = average(7,1)
-            gradient.Rotation = dx > dy and 0 or 90
-            gradient.Color = rgbseq(dx > dy and rows or cols)
-        end
-        local sky = hex("98C6F0")
-        -- The near plane is affine. Three screen rays give the whole grid,
-        -- including the inset and the camera's current projection.
-        local function plane(ray, normal)
-            return ray.Direction / ray.Direction:Dot(normal)
-        end
-        local function offsets(count, bend)
-            local result = table.create(count)
-            for i = 1, count do
-                local t = (i - 0.5) / count
-                local side = t - 0.5
-                result[i] = t - math.sign(side) * max(0, abs(side) * 4 - 1)^1.6 * bend / count
-            end
-            return result
-        end
-        local lastBend, columns, rows
-        local window, covered, relative, extent, themeColor, refreshAt
-        if modal then
-            for root, owner in pairs(menu_screens) do
-                if owner == screen then window = root break end
-            end
-            local queryable = pcall(function() return screen:GetGuiObjectsAtPosition(0, 0) end)
-            if queryable then covered = table.create(size.X * size.Y) end
-        end
-        local function paint(cam, position, bounds)
-            local bend = liquid.material == "Liquid" and 0.38 or 0.2
-            if lastBend ~= bend then
-                columns, rows = offsets(size.X, bend), offsets(size.Y, bend)
-                lastBend = bend
-            end
-            local normal = cam:GetRenderCFrame().LookVector
-            local a = cam:ScreenPointToRay(position.X, position.Y)
-            local b = cam:ScreenPointToRay(position.X + bounds.X, position.Y)
-            local c = cam:ScreenPointToRay(position.X, position.Y + bounds.Y)
-            local baseRay = plane(a, normal)
-            local dx, dy = plane(b, normal) - baseRay, plane(c, normal) - baseRay
-            local ox, oy = b.Origin - a.Origin, c.Origin - a.Origin
-            -- While a popup moves with the window, its underlying controls
-            -- stay put. Only refresh their colors on relative motion or expiry.
-            local behind
-            if covered then
-                local offset = window and position - window.AbsolutePosition or position
-                if not relative or (offset - relative).Magnitude > 2 or extent ~= bounds
-                    or themeColor ~= colors.window or os.clock() >= refreshAt then
-                    relative, extent, themeColor, refreshAt = offset, bounds, colors.window, os.clock() + 0.22
-                    behind = position + gui_service:GetGuiInset()
-                end
-            end
-            local index = 0
-            local previous, lastTint
-            for _, v in ipairs(rows) do
-                local origin, direction = a.Origin + oy * v, baseRay + dy * v
-                for _, u in ipairs(columns) do
-                    index += 1
-                    if behind then
-                        covered[index] = modal_tint(screen, modal, behind.X + bounds.X * u, behind.Y + bounds.Y * v)
-                    end
-                    if covered and covered[index] then
-                        samples[index] = covered[index]
-                        continue
-                    end
-                    local hit = ws:Raycast(origin + ox * u, (direction + dx * u).Unit * 512)
-                    local part = hit and hit.Instance
-                    local tint = sky
-                    if part and part:IsA("Terrain") then
-                        tint = part:GetMaterialColor(hit.Material)
-                    elseif part and part == previous then
-                        tint = lastTint
-                    elseif part and part:IsA("BasePart") then
-                        tint = part.Color:Lerp(sky, part.Transparency)
-                        previous, lastTint = part, tint
-                    end
-                    samples[index] = tint
-                end
-            end
-            local base = liquid.wave and not modal and colors.window or frame.BackgroundColor3
-            local dark = base.R < 0.5
-            local wave = not modal and liquid.wave
-            local transmission = modal and 0.14 or 0.37
-            if dark then transmission *= 0.45 end
-            transmission *= liquid.material == "Frosted" and 0.54 or (liquid.material == "Liquid" and 1.32 or 1)
-            local changed = not layer.Visible
-            for i, tint in ipairs(samples) do
-                local x = (i - 1) % size.X
-                local left = x > 0 and samples[i - 1] or tint
-                local right = x < size.X - 1 and samples[i + 1] or tint
-                local vertical = (samples[i - size.X] or tint):Lerp(samples[i + size.X] or tint, 0.5)
-                local average = left:Lerp(right, 0.5):Lerp(vertical, 0.5)
-                local field = base
-                if wave and wave.oldWindow then
-                    local y = (floor((i - 1) / size.X) + 0.5) / size.Y
-                    local offset = ((x + 0.5) / size.X - 0.5)^2 * 0.11
-                    local mix = clamp(0.5 + (wave.front - y - offset) * 6, 0, 1)
-                    field = wave.oldWindow:Lerp(base, mix)
-                end
-                local c = field:Lerp(tint:Lerp(average, 0.74), transmission)
-                local offset = (i - 1) * 4
-                local rgba = 0xFF000000 + math.round(c.R * 255) + math.round(c.G * 255) * 256
-                    + math.round(c.B * 255) * 65536
-                if buffer.readu32(pixels, offset) ~= rgba then
-                    changed = true
-                    buffer.writeu32(pixels, offset, rgba)
-                end
-            end
-            if not changed then return end
-            if image then
-                image:WritePixelsBuffer(Vector2.zero, size, pixels)
-                if modal then
-                    -- An EditableImage upload alone can leave the old CanvasGroup
-                    -- composite on screen. Invalidate it after the texture arrives.
-                    run.RenderStepped:Once(function()
-                        if layer.Parent and layer.Visible then
-                            layer.Visible = false
-                            layer.Visible = true
-                        end
-                    end)
-                end
-            else
-                project()
-            end
-            layer.Visible = true
-        end
-
-        -- Bound ray work during a drag and avoid sampling idle scenes every frame.
-        local period = modal and 1 / 18 or 1 / 28
-        local lastCamera, lastPosition, lastSize, lastFov, lastViewport, lastBase, lastMaterial, nextRefresh
-        if modal then
-            local colorChanged = frame:GetPropertyChangedSignal("BackgroundColor3"):Connect(function()
-                layer.Visible, nextRefresh = false, nil
-            end)
-            layer.Destroying:Once(function() colorChanged:Disconnect() end)
-        end
-        local function update()
-            if not layer.Parent or not frame.Parent or not screen.Parent then return end
-            local cam = ws.CurrentCamera
-            if cam and screen.Enabled and frame.Visible and frame.Interactable and not paused_layouts[screen] then
-                local position, bounds = frame.AbsolutePosition, frame.AbsoluteSize
-                if (liquid.wave and not modal) or not nextRefresh or frame.BackgroundColor3 ~= lastBase or liquid.material ~= lastMaterial
-                    or cam.CFrame ~= lastCamera or position ~= lastPosition or bounds ~= lastSize
-                    or cam.FieldOfView ~= lastFov or cam.ViewportSize ~= lastViewport or os.clock() >= nextRefresh then
-                    if not pcall(paint, cam, position, bounds) then
-                        layer:Destroy()
-                        frame.BackgroundTransparency = 0.06
-                        return
-                    end
-                    lastCamera, lastPosition, lastSize = cam.CFrame, position, bounds
-                    lastBase, lastMaterial = frame.BackgroundColor3, liquid.material
-                    lastFov, lastViewport, nextRefresh = cam.FieldOfView, cam.ViewportSize, os.clock() + (modal and 0.24 or 0.1)
-                end
-            end
-            task.delay(screen.Enabled and frame.Interactable and period or 0.1, update)
-        end
-        task.defer(update)
-        return layer
+        if not ok then state.close() error(err, 0) end
+        liquid.focus = state
+        return state.release
     end
 
-    -- Create decorations only on first use, including for controls added after a theme change.
-    function ipad.surface(object, style)
-        local corner = object:FindFirstChildOfClass("UICorner")
-        local radius = corner and corner.CornerRadius
-        local alpha = object.BackgroundTransparency
-        local created, blur, shadow, frost = false
-        local function refresh(enabled)
-            enabled = enabled or style.shared
-            if style.modal then enabled = enabled and style.modal.Visible and object.Visible end
-            if enabled and not created then
-                created = true
-                if style.blur then blur = ipad.blur(style.backdrop or object, style.blur) end
-                if style.frost and blur then blur.Transparency = 0 end
-                if blur and style.fade then
-                    local function sync_fade()
-                        blur.Transparency = style.fade.GroupTransparency
+    -- Sample visible 3D surfaces at lower quality. Horizontal gradients and a
+    -- rounded CanvasGroup work on GUI roots that cannot display EditableImages.
+    local function diffuse_window(frame, paint)
+        local mobile = uis.TouchEnabled
+        local nx, ny = mobile and 11 or 15, mobile and 8 or 11
+        local steps = 4
+        local count = (ny - 1) * steps
+        local group = Instance.new("CanvasGroup")
+        group.Name, group.Size, group.ZIndex = "DiffuseGlass", dim2(1, 0, 1, 0), 0
+        group.BackgroundTransparency, group.BorderSizePixel = 1, 0
+        group.Active, group.Interactable, group.Visible = false, false, false
+        round_panel(group, paint:FindFirstChildOfClass("UICorner").CornerRadius)
+        local strips = table.create(count)
+        for i = 1, count do
+            local band = Instance.new("Frame")
+            band.BorderSizePixel, band.BackgroundColor3 = 0, color(1, 1, 1)
+            band.Position, band.Size = dim2(0, 0, (i-1)/count, 0), dim2(1, 0, 1/count, 1)
+            band.Active, band.Interactable = false, false
+            local gradient = Instance.new("UIGradient")
+            gradient.Parent, band.Parent = band, group
+            strips[i] = gradient
+        end
+        group.Parent = paint
+        local samples, blurred, keys = table.create(nx*ny), table.create(nx*ny), table.create(nx)
+        local dirty = table.create(ny)
+        local day, night = rgb(178, 206, 232), rgb(31, 39, 63)
+        local sky, terrain = day, ws.Terrain
+        local vertical = table.create(nx)
+        local last, lastPos, lastSize, lastFov, lastView, nextUpdate, nextIdle
+        local function shade(part, normal, material, sun)
+            local c = part == terrain and terrain:GetMaterialColor(material) or part.Color
+            if material == Enum.Material.Neon then return c end
+            local light = 0.62 + 0.26 * normal.Y + 0.32 * max(0, normal:Dot(sun))
+            local lit = color(min(1, c.R*light), min(1, c.G*light), min(1, c.B*light))
+            if part == terrain then return lit end
+            local alpha = part.Transparency
+            return alpha > 0 and lit:Lerp(sky, alpha) or lit
+        end
+        local function direction(cam, normal, x, y)
+            local d = cam:ScreenPointToRay(x,y).Direction
+            return d / d:Dot(normal)
+        end
+        local function update(cam, pos, size)
+            local now = os.clock()
+            if group.Visible and nextUpdate and now < nextUpdate then return end
+            local cf, fov, view = cam.CFrame, cam.FieldOfView, cam.ViewportSize
+            if group.Visible and nextIdle and now < nextIdle and last == cf and pos == lastPos and size == lastSize
+                and fov == lastFov and view == lastView then return end
+            nextUpdate, nextIdle = now + (mobile and 1/16 or 1/24), now + 0.13
+            last, lastPos, lastSize, lastFov, lastView = cf, pos, size, fov, view
+            local sun, normal, origin = lighting:GetSunDirection(), cf.LookVector, cf.Position
+            sky = night:Lerp(day, clamp(sun.Y*3 + 0.45, 0, 1))
+            local tl = direction(cam, normal, pos.X, pos.Y)
+            local dx = (direction(cam, normal, pos.X+size.X, pos.Y)-tl)/(nx-1)
+            local dy = (direction(cam, normal, pos.X, pos.Y+size.Y)-tl)/(ny-1)
+            table.clear(dirty)
+            local changed, previous, face, tint = false
+            for y = 1, ny do
+                local ray = tl + dy*(y-1)
+                for x = 1, nx do
+                    local i = (y-1)*nx+x
+                    local hit = ws:Raycast(origin, (ray + dx*(x-1)).Unit * 512)
+                    local c = sky
+                    if hit then
+                        local part, n = hit.Instance, hit.Normal
+                        if part ~= previous or n ~= face or part == terrain then
+                            previous, face, tint = part, n, shade(part, n, hit.Material, sun)
+                        end
+                        c = tint
                     end
-                    style.fade:GetPropertyChangedSignal("GroupTransparency"):Connect(sync_fade)
-                    sync_fade()
-                end
-                if style.shadow then
-                    shadow = ipad.shadow(object, unpack(style.shadow))
-                    if shadow then pcall(function() shadow.ShowBehindParent = false end) end
+                    if c ~= samples[i] then
+                        samples[i], changed = c, true
+                        dirty[y-1], dirty[y], dirty[y+1] = true, true, true
+                    end
                 end
             end
-            if blur then blur.Enabled = enabled end
-            if shadow then shadow.Enabled = enabled end
-            if corner and style.radius then
-                corner.CornerRadius = enabled and dim(0, style.radius) or radius
-            end
-            if style.alpha then
-                object.BackgroundTransparency = enabled and (blur and style.alpha or min(style.alpha, 0.06)) or alpha
-            end
-            if style.frost then
-                if enabled and not frost then
-                    frost = surface_frost(object, style.modal)
-                    if not frost then object.BackgroundTransparency = 0.06 end
-                elseif not enabled and frost then
-                    frost:Destroy()
-                    frost = nil
+            group.GroupTransparency = 1 - clamp(frame.BackgroundTransparency * 0.55, 0.06, 0.34)
+            if not group.Visible then paint.BackgroundTransparency, group.Visible = 0, true end
+            if not changed then return end
+            -- Separable 1-2-1 kernel with the edges extended.
+            for y = 1, ny do
+                if not dirty[y] then continue end
+                local row = (y-1)*nx
+                for x = 1, nx do
+                    local i = row+x
+                    local c = samples[i]
+                    vertical[x] = c:Lerp((samples[i-nx] or c):Lerp(samples[i+nx] or c, 0.5), 0.5)
+                end
+                for x = 1, nx do
+                    local c = vertical[x]
+                    blurred[row+x] = c:Lerp((vertical[x-1] or c):Lerp(vertical[x+1] or c, 0.5), 0.5)
                 end
             end
-            if liquid.surfaces[object] then liquid.surfaces[object]() end
+            for i = 1, count do
+                local t = (i - 0.5) / steps
+                local row = floor(t)
+                if not dirty[row+1] and not dirty[row+2] then continue end
+                local f = t-row
+                for x = 1, nx do
+                    local n = row*nx+x
+                    keys[x] = rgbkey((x-1)/(nx-1), blurred[n]:Lerp(blurred[n+nx], f))
+                end
+                strips[i].Color = rgbseq(keys)
+            end
         end
-        ipad.bind(object, refresh)
-        if style.modal then
-            -- The View / Window bar can be hidden independently of its menu.
-            local function sync_visibility()
-                refresh(active_theme == "IpadOS")
-            end
-            style.modal:GetPropertyChangedSignal("Visible"):Connect(sync_visibility)
-            object:GetPropertyChangedSignal("Visible"):Connect(sync_visibility)
+        return update, group
+    end
+
+    -- The projected pane itself hides some SurfaceGuis even without post-processing.
+    -- Only draw it where the renderer can show the blur. Never set graphics quality.
+    local function project_acrylic(frame, screen, paint, transmission)
+        local cam, glass, mesh, releaseFocus, render
+        local lastCF, lastFov, lastViewport, lastPos, lastSize, offset
+        local sample, diffuse, unavailable
+        local base = paint.BackgroundTransparency
+        local ok, renderer = pcall(function()
+            local rendering = settings().Rendering
+            if rendering.QualityLevel then return rendering end
+        end)
+        local saved
+        if not ok or not renderer then
+            renderer = nil
+            pcall(function() saved = UserSettings():GetService("UserGameSettings") end)
         end
+        local function high_quality()
+            if renderer then return renderer.QualityLevel.Value >= Enum.QualityLevel.Level16.Value end
+            return saved and saved.SavedQualityLevel.Value >= 8
+        end
+
+        local function release()
+            if releaseFocus then releaseFocus() releaseFocus = nil end
+            if glass then glass:Destroy() end
+            if diffuse then diffuse.Visible = false end
+            if paint.Parent then paint.BackgroundTransparency = base end
+            cam, glass, mesh, lastCF, offset = nil, nil, nil, nil, nil
+        end
+
+        local function attach(nextCamera)
+            cam = nextCamera
+            glass = Instance.new("Part")
+            glass.Name = "MilleniumAcrylic"
+            glass.Anchored, glass.Locked, glass.CastShadow = true, true, false
+            glass.CanCollide, glass.CanTouch, glass.CanQuery = false, false, false
+            glass.Material, glass.Color = Enum.Material.Glass, color(0, 0, 0)
+            glass.Size, glass.Transparency = vec3(1, 1, 0.05), 0.98
+            mesh = Instance.new("SpecialMesh")
+            mesh.MeshType = Enum.MeshType.Brick
+            mesh.Offset, mesh.Parent = vec3(0, 0, -0.000001), glass
+        end
+
+        local function corner(cf, x, y)
+            -- Keep both corners at one camera-space depth, even at the edge of a wide viewport.
+            local dir = cf:VectorToObjectSpace(cam:ScreenPointToRay(x, y).Direction)
+            return dir * ((cam.NearPlaneZ - 0.001) / dir.Z)
+        end
+
+        local function draw()
+            local current = ws.CurrentCamera
+            local depth = high_quality()
+            if cam and (cam ~= current or not depth) then release() end
+            if not current then
+                if diffuse and diffuse.Visible then release() end
+                return
+            end
+            local pos, size, viewport = frame.AbsolutePosition, frame.AbsoluteSize, current.ViewportSize
+            local pad = 4 + viewport.Y * 24 / 2560
+            if min(size.X, size.Y) <= 2 * pad or pos.X >= viewport.X or pos.Y >= viewport.Y
+                or pos.X + size.X <= 0 or pos.Y + size.Y <= 0 then
+                if cam or (diffuse and diffuse.Visible) then release() end
+                return
+            end
+            if not depth then
+                if unavailable or not frame.Interactable then return end
+                if not sample then
+                    local created
+                    created, sample, diffuse = pcall(diffuse_window, frame, paint)
+                    if not created then unavailable = true return end
+                end
+                if not pcall(sample, current, pos, size) then
+                    unavailable = true
+                    release()
+                end
+                return
+            end
+            if not cam then
+                if diffuse then diffuse.Visible = false end
+                attach(current)
+            end
+            local cf, fov = cam.CFrame, cam.FieldOfView
+            -- Moving the camera only moves the pane. Reproject when its screen rectangle changes.
+            if not offset or lastFov ~= fov or lastViewport ~= viewport or lastPos ~= pos or lastSize ~= size then
+                local a = corner(cf, pos.X + pad, pos.Y + pad)
+                local b = corner(cf, pos.X + size.X - pad, pos.Y + size.Y - pad)
+                mesh.Scale = vec3(b.X - a.X, a.Y - b.Y, 0)
+                offset = cfr((a + b) * 0.5)
+                lastFov, lastViewport, lastPos, lastSize = fov, viewport, pos, size
+            elseif lastCF == cf then
+                return
+            end
+            lastCF, glass.CFrame = cf, cf * offset
+            if glass.Parent ~= cam then glass.Parent = cam end
+            if not releaseFocus then
+                releaseFocus = acquire_focus(cam)
+                paint.BackgroundTransparency = transmission
+            end
+        end
+
+        local function stop()
+            if render then render:Disconnect() render = nil end
+            release()
+        end
+        local function step()
+            -- Keep the painted surface usable on clients with restricted 3D APIs.
+            if not pcall(draw) then stop() end
+        end
+        local function sync()
+            if not screen.Enabled or not frame.Visible or not screen.Parent or not frame:IsDescendantOf(screen) then
+                stop()
+            elseif not render then
+                render = run.RenderStepped:Connect(step)
+                step()
+            end
+        end
+        local enabled = screen:GetPropertyChangedSignal("Enabled"):Connect(sync)
+        local visible = frame:GetPropertyChangedSignal("Visible"):Connect(sync)
+        local ancestry = frame.AncestryChanged:Connect(sync)
+        sync()
+        return function()
+            enabled:Disconnect()
+            visible:Disconnect()
+            ancestry:Disconnect()
+            stop()
+            if diffuse and diffuse.Parent then diffuse:Destroy() end
+        end
+    end
+
+    -- The screen-space layers also cover 2D content that a camera effect cannot
+    -- reach. Keep them inside the reveal group so the entire surface fades at once.
+    liquid.projectors = {}
+    function liquid.acrylic(frame, window, transparency)
+        if typeof(frame) ~= "Instance" or not frame:IsA("GuiObject") or frame:FindFirstChild("AcrylicPaint") then return end
+        local corner = frame:FindFirstChildOfClass("UICorner")
+        local radius = corner and corner.CornerRadius or dim(0, 0)
+        local paint = library:create("Frame", {
+            Parent = frame, Name = "AcrylicPaint", Size = dim2(1, 0, 1, 0), ZIndex = 0,
+            BorderSizePixel = 0, Interactable = false, Active = false, Selectable = false,
+            BackgroundColor3 = window and palette.window or frame.BackgroundColor3,
+            -- Without depth blur, a denser tint protects the text over high-contrast scenes.
+            BackgroundTransparency = clamp(tonumber(transparency) or (window and 0.45 * 0.40 or 0.22), 0, 1),
+        })
+        round_panel(paint, radius)
+        local function grain(name, asset, alpha)
+            local layer = library:create("ImageLabel", {
+                Parent = paint, Name = name, Size = dim2(1, 0, 1, 0),
+                Active = false, Selectable = false, Interactable = false,
+                BackgroundTransparency = 1, BorderSizePixel = 0,
+                Image = "rbxassetid://" .. asset, ImageTransparency = alpha,
+                ScaleType = Enum.ScaleType.Tile, TileSize = dim_offset(128, 128),
+            })
+            round_panel(layer, radius)
+            return layer
+        end
+        local wash = grain("Grain", "9968344105", 0.98)
+        local noise = grain("Noise", "9968344227", 0.96)
+        wash.BackgroundColor3 = color(1, 1, 1)
+        local gradient = library:create("UIGradient", {Parent = wash, Rotation = 90})
+        local function refresh()
+            local tint = window and colors.window or frame.BackgroundColor3
+            local dark = tint.R < 0.5
+            if not window then paint.BackgroundColor3 = tint end
+            noise.ImageTransparency = dark and 0.90 or 0.96
+            wash.BackgroundTransparency = window and (dark and 0.965 or 0.91) or 0.82
+            gradient.Color = rgbseq(window and color(1, 1, 1) or tint:Lerp(color(1, 1, 1), 0.12), tint)
+        end
+        liquid.surfaces[paint] = refresh
+        refresh()
+        if window then
+            local screen = menu_screens[frame] or frame:FindFirstAncestorOfClass("ScreenGui")
+            if screen then
+                -- The window already supplies the 0.4 tint below Fluent's 0.45 paint.
+                local transmission = clamp(tonumber(transparency) or 0.45, 0, 1)
+                liquid.projectors[frame] = project_acrylic(frame, screen, paint, transmission)
+            end
+        end
+        paint.Destroying:Once(function()
+            liquid.surfaces[paint] = nil
+            local stop = liquid.projectors[frame]
+            if stop then stop() liquid.projectors[frame] = nil end
+        end)
+    end
+
+    function liquid.modal_acrylic(layer, panel)
+        -- Most menus stay closed. Allocate their textures only on the first open.
+        if layer.Visible then liquid.acrylic(panel) return end
+        layer:GetPropertyChangedSignal("Visible"):Once(function()
+            if panel.Parent then liquid.acrylic(panel) end
+        end)
     end
 
     -- Lucide image IDs from github.com/dawid-scripts/Fluent/blob/master/src/Icons.lua.
@@ -2354,7 +2415,7 @@ end
 
     function liquid.menu_surface(layer, panel)
         modal_shadow(panel)
-        ipad.surface(panel, {blur = "Heavy", shared = true, frost = true, modal = layer})
+        liquid.modal_acrylic(layer, panel)
         liquid.face(panel, "panel", ui.radius.popover, {noShadow = true})
     end
 
@@ -2551,7 +2612,7 @@ end
             BackgroundColor3 = hex("FAFCFF"), BackgroundTransparency = 0.04,
         })
         round_panel(panel, ui.radius.popover)
-        ipad.surface(panel, {blur = "Heavy", alpha = 0.42, frost = true, modal = layer})
+        liquid.modal_acrylic(layer, panel)
         modal_shadow(panel)
         liquid.face(panel, "panel", ui.radius.popover, {noShadow = true})
         local scale = library:create("UIScale", {Parent = panel})
@@ -2621,7 +2682,7 @@ end
             Size = dim_offset(width, 40), BackgroundColor3 = hex("F9FBFF"), BackgroundTransparency = 0.08,
         })
         round_panel(bar, ui.pill)
-        ipad.surface(bar, {blur = "Heavy", alpha = 0.42, frost = true, modal = layer})
+        liquid.modal_acrylic(layer, bar)
         ipad.shadow(bar, 8, 2, 0.18)
         liquid.face(bar, "group", ui.pill, {noShadow = true})
         local indicator = library:create("Frame", {
@@ -2846,7 +2907,6 @@ end
         })
         menu_screens[items.main] = screen
         round_panel(items.main, menu_corner_radius)
-        ipad.surface(items.main, {blur = "Heavy", alpha = 0.34, shared = true, frost = true, shadow = {20, 6, 0.18}})
         liquid.face(items.main, "window", menu_corner_radius)
         library:apply_acrylic(items.main)
         local visual_scale = library:create("UIScale", {Parent = items.main, Scale = 1})
@@ -2894,7 +2954,6 @@ end
         local sidebar_corner = library:create("UICorner", {
             Parent = items.side_frame, TopLeftRadius = outer_radius, BottomRightRadius = square,
         })
-        ipad.surface(items.side_frame, {blur = "Medium", alpha = 0.44, shared = true})
         liquid.face(items.side_frame, "sidebar", menu_corner_radius)
         local sidebar_divider = library:create("Frame", {
             Parent = items.side_frame, Position = dim2(1, -1, 0, 0),
@@ -5717,7 +5776,7 @@ end
         local screen = library.items
         local option_height, search_height = ui.menu.row, ui.search.height
         local list_top = cfg.searchable and search_height + 16 or ui.menu.edge
-        local outside, layer, viewport, backdrop
+        local outside, layer, viewport, panel_height
 
         local items = cfg.items; do 
             items["dropdown_object"] = library:create("Frame", {
@@ -5814,12 +5873,6 @@ end
                 Parent = layer, Name = "Dismiss", Text = "", AutoButtonColor = false,
                 Size = dim2(1, 0, 1, 0), BackgroundTransparency = 1, Modal = true,
             })
-            -- Native UIBlur cannot render inside the reveal CanvasGroup. Match
-            -- the panel itself, leaving the shadow padding outside the blur.
-            backdrop = library:create("Frame", {
-                Parent = layer, Name = "DropdownBackdrop", BackgroundTransparency = 1, Interactable = false,
-            })
-            round_panel(backdrop, ui.radius.popover)
             viewport = library:create("CanvasGroup", {
                 Parent = layer, Name = "DropdownReveal", ZIndex = 2,
                 BackgroundTransparency = 1, GroupTransparency = 1,
@@ -5832,10 +5885,7 @@ end
             })
             modal_shadow(items.dropdown_holder)
             round_panel(items.dropdown_holder, ui.radius.popover)
-            ipad.surface(items.dropdown_holder, {
-                blur = "Heavy", shared = true, alpha = 0.17, frost = true,
-                modal = layer, backdrop = backdrop, fade = viewport,
-            })
+            liquid.modal_acrylic(layer, items.dropdown_holder)
             liquid.face(items.dropdown_holder, "panel", ui.radius.popover, {noShadow = true})
 
             if cfg.searchable then
@@ -5927,8 +5977,7 @@ end
             if cfg.search_text == "" then initial_height = height end
             local x = clamp(origin.X, 8, max(8, bounds.X - width - 8))
             local y = clamp(above and origin.Y - min(anchor_height, room) - 6 or below, 8, max(8, bounds.Y - height - 8))
-            backdrop.Size = dim_offset(width, height)
-            backdrop.Position = dim_offset(x, y)
+            panel_height = height
             viewport.Size = dim_offset(width + 18, height + 22)
             viewport.Position = dim_offset(x - 9, y - 9)
         end
@@ -5970,7 +6019,7 @@ end
                 if not cfg.open then return end
                 local offset = 0
                 local focus_option
-                local view = backdrop.Size.Y.Offset - list_top - ui.menu.edge
+                local view = panel_height - list_top - ui.menu.edge
                 for _, option in ipairs(cfg.option_instances) do
                     focus_option = focus_option or option
                     if option.Check.Visible then
@@ -8029,7 +8078,7 @@ end
         })
         modal_shadow(items.outline)
         round_panel(items.outline, ui.radius.popover)
-        ipad.surface(items.outline, {blur = "Heavy", shared = true, alpha = 0.17, frost = true, modal = layer})
+        liquid.modal_acrylic(layer, items.outline)
         liquid.face(items.outline, "panel", ui.radius.popover, {noShadow = true})
 
         -- Keep the originating control's title in view when the popover covers its row.
@@ -8359,9 +8408,8 @@ end
         liquid.stop_sweep()
         local main = library.items:FindFirstChild("Millenium")
         if not main or ui.reduce or not library.items.Enabled or not main.Interactable then return end
-        local wave = {colors = previous or {}, front = -0.17}
+        local wave = {colors = previous or {}}
         for _, item in ipairs(wave.colors) do
-            if item.object == main and item.key == "BackgroundColor3" then wave.oldWindow = item.old end
             if item.span and item.object.Parent and item.roles[item.key] == item.binding then
                 item.gradient = library:create("UIGradient", {Name = "SweepColor", Parent = item.object, Rotation = 90})
                 item.object[item.key] = color(1, 1, 1)
@@ -8397,7 +8445,6 @@ end
             end
             local p = 1 - (1 - t)^2
             local front = -0.17 + 1.34 * p
-            wave.front = front
             local startY, endY = clamp(front - 0.13, 0, 1), clamp(front + 0.13, 0, 1)
             local edge = clamp(min(front, 1 - front) / 0.10, 0, 1)
             local margin = math.ceil(ui.radius.window * (1 - edge)) + 2
@@ -8805,8 +8852,7 @@ end
                 item.scale(scale, 16, 0.65)
                 item.fade(back and depth * 0.20 or 0, 20, 1)
                 item.body.Visible = not back
-                if item.blur then item.blur.Enabled = not back and depth < 3 end
-            elseif item.blur then item.blur.Enabled = false end
+            end
             span += item.height + 10
         end
         if not expanded then span = h + min(count - 1, 2) * 9 + 18 end
@@ -8861,7 +8907,8 @@ end
         modal_shadow(notice)
         liquid.face(notice, "panel", ui.radius.popover, {noShadow = true, dynamic = true})
         notice.BackgroundTransparency = 0.065
-        local entry = {height = height, blur = ipad.blur(notice, "Heavy"), dx = 0}
+        liquid.acrylic(notice)
+        local entry = {height = height, dx = 0}
         stack.entries[notice] = entry
         local scale = library:create("UIScale", {Parent = notice, Scale = ui.reduce and 1 or 0.8})
         local body = library:create("Frame", {
