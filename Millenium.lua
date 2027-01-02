@@ -4,7 +4,8 @@
     -> Made by @antiiua
     -> Liquid Glass controls, travelling tab lenses and rounded section cards
     -> Matched glass contours, compact switches and titled settings popovers
-    -> Fade popover edges, reflections, shadows and blur with their content
+    -> Use stroke-free surfaces and controls across all themes and glass materials
+    -> Fade popover reflections, shadows and blur with their content
     -> Match sidebar avatar insets and keep the glass tint on secondary CoreGui roots
     -> Maximize within the Roblox safe area without reserving the top bar twice
     -> Place notifications 8px below the top bar and keep window controls clear
@@ -1520,21 +1521,9 @@ end
         gui.Parent = lp:WaitForChild("PlayerGui")
     end
 
-    -- Keep the contour inside the measured box. Older clients can still
-    -- draw the same stroke using their default border placement.
-    local function inset_stroke(stroke)
-        pcall(function() stroke.BorderStrokePosition = Enum.BorderStrokePosition.Inner end)
-        return stroke
-    end
-    local function round_panel(parent, radius, stroke, stroke_transparency)
+    local function round_panel(parent, radius)
         local corner = parent:FindFirstChildOfClass("UICorner") or library:create("UICorner", {Parent = parent})
         corner.CornerRadius = type(radius) == "number" and dim(0, radius) or radius
-        if stroke then
-            inset_stroke(library:create("UIStroke", {
-                Parent = parent, Color = stroke, ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-                Transparency = stroke_transparency or 0,
-            }))
-        end
         return corner
     end
 
@@ -1564,14 +1553,6 @@ end
             Transparency = 1 - opacity, Color = tint or hex("243654"),
         })
     end
-
-    -- Every moving glass edge follows the same native corner as the fill.
-    -- A single graded stroke catches light along the top and shades the foot.
-    -- The weight is an opacity. Panels need a firmer boundary than an inset field.
-    liquid.edgeWeights = {
-        window = 0.64, sidebar = 0, card = 0.42, field = 0.32, lens = 0.48,
-        knob = 0.35, panel = 0.58, tint = 0.22, group = 0.42, track = 0.34, badge = 0.30,
-    }
 
     -- Alpha is transmission, not opacity. The same material roles work with
     -- every palette, including colors supplied at runtime by update_theme.
@@ -1606,22 +1587,6 @@ end
             BlurRadius = dim(0, role == "knob" and 2 or 4), Offset = dim_offset(0, 1),
             Transparency = 0.85, ZIndex = 2,
         })
-        local rim = object:FindFirstChildOfClass("UIStroke")
-        if not rim or rim.Name == "FocusRing" then
-            rim = library:create("UIStroke", {
-                Name = "GlassEdge", Parent = object, ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-                Thickness = 1, Color = color(1, 1, 1),
-            })
-        else
-            set_ui_property(rim, "Color", color(1, 1, 1))
-        end
-        inset_stroke(rim)
-        rim.Name = "GlassEdge"
-        rim.Enabled = role ~= "sidebar"
-        local light = library:create("UIGradient", {
-            Parent = rim, Rotation = 90,
-            Transparency = numseq({numkey(0, 0), numkey(0.4, 0.62), numkey(1, 0.52)}),
-        })
         local function recolor()
             local dark = colors.window.R < 0.5
             local frosted, clear = liquid.material == "Frosted", liquid.material == "Liquid"
@@ -1638,24 +1603,15 @@ end
                 inset.Color = dark and hex("E5EBFC") or hex("5C7292")
                 inset.Transparency = dark and 0.965 or (role == "knob" and 0.87 or 0.945)
             end
-            local weight = liquid.edgeWeights[role]
-            rim.Transparency = 1 - weight * (dark and 0.36 or 1) * (frosted and 0.84 or clear and 1.08 or 1)
-            light.Color = dark and rgbseq(hex("FFFFFF"), hex("A6BED9")) or rgbseq(hex("FFFFFF"), hex("6C819C"))
-            if not shadow and (role == "knob" or (role == "panel" and not object:FindFirstChild("SoftShadow"))) then
-                local stroke = dark and hex("C8D2DF") or hex("7185A0")
-                light.Color, rim.Transparency = rgbseq(stroke,stroke), role == "knob" and 0.36 or 0.58
-                light.Transparency = numseq(0)
-            end
         end
         -- Effects attached directly to a CanvasGroup can outlive its contents.
         -- Keep the unfaded theme values and paint all of them in the same frame.
         if role == "panel" and object:IsA("CanvasGroup") then
-            local edgeAlpha, insetAlpha, backdrop
+            local insetAlpha, backdrop
             local drop = object:FindFirstChild("SoftShadow")
             local dropAlpha = drop and 1 - drop.Transparency
             local function sync()
                 local opacity = 1 - object.GroupTransparency
-                rim.Transparency = 1 - edgeAlpha * opacity
                 if inset then inset.Transparency = 1 - insetAlpha * opacity end
                 if drop then drop.Transparency = 1 - dropAlpha * opacity end
                 if backdrop then backdrop.Transparency = 1 - opacity end
@@ -1663,7 +1619,6 @@ end
             local apply = recolor
             recolor = function()
                 apply()
-                edgeAlpha = 1 - rim.Transparency
                 insetAlpha = inset and 1 - inset.Transparency
                 backdrop = not options.dynamic and object:FindFirstChild("Backdrop")
                 sync()
@@ -1678,7 +1633,7 @@ end
         liquid.surfaces[object] = recolor
         object.Destroying:Once(function() liquid.surfaces[object] = nil end)
         recolor()
-        return light, shadow
+        return shadow
     end
 
     function liquid.press(button, body, strength)
@@ -1972,7 +1927,7 @@ end
         local corner = object:FindFirstChildOfClass("UICorner")
         local radius = corner and corner.CornerRadius
         local alpha = object.BackgroundTransparency
-        local created, blur, shadow, stroke, frost = false
+        local created, blur, shadow, frost = false
         local function refresh(enabled)
             enabled = enabled or style.shared
             if style.modal then enabled = enabled and style.modal.Visible and object.Visible end
@@ -1991,16 +1946,9 @@ end
                     shadow = ipad.shadow(object, unpack(style.shadow))
                     if shadow then pcall(function() shadow.ShowBehindParent = false end) end
                 end
-                if style.thumb then
-                    stroke = library:create("UIStroke", {
-                        Parent = object, Color = hex("71849F"), Transparency = shadow and 0.5 or 0.16,
-                        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-                    })
-                end
             end
             if blur then blur.Enabled = enabled end
             if shadow then shadow.Enabled = enabled end
-            if stroke then stroke.Enabled = enabled end
             if corner and style.radius then
                 corner.CornerRadius = enabled and dim(0, style.radius) or radius
             end
@@ -2077,18 +2025,8 @@ end
     local function create_search_icon(parent)
         return ui.icon(parent, "SearchIcon", ui.icons.search, 18, palette.search_icon, dim2(0, 20, 0.5, 0))
     end
-    function ui.focus_ring(surface, input)
-        local ring = library:create("UIStroke", {
-            Name = "FocusRing", Parent = surface, ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-            Color = accent_color(palette.accent_ink), Thickness = 1, Transparency = 1,
-        })
-        inset_stroke(ring)
-        input.Focused:Connect(function() motion(ring, {Transparency = 0.12}, 0.12) end)
-        input.FocusLost:Connect(function() motion(ring, {Transparency = 1}, 0.14) end)
-    end
 
     function ui.search_field(surface, input, inset, trailing)
-        ui.focus_ring(surface, input)
         trailing = trailing or 0
         local clear = library:create("TextButton", {
             Parent = surface, Name = "ClearSearch", BackgroundTransparency = 1, Text = "",
@@ -2157,7 +2095,7 @@ end
     -- RangeSlider and Switch share the same frost-to-clear lens. The nested
     -- track is real UI geometry, so it can be magnified without a screen capture.
     function liquid.thumb(thumb)
-        local rim, shadow = liquid.face(thumb, "knob", ui.pill, {dynamic = true})
+        local shadow = liquid.face(thumb, "knob", ui.pill, {dynamic = true})
         local lens = library:create("Frame", {
             Parent = thumb, Name = "Refraction", BackgroundColor3 = palette.slider_track,
             BorderSizePixel = 0, AnchorPoint = vec2(0.5, 0.5), Position = dim2(0.5, 0, 0.5, 0),
@@ -2169,7 +2107,6 @@ end
             local clear = clamp(p, 0, 1)
             thumb.Size = dim_offset(ui.even(width), ui.even(height))
             thumb.BackgroundTransparency = 0.76 * clear
-            rim.Rotation = 90 + clear * 28
             if shadow then
                 shadow.Transparency = 0.85 - 0.06 * clear
                 shadow.BlurRadius = dim(0, 4 + clear * 5)
@@ -2346,15 +2283,14 @@ end
     -- gear itself. Reversals use the current spring position and velocity.
     function liquid.popup(layer, anchor, panel, mode, group)
         group = group or panel
-        local shell, edge, neck
+        local shell, neck
         local function create_shell()
             shell = library:create("Frame", {
                 Parent = layer, Name = "ExpandingGlass", BorderSizePixel = 0, ZIndex = 1,
                 BackgroundColor3 = palette.surface, AnchorPoint = vec2(0.5, 0.5),
                 Interactable = false, Visible = false,
             })
-            round_panel(shell, ui.radius.popover, palette.border)
-            edge = shell:FindFirstChildOfClass("UIStroke")
+            round_panel(shell, ui.radius.popover)
             if mode == "stretch" then
                 neck = library:create("Frame", {
                     Parent = layer, Name = "GlassBridge", Position = dim2(), ZIndex = 1,
@@ -2392,7 +2328,6 @@ end
             shell.Position = dim_offset(math.round(pos.X), math.round(pos.Y))
             shell.Size = dim_offset(math.round(size.X), math.round(size.Y * (1 + 0.06 * swell)))
             shell.BackgroundTransparency = 1 - 0.91 * alpha
-            edge.Transparency = 1 - 0.45 * alpha
             if neck then
                 local tether = clamp(1 - p / 0.79, 0, 1)
                 local distance = abs(pos.Y - from.Y) - size.Y * 0.5
@@ -2615,7 +2550,7 @@ end
             AnchorPoint = vec2(1, 0), BorderSizePixel = 0, Active = true,
             BackgroundColor3 = hex("FAFCFF"), BackgroundTransparency = 0.04,
         })
-        round_panel(panel, ui.radius.popover, hex("FFFFFF"), 0.18)
+        round_panel(panel, ui.radius.popover)
         ipad.surface(panel, {blur = "Heavy", alpha = 0.42, frost = true, modal = layer})
         modal_shadow(panel)
         liquid.face(panel, "panel", ui.radius.popover, {noShadow = true})
@@ -2651,7 +2586,7 @@ end
                     Parent = button, Name = "Layout", BackgroundTransparency = 1,
                     Position = dim_offset(12, 12), Size = dim_offset(24, 18), BorderSizePixel = 0,
                 })
-                round_panel(icon, 4, hex("20242B"))
+                round_panel(icon, 4)
                 local fill = library:create("Frame", {
                     Parent = icon, Name = "Fill", Size = dim_offset(math.round(20 * sx), math.round(14 * sy)),
                     Position = dim2(ax, 2 - ax * 4, ay, 2 - ay * 4), AnchorPoint = vec2(ax, ay),
@@ -2685,7 +2620,7 @@ end
             Parent = panel, Name = "MenuBar", BorderSizePixel = 0, Position = dim_offset(0, -46),
             Size = dim_offset(width, 40), BackgroundColor3 = hex("F9FBFF"), BackgroundTransparency = 0.08,
         })
-        round_panel(bar, ui.pill, hex("FFFFFF"), 0.12)
+        round_panel(bar, ui.pill)
         ipad.surface(bar, {blur = "Heavy", alpha = 0.42, frost = true, modal = layer})
         ipad.shadow(bar, 8, 2, 0.18)
         liquid.face(bar, "group", ui.pill, {noShadow = true})
@@ -2804,7 +2739,6 @@ end
                     button.Layout.ImageTransparency = button.TextTransparency
                     button.Layout.Rotation = title == "Use Tab Bar" and 90 or 0
                 else
-                    button.Layout.UIStroke.Transparency = available and 0 or 0.72
                     button.Layout.Fill.BackgroundTransparency = available and 0 or 0.72
                 end
             end
@@ -2911,7 +2845,7 @@ end
             BorderSizePixel = 0, BackgroundColor3 = palette.window,
         })
         menu_screens[items.main] = screen
-        round_panel(items.main, menu_corner_radius, palette.window_border)
+        round_panel(items.main, menu_corner_radius)
         ipad.surface(items.main, {blur = "Heavy", alpha = 0.34, shared = true, frost = true, shadow = {20, 6, 0.18}})
         liquid.face(items.main, "window", menu_corner_radius)
         library:apply_acrylic(items.main)
@@ -3107,7 +3041,7 @@ end
                 local detail = library:create("CanvasGroup", {
                     Name = "AccountDetails", BackgroundColor3 = palette.surface, BorderSizePixel = 0,
                 })
-                round_panel(detail, ui.radius.popover, palette.border, 0.3)
+                round_panel(detail, ui.radius.popover)
                 local name = library:create("TextLabel", {
                     Parent = detail, BackgroundTransparency = 1, Text = lp.DisplayName,
                     TextSize = ui.type.body, FontFace = fonts.font, TextColor3 = palette.text,
@@ -4508,15 +4442,6 @@ end
                 local last = max(0, scroll.AbsoluteCanvasSize.Y - scroll.AbsoluteWindowSize.Y)
                 scroll.CanvasPosition = vec2(0, clamp(y - 14, 0, last))
                 if result.gear then result.gear.set_visible(true) end
-                local spot = result.root or card.items.outline
-                if ui.reduce or not spot.Parent then return end
-                if not spot:FindFirstChildOfClass("UICorner") then round_panel(spot, ui.radius.selection) end
-                local mark = inset_stroke(library:create("UIStroke", {
-                    Name = "Destination", Parent = spot, Color = accent_color(), Thickness = 1,
-                    ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Transparency = 0.2,
-                }))
-                motion(mark, {Transparency = 1}, 0.84)
-                task.delay(0.87, function() mark:Destroy() end)
             end)
         end
         local function fit()
@@ -4820,7 +4745,7 @@ end
             Parent = items.inline, Name = "SectionActions", BackgroundColor3 = palette.surface,
             Visible = false, Active = true, ZIndex = 2, BorderSizePixel = 0,
         })
-        round_panel(panel, ui.radius.popover, palette.border, 0.28)
+        round_panel(panel, ui.radius.popover)
         local height = ui.row + 4
         local function label(text, index)
             return library:create("TextLabel", {
@@ -5906,7 +5831,7 @@ end
                 BorderSizePixel = 0, BackgroundColor3 = palette.surface,
             })
             modal_shadow(items.dropdown_holder)
-            round_panel(items.dropdown_holder, ui.radius.popover, palette.border, 0.2)
+            round_panel(items.dropdown_holder, ui.radius.popover)
             ipad.surface(items.dropdown_holder, {
                 blur = "Heavy", shared = true, alpha = 0.17, frost = true,
                 modal = layer, backdrop = backdrop, fade = viewport,
@@ -6588,11 +6513,6 @@ end
                     Parent = items[ "colorpicker_inline" ];
                     CornerRadius = dim(0, ui.radius.key - 1)
                 });
-                
-                inset_stroke(library:create("UIStroke", {
-                    Parent = items.colorpicker, Color = palette.muted,
-                    ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Transparency = 0.55,
-                }))
             --
             
             -- Colorpicker
@@ -6699,12 +6619,6 @@ end
                     CornerRadius = ui.pill
                 });
                 
-                library:create( "UIStroke" , {
-                    Color = rgb(255, 255, 255), Thickness = 2;
-                    Parent = items[ "satvalpicker" ];
-                    ApplyStrokeMode = Enum.ApplyStrokeMode.Border;
-                });
-                
                 items[ "hue_gradient" ] = library:create( "TextButton" , {
                     Parent = items[ "colorpicker_components" ];
                     Name = "\0";
@@ -6745,12 +6659,6 @@ end
                     CornerRadius = ui.pill
                 });
                 
-                library:create( "UIStroke" , {
-                    Color = rgb(255, 255, 255), Thickness = 2;
-                    Parent = items[ "hue_picker" ];
-                    ApplyStrokeMode = Enum.ApplyStrokeMode.Border;
-                });
-                
                 items[ "alpha_gradient" ] = library:create( "TextButton" , {
                     Parent = items[ "colorpicker_components" ];
                     Name = "\0";
@@ -6784,12 +6692,6 @@ end
                 library:create( "UICorner" , {
                     Parent = items[ "alpha_picker" ];
                     CornerRadius = ui.pill
-                });
-                
-                library:create( "UIStroke" , {
-                    Color = rgb(255, 255, 255), Thickness = 2;
-                    ApplyStrokeMode = Enum.ApplyStrokeMode.Border;
-                    Parent = items[ "alpha_picker" ]
                 });
                 
                 items[ "alpha_indicator" ] = library:create( "ImageLabel" , {
@@ -6834,7 +6736,6 @@ end
                 }); 
                 
                 liquid.face(items.input, "field", ui.radius.field)
-                ui.focus_ring(items.input, items.input)
                 
             items.UICorenr = round_panel(items.colorpicker_holder, ui.radius.popover)
             --                  
@@ -7488,7 +7389,7 @@ end
             items.dropdown = library:create("CanvasGroup", {
                 Name = "KeyModeMenu", BorderSizePixel = 0, BackgroundColor3 = palette.surface,
             })
-            round_panel(items.dropdown, ui.radius.popover, palette.border, 0.2)
+            round_panel(items.dropdown, ui.radius.popover)
             items.inline = library:create("Frame", {
                 Parent = items.dropdown, Name = "Modes", BackgroundTransparency = 1,
                 Position = dim_offset(ui.menu.edge, ui.menu.edge), Size = dim2(1, -2 * ui.menu.edge, 1, -2 * ui.menu.edge),
@@ -7887,8 +7788,7 @@ end
         })
         local radius = ui.radius.field
         liquid.face(body, primary and "tint" or "field", radius, {dynamic = true})
-        local _, shadow = liquid.face(drop, primary and "tint" or "field", ui.pill, {dynamic = true})
-        local rim = drop:FindFirstChildOfClass("UIStroke")
+        local shadow = liquid.face(drop, primary and "tint" or "field", ui.pill, {dynamic = true})
         local inset = drop:FindFirstChild("InnerReflection")
         local arrow = ui.icon(drop, "ActionMark", ui.icons.chevronRight, 20, fg)
         local current, busy, version = 0, false, 0
@@ -7900,7 +7800,6 @@ end
             label.Size = dim2(1, -24 - gap - math.round(current * (2 * d - 16)), 0, 0)
             label.Position = dim2(0, 12 + math.round(current * (d - 11)), 0.5, 0)
             drop.BackgroundTransparency = current
-            rim.Enabled = current < 0.8
             if inset then inset.Enabled = current < 0.8 end
             if shadow then shadow.Enabled = current < 0.8 end
             local hot = button.GuiState == Enum.GuiState.Hover
@@ -8129,7 +8028,7 @@ end
             Size = dim2(1, 0, 1, 0), GroupTransparency = 1, BorderSizePixel = 0, Active = true,
         })
         modal_shadow(items.outline)
-        round_panel(items.outline, ui.radius.popover, palette.border, 0.2)
+        round_panel(items.outline, ui.radius.popover)
         ipad.surface(items.outline, {blur = "Heavy", shared = true, alpha = 0.17, frost = true, modal = layer})
         liquid.face(items.outline, "panel", ui.radius.popover, {noShadow = true})
 
@@ -8958,7 +8857,7 @@ end
             Size = dim_offset(width, height), BackgroundColor3 = palette.surface,
             BorderSizePixel = 0, GroupTransparency = 1,
         })
-        round_panel(notice, ui.radius.popover, palette.border)
+        round_panel(notice, ui.radius.popover)
         modal_shadow(notice)
         liquid.face(notice, "panel", ui.radius.popover, {noShadow = true, dynamic = true})
         notice.BackgroundTransparency = 0.065
@@ -9088,14 +8987,6 @@ end
         end)
         insert(notifications.notifs, notice)
         notifications:refresh_notifs()
-        if not ui.reduce then
-            local wave = library:create("UIStroke", {
-                Parent = notice, Color = accent_color(), Thickness = 1, Transparency = 0.78,
-                ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-            })
-            motion(wave, {Thickness = 3, Transparency = 1}, 0.5)
-            task.delay(0.55, function() wave:Destroy() end)
-        end
         timer.Completed:Connect(function(state)
             if state == Enum.PlaybackState.Completed then entry.dismiss(1) end
         end)
